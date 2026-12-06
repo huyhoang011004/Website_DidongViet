@@ -134,4 +134,67 @@ describe('ProductPublicService', () => {
     productRepository.findOneWithRelations.mockResolvedValue(null);
     await expect(service.getProductById('khong-ton-tai')).rejects.toThrow(NotFoundException);
   });
+
+  it('getProductsByCategory tìm danh mục con, escape regex brand và sắp xếp theo giá', async () => {
+    const catId = new Types.ObjectId();
+    const childCatId = new Types.ObjectId();
+    categoryRepository.findBySlug.mockResolvedValue({ _id: catId });
+    categoryRepository.findMany.mockResolvedValue([{ _id: catId }, { _id: childCatId }]);
+    productRepository.findPaginatedWithRelations.mockResolvedValue({
+      items: [makeProduct()],
+      total: 1,
+    });
+
+    const res = await service.getProductsByCategory('dien-thoai', {
+      brand: 'Apple+',
+      sort: 'price_asc',
+      page: 1,
+      limit: 20,
+    });
+
+    expect(res.totalProducts).toBe(1);
+    const [filter, options] = productRepository.findPaginatedWithRelations.mock.calls[0] as unknown as [
+      { category: { $in: Types.ObjectId[] }; brand: { $regex: RegExp } },
+      { sort: Record<string, number> },
+    ];
+    expect(filter.category.$in).toEqual([catId, childCatId]);
+    expect(filter.brand.$regex.source).toBe('^Apple\\+$');
+    expect(options.sort).toEqual({ 'variants.salePrice': 1, 'variants.price': 1 });
+  });
+
+  it('getProductBySku trả về sản phẩm kèm inventory hoặc ném NotFoundException', async () => {
+    productRepository.findOneWithRelations.mockResolvedValueOnce(null);
+    await expect(service.getProductBySku('MISSING')).rejects.toThrow(NotFoundException);
+
+    productRepository.findOneWithRelations.mockResolvedValueOnce(makeProduct());
+    const found = await service.getProductBySku('IP16PM-256');
+    expect(found.variants[0].sku).toBe('IP16PM-256');
+  });
+
+  it('getTradeInProducts lọc sản phẩm thu cũ đổi mới còn hoạt động', async () => {
+    productRepository.findManyWithRelations.mockResolvedValue([makeProduct({ tradeInBonus: 1000000 })]);
+
+    const res = await service.getTradeInProducts();
+    expect(res).toHaveLength(1);
+    expect(productRepository.findManyWithRelations).toHaveBeenCalledWith(
+      { tradeInBonus: { $gt: 0 }, isActive: true },
+      { sort: { tradeInBonus: -1 } },
+    );
+  });
+
+  it('getRelatedProducts trả về mảng rỗng khi không thấy sản phẩm và lọc exclude IDs', async () => {
+    productRepository.findOne.mockResolvedValueOnce(null);
+    expect(await service.getRelatedProducts('missing', {})).toEqual([]);
+
+    const mainProd = makeProduct();
+    const relatedProd = makeProduct({ _id: new Types.ObjectId(), slug: 'other' });
+    productRepository.findOne.mockResolvedValueOnce(mainProd);
+    categoryRepository.findById.mockResolvedValue({ _id: mainProd.category, ancestors: [] });
+    categoryRepository.findMany.mockResolvedValue([{ _id: mainProd.category }]);
+    productRepository.findManyWithRelations.mockResolvedValue([relatedProd]);
+
+    const related = await service.getRelatedProducts(String(mainProd._id), { limit: 1 });
+    expect(related).toHaveLength(1);
+    expect(related[0].slug).toBe('other');
+  });
 });

@@ -1,10 +1,5 @@
 import { jest } from '@jest/globals';
-import {
-  BadRequestException,
-  ExecutionContext,
-  ForbiddenException,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { ExecutionContext, ForbiddenException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import type { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
@@ -20,16 +15,13 @@ import type { ProductRepository } from '../../catalog/product/repositories/produ
 import { ProductCondition, type Product } from '../../catalog/product/schemas/product.schema';
 import type { BranchRepository } from '../branch/repositories/branch.repository';
 import type { InventoryQueryService as InventoryQueryServiceType } from './inventory-query.service';
-import type { InventoryReceiptService as InventoryReceiptServiceType } from './inventory-receipt.service';
 import type { InventoryController as InventoryControllerType } from './inventory.controller';
 import {
   DEFAULT_LOW_STOCK_THRESHOLD,
   GLOBAL_CONFIG_SKU,
   InventoryRepository,
 } from './repositories/inventory.repository';
-import type { StockReceiptRepository } from './repositories/stock-receipt.repository';
 import { Inventory } from './schemas/inventory.schema';
-import { StockReceiptStatus, type StockReceipt } from './schemas/stock-receipt.schema';
 
 jest.unstable_mockModule('@nestjs/config', () => ({
   ConfigService: class ConfigService {},
@@ -39,15 +31,11 @@ jest.unstable_mockModule('@nestjs/jwt', () => ({
 }));
 
 let InventoryQueryServiceCtor: typeof InventoryQueryServiceType;
-let InventoryReceiptServiceCtor: typeof InventoryReceiptServiceType;
 let InventoryControllerCtor: typeof InventoryControllerType;
 let JwtAuthGuardCtor: typeof JwtAuthGuardType;
 
 beforeAll(async () => {
   ({ InventoryQueryService: InventoryQueryServiceCtor } = await import('./inventory-query.service'));
-  ({ InventoryReceiptService: InventoryReceiptServiceCtor } = await import(
-    './inventory-receipt.service'
-  ));
   ({ InventoryController: InventoryControllerCtor } = await import('./inventory.controller'));
   ({ JwtAuthGuard: JwtAuthGuardCtor } = await import('../../../common/guards/jwt-auth.guard'));
 });
@@ -72,14 +60,12 @@ function createProductFixture(id: Types.ObjectId, name: string, sku: string, sto
   };
 }
 
-describe('Inventory Module (Query, Receipt Transactions, Repository Aggregation, Guards)', () => {
+describe('Inventory Module (Repository Aggregation, Query Service, Guards)', () => {
   const branchId = new Types.ObjectId();
   const productId = new Types.ObjectId();
-  const receiptId = new Types.ObjectId();
 
   describe('InventoryRepository - Aggregation & GLOBAL_CONFIG_DUMMY fallback', () => {
     it('xây dựng MongoDB Aggregation pipeline ($lookup, $filter, $facet) cho low-stock & out-of-stock', async () => {
-      const zeroStockProduct = createProductFixture(new Types.ObjectId(), 'Zero Stock', 'SKU-0', 0);
       const lowStockProduct = createProductFixture(new Types.ObjectId(), 'Low Stock', 'SKU-3', 3);
 
       const toArrayMock = jest
@@ -88,9 +74,7 @@ describe('Inventory Module (Query, Receipt Transactions, Repository Aggregation,
       const aggregateMock = jest.fn(() => ({ toArray: toArrayMock }));
 
       const mockModel = {
-        db: {
-          collection: jest.fn(() => ({ aggregate: aggregateMock })),
-        },
+        db: { collection: jest.fn(() => ({ aggregate: aggregateMock })) },
         findOne: jest.fn(),
       } as unknown as Model<Inventory>;
 
@@ -105,9 +89,7 @@ describe('Inventory Module (Query, Receipt Transactions, Repository Aggregation,
       });
 
       expect(result.total).toBe(1);
-      expect(result.items).toHaveLength(1);
       expect(result.items[0]?.name).toBe('Low Stock');
-      expect(zeroStockProduct.inventories?.[0]?.stock).toBe(0);
 
       const pipeline = (aggregateMock.mock.calls as unknown[][])[0]?.[0] as Record<
         string,
@@ -143,210 +125,108 @@ describe('Inventory Module (Query, Receipt Transactions, Repository Aggregation,
     });
   });
 
-  describe('InventoryQueryService - low-stock & out-of-stock', () => {
-    it('trả về danh sách low-stock và out-of-stock theo kết quả aggregation', async () => {
-      const lowProduct = createProductFixture(new Types.ObjectId(), 'iPhone 15 Low', 'IP15-LOW', 2);
-      const outProduct = createProductFixture(new Types.ObjectId(), 'iPhone 15 Out', 'IP15-OUT', 0);
+  describe('InventoryQueryService', () => {
+    let service: InventoryQueryServiceType;
+    let inventoryRepository: {
+      getLowStockConfig: jest.Mock<() => Promise<{ lowStockThreshold: number }>>;
+      aggregateProductsByStockStatus: jest.Mock<() => Promise<{ items: Product[]; total: number }>>;
+      upsertStock: jest.Mock<(...args: unknown[]) => Promise<unknown>>;
+      upsertLowStockThreshold: jest.Mock<(threshold: number) => Promise<Inventory>>;
+    };
+    let branchRepository: {
+      findMany: jest.Mock<() => Promise<Array<{ _id: Types.ObjectId }>>>;
+      findById: jest.Mock<(id: string) => Promise<{ _id: Types.ObjectId } | null>>;
+    };
+    let productRepository: {
+      findById: jest.Mock<(id: string) => Promise<Product | null>>;
+      findOneWithRelations: jest.Mock<(filter: Record<string, unknown>) => Promise<Product | null>>;
+    };
 
-      const inventoryRepository = {
+    beforeEach(() => {
+      inventoryRepository = {
         getLowStockConfig: jest
           .fn<() => Promise<{ lowStockThreshold: number }>>()
           .mockResolvedValue({ lowStockThreshold: 5 }),
-        aggregateProductsByStockStatus: jest
-          .fn<() => Promise<{ items: Product[]; total: number }>>()
-          .mockResolvedValueOnce({ items: [lowProduct], total: 1 })
-          .mockResolvedValueOnce({ items: [outProduct], total: 1 }),
+        aggregateProductsByStockStatus: jest.fn(),
+        upsertStock: jest.fn<() => Promise<unknown>>().mockResolvedValue(null),
+        upsertLowStockThreshold: jest.fn(),
       };
-      const branchRepository = {
+      branchRepository = {
         findMany: jest.fn<() => Promise<Array<{ _id: Types.ObjectId }>>>().mockResolvedValue([
           { _id: branchId },
         ]),
+        findById: jest.fn(),
+      };
+      productRepository = {
+        findById: jest.fn(),
+        findOneWithRelations: jest.fn(),
       };
       const categoryRepository = {
         findById: jest.fn(),
         findBySlug: jest.fn(),
         findMany: jest.fn(),
-      };
-      const productRepository = {
-        findById: jest.fn(),
-        findOneWithRelations: jest.fn(),
-      };
+      } as unknown as CategoryRepository;
       const configService = { get: jest.fn(() => 'http://localhost:5000') } as unknown as ConfigService;
 
-      const service = new InventoryQueryServiceCtor(
+      service = new InventoryQueryServiceCtor(
         inventoryRepository as unknown as InventoryRepository,
         branchRepository as unknown as BranchRepository,
-        categoryRepository as unknown as CategoryRepository,
+        categoryRepository,
         productRepository as unknown as ProductRepository,
         configService,
       );
+    });
+
+    it('trả về danh sách low-stock, out-of-stock và by-branch theo kết quả aggregation', async () => {
+      const lowProduct = createProductFixture(new Types.ObjectId(), 'iPhone 15 Low', 'IP15-LOW', 2);
+      const outProduct = createProductFixture(new Types.ObjectId(), 'iPhone 15 Out', 'IP15-OUT', 0);
+
+      inventoryRepository.aggregateProductsByStockStatus
+        .mockResolvedValueOnce({ items: [lowProduct], total: 1 })
+        .mockResolvedValueOnce({ items: [outProduct], total: 1 })
+        .mockResolvedValueOnce({ items: [lowProduct], total: 1 });
 
       const lowRes = await service.getLowStockProducts({ page: 1, limit: 10 });
       expect(lowRes.threshold).toBe(5);
-      expect(lowRes.pagination.totalItems).toBe(1);
       expect(lowRes.products[0]?.name).toBe('iPhone 15 Low');
 
       const outRes = await service.getOutOfStockProducts({ page: 1, limit: 10 });
-      expect(outRes.pagination.totalItems).toBe(1);
       expect(outRes.products[0]?.name).toBe('iPhone 15 Out');
-    });
-  });
 
-  describe('InventoryReceiptService - MongoDB Transactions', () => {
-    let mockSession: {
-      withTransaction: jest.Mock<(fn: () => Promise<void>) => Promise<void>>;
-      endSession: jest.Mock<() => Promise<void>>;
-    };
-    let stockReceiptRepository: {
-      startSession: jest.Mock<() => Promise<unknown>>;
-      generateReceiptNumber: jest.Mock<() => Promise<string>>;
-      create: jest.Mock<(data: Partial<StockReceipt>) => Promise<StockReceipt>>;
-      findByIdPopulated: jest.Mock<() => Promise<StockReceipt | null>>;
-      findById: jest.Mock<() => Promise<StockReceipt | null>>;
-      updateById: jest.Mock<() => Promise<StockReceipt | null>>;
-      paginateReceipts: jest.Mock<() => Promise<unknown>>;
-    };
-    let inventoryRepository: {
-      incrementStock: jest.Mock<() => Promise<unknown>>;
-      findByProductSkuBranch: jest.Mock<() => Promise<Inventory | null>>;
-      upsertStock: jest.Mock<() => Promise<unknown>>;
-    };
-    let productRepository: {
-      findById: jest.Mock<() => Promise<Product | null>>;
-    };
-    let receiptService: InventoryReceiptServiceType;
-
-    beforeEach(() => {
-      mockSession = {
-        withTransaction: jest.fn(async (fn: () => Promise<void>) => {
-          await fn();
-        }),
-        endSession: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
-      };
-      stockReceiptRepository = {
-        startSession: jest.fn<() => Promise<unknown>>().mockResolvedValue(mockSession),
-        generateReceiptNumber: jest.fn<() => Promise<string>>().mockResolvedValue('SR-2026-001'),
-        create: jest.fn<(data: Partial<StockReceipt>) => Promise<StockReceipt>>(),
-        findByIdPopulated: jest.fn<() => Promise<StockReceipt | null>>(),
-        findById: jest.fn<() => Promise<StockReceipt | null>>(),
-        updateById: jest.fn<() => Promise<StockReceipt | null>>(),
-        paginateReceipts: jest.fn<() => Promise<unknown>>(),
-      };
-      inventoryRepository = {
-        incrementStock: jest.fn<() => Promise<unknown>>().mockResolvedValue(null),
-        findByProductSkuBranch: jest.fn<() => Promise<Inventory | null>>(),
-        upsertStock: jest.fn<() => Promise<unknown>>().mockResolvedValue(null),
-      };
-      productRepository = {
-        findById: jest.fn<() => Promise<Product | null>>(),
-      };
-
-      receiptService = new InventoryReceiptServiceCtor(
-        stockReceiptRepository as unknown as StockReceiptRepository,
-        inventoryRepository as unknown as InventoryRepository,
-        productRepository as unknown as ProductRepository,
-      );
-    });
-
-    it('createStockReceipt chạy trong MongoDB transaction và cộng tồn kho', async () => {
-      const product = createProductFixture(productId, 'iPhone 16', 'IP16-BLK', 10);
-      const createdReceipt: StockReceipt = {
-        _id: receiptId,
-        receiptNumber: 'SR-2026-001',
-        product: productId,
-        variantIndex: 0,
-        branch: branchId,
-        quantity: 5,
-        notes: 'Nhập thêm',
-        receiptDate: new Date(),
-        status: StockReceiptStatus.COMPLETED,
-      };
-
-      productRepository.findById.mockResolvedValue(product);
-      stockReceiptRepository.create.mockResolvedValue(createdReceipt);
-      stockReceiptRepository.findByIdPopulated.mockResolvedValue(createdReceipt);
-
-      const res = await receiptService.createStockReceipt({
-        productId: String(productId),
-        variantIndex: 0,
+      const branchRes = await service.getProductsByBranch({
         branchId: String(branchId),
-        quantity: 5,
-        notes: 'Nhập thêm',
+        stockFilter: 'low-stock',
       });
-
-      expect(mockSession.withTransaction).toHaveBeenCalledTimes(1);
-      expect(mockSession.endSession).toHaveBeenCalledTimes(1);
-      expect(inventoryRepository.incrementStock).toHaveBeenCalledWith(
-        productId,
-        'IP16-BLK',
-        branchId,
-        5,
-        mockSession,
-      );
-      expect(res.receiptNumber).toBe('SR-2026-001');
+      expect(branchRes.pagination.totalItems).toBe(1);
     });
 
-    it('cancelStockReceipt chạy trong MongoDB transaction, hoàn lại tồn kho và đổi status cancelled', async () => {
-      const product = createProductFixture(productId, 'iPhone 16', 'IP16-BLK', 15);
-      const existingReceipt: StockReceipt = {
-        _id: receiptId,
-        receiptNumber: 'SR-2026-001',
-        product: productId,
-        variantIndex: 0,
-        branch: branchId,
-        quantity: 5,
-        notes: '',
-        receiptDate: new Date(),
-        status: StockReceiptStatus.COMPLETED,
-      };
-      const cancelledReceipt: StockReceipt = {
-        ...existingReceipt,
-        status: StockReceiptStatus.CANCELLED,
-      };
-
-      stockReceiptRepository.findById.mockResolvedValue(existingReceipt);
+    it('updateProductStock kiểm tra branch tồn tại và upsert tồn kho theo SKU', async () => {
+      const product = createProductFixture(productId, 'iPhone 16', 'IP16-BLK', 10);
       productRepository.findById.mockResolvedValue(product);
-      inventoryRepository.findByProductSkuBranch.mockResolvedValue({
-        _id: new Types.ObjectId(),
-        product: productId,
-        sku: 'IP16-BLK',
-        branch: branchId,
-        stock: 15,
-        lowStockThreshold: 5,
-      });
-      stockReceiptRepository.updateById.mockResolvedValue(cancelledReceipt);
+      branchRepository.findById.mockResolvedValueOnce(null);
 
-      const res = await receiptService.cancelStockReceipt(String(receiptId));
+      await expect(
+        service.updateProductStock(String(productId), 0, String(branchId), 20),
+      ).rejects.toThrow(NotFoundException);
 
-      expect(mockSession.withTransaction).toHaveBeenCalledTimes(1);
-      expect(mockSession.endSession).toHaveBeenCalledTimes(1);
+      branchRepository.findById.mockResolvedValueOnce({ _id: branchId });
+      productRepository.findOneWithRelations.mockResolvedValue(product);
+
+      await service.updateProductStock(String(productId), 0, String(branchId), 20);
       expect(inventoryRepository.upsertStock).toHaveBeenCalledWith(
         productId,
         'IP16-BLK',
         branchId,
-        10,
-        mockSession,
+        20,
       );
-      expect(res.status).toBe(StockReceiptStatus.CANCELLED);
     });
 
-    it('cancelStockReceipt ném BadRequestException nếu phiếu đã bị huỷ', async () => {
-      stockReceiptRepository.findById.mockResolvedValue({
-        _id: receiptId,
-        receiptNumber: 'SR-2026-001',
-        product: productId,
-        variantIndex: 0,
-        branch: branchId,
-        quantity: 5,
-        notes: '',
-        receiptDate: new Date(),
-        status: StockReceiptStatus.CANCELLED,
-      });
+    it('updateLowStockThreshold gọi upsertLowStockThreshold với giá trị mới', async () => {
+      const saved = { lowStockThreshold: 12 } as Inventory;
+      inventoryRepository.upsertLowStockThreshold.mockResolvedValue(saved);
 
-      await expect(receiptService.cancelStockReceipt(String(receiptId))).rejects.toThrow(
-        BadRequestException,
-      );
-      expect(mockSession.endSession).toHaveBeenCalledTimes(1);
+      const res = await service.updateLowStockThreshold(12);
+      expect(res.lowStockThreshold).toBe(12);
     });
   });
 

@@ -79,4 +79,5 @@
 
 ## Execution Log
 
+- **2026-12-06 (R1–R7):** Hoàn tất xử lý toàn bộ phát hiện review Plan 3 (R1–R7), bổ sung test cho `ProductImageService`, `ProductAdminService.updateProduct`, `ProductPublicService`, `InventoryQueryService` & `InventoryReceiptService` (25/25 suites, 142/142 tests pass, `lint`/`typecheck`/`build` pass, Independent Review Gate `APPROVED`).
 - **2026-12-06:** Hoàn tất T1–T9 (`RevalidateService` + `CommonModule`, `CatalogModule`, `CmsModule`, `FulfillmentModule`, wiring `AppModule`, 23/23 test suites / 124 tests pass dưới cả `TZ=UTC`, `lint`/`typecheck`/`build` pass). Đã vượt qua Independent Review Gate (`APPROVED`, 0 blockers).

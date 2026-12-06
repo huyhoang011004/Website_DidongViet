@@ -59,7 +59,7 @@ export class CategoryService {
     }
     const parent = await this.categoryRepository.findById(parentCategory);
     if (!parent) {
-      return [];
+      throw new NotFoundException('Danh mục cha không tồn tại');
     }
     return [...(parent.ancestors ?? []), new Types.ObjectId(String(parent._id))];
   }

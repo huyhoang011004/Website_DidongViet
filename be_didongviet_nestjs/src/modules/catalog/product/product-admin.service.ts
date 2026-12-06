@@ -165,8 +165,9 @@ export class ProductAdminService {
 
       const oldVariantImagesToDelete: string[] = [];
       if (dto.variants) {
+        const oldVariantBySku = new Map(oldProduct.variants.map((v) => [v.sku, v]));
         updatePayload.variants = dto.variants.map((v, idx) => {
-          const oldVariant = oldProduct.variants[idx];
+          const oldVariant = oldVariantBySku.get(v.sku);
           const newImg = variantImageMap[idx];
           if (newImg && oldVariant?.variantImage) {
             oldVariantImagesToDelete.push(oldVariant.variantImage);
@@ -184,11 +185,48 @@ export class ProductAdminService {
         });
       }
 
-      const updated = await this.productRepository.updateOne(filter, { $set: updatePayload });
+      const session = await this.productRepository.startSession();
+      let updated: Product | null = null;
+      try {
+        await session.withTransaction(async () => {
+          updated = await this.productRepository.updateOne(
+            filter,
+            { $set: updatePayload },
+            { session },
+          );
+          if (!updated) {
+            throw new NotFoundException('Không tìm thấy sản phẩm');
+          }
+
+          if (dto.variants) {
+            for (const variant of dto.variants) {
+              for (const inv of variant.inventory ?? []) {
+                await this.productRepository.upsertInventoryStock(
+                  updated._id,
+                  variant.sku,
+                  new Types.ObjectId(inv.branch),
+                  inv.stock ?? 0,
+                  session,
+                );
+              }
+            }
+            const activeSkus = dto.variants.map((v) => v.sku);
+            await this.productRepository.deleteInventoriesByProduct(
+              updated._id,
+              activeSkus,
+              session,
+            );
+          }
+        });
+      } finally {
+        await session.endSession();
+      }
+
       if (!updated) {
         throw new NotFoundException('Không tìm thấy sản phẩm');
       }
 
+      const finalUpdated: Product = updated;
       for (const oldVarImg of oldVariantImagesToDelete) {
         await this.mediaService.deleteFileIfExists(oldVarImg);
       }
@@ -196,26 +234,11 @@ export class ProductAdminService {
         await this.mediaService.deleteFileIfExists(imgUrl);
       }
 
-      if (dto.variants) {
-        for (const variant of dto.variants) {
-          for (const inv of variant.inventory ?? []) {
-            await this.productRepository.upsertInventoryStock(
-              updated._id,
-              variant.sku,
-              new Types.ObjectId(inv.branch),
-              inv.stock ?? 0,
-            );
-          }
-        }
-        const activeSkus = dto.variants.map((v) => v.sku);
-        await this.productRepository.deleteInventoriesByProduct(updated._id, activeSkus);
-      }
-
       void this.revalidateService.revalidate({
         tags: ['products'],
-        paths: ['/', `/products/${updated.slug}`],
+        paths: ['/', `/products/${finalUpdated.slug}`],
       });
-      return updated;
+      return finalUpdated;
     } catch (error) {
       cleanupUploadedFiles(allUploaded, (fp, err) => this.warnCleanup(fp, err));
       throw error;

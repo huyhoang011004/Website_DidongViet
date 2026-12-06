@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { Types } from 'mongoose';
 import { ProductRepository } from '../../catalog/product/repositories/product.repository';
 import { Product } from '../../catalog/product/schemas/product.schema';
+import { BranchRepository } from '../branch/repositories/branch.repository';
 import { CreateStockReceiptDto } from './dto/inventory-mutation.dto';
 import { GetStockReceiptsQueryDto } from './dto/inventory-query.dto';
 import { InventoryPaginationMeta } from './inventory-query.service';
@@ -14,64 +15,88 @@ export interface StockReceiptsListResult {
   pagination: InventoryPaginationMeta;
 }
 
+const MAX_RECEIPT_RETRY = 3;
+
+function isDuplicateReceiptNumberError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code: unknown }).code === 11000
+  );
+}
+
 @Injectable()
 export class InventoryReceiptService {
   constructor(
     private readonly stockReceiptRepository: StockReceiptRepository,
     private readonly inventoryRepository: InventoryRepository,
     private readonly productRepository: ProductRepository,
+    private readonly branchRepository: BranchRepository,
   ) {}
 
   async createStockReceipt(
     dto: CreateStockReceiptDto,
     createdBy?: Types.ObjectId | string,
   ): Promise<StockReceipt> {
-    const session = await this.stockReceiptRepository.startSession();
     let createdReceiptId: Types.ObjectId | undefined;
 
-    try {
-      await session.withTransaction(async () => {
-        const product = (await this.productRepository.findById(dto.productId, {
-          session,
-        })) as Product | null;
-        if (!product) {
-          throw new NotFoundException('Không tìm thấy sản phẩm');
+    for (let attempt = 1; attempt <= MAX_RECEIPT_RETRY; attempt += 1) {
+      const session = await this.stockReceiptRepository.startSession();
+      try {
+        await session.withTransaction(async () => {
+          const [product, branch] = await Promise.all([
+            this.productRepository.findById(dto.productId, { session }) as Promise<Product | null>,
+            this.branchRepository.findById(dto.branchId, { session }),
+          ]);
+          if (!product) {
+            throw new NotFoundException('Không tìm thấy sản phẩm');
+          }
+          if (!branch) {
+            throw new NotFoundException('Không tìm thấy chi nhánh');
+          }
+
+          const variant = product.variants[dto.variantIndex];
+          if (!variant) {
+            throw new NotFoundException('Không tìm thấy phiên bản sản phẩm');
+          }
+
+          const productObjectId = new Types.ObjectId(dto.productId);
+          const branchObjectId = new Types.ObjectId(dto.branchId);
+          const receiptNumber = await this.stockReceiptRepository.generateReceiptNumber(session);
+
+          const created = await this.stockReceiptRepository.create(
+            {
+              receiptNumber,
+              product: productObjectId,
+              variantIndex: dto.variantIndex,
+              branch: branchObjectId,
+              quantity: dto.quantity,
+              notes: dto.notes ?? '',
+              createdBy: createdBy ? new Types.ObjectId(String(createdBy)) : undefined,
+              status: StockReceiptStatus.COMPLETED,
+            },
+            session,
+          );
+          createdReceiptId = created._id;
+
+          await this.inventoryRepository.incrementStock(
+            productObjectId,
+            variant.sku,
+            branchObjectId,
+            dto.quantity,
+            session,
+          );
+        });
+        break;
+      } catch (error) {
+        if (isDuplicateReceiptNumberError(error) && attempt < MAX_RECEIPT_RETRY) {
+          continue;
         }
-
-        const variant = product.variants[dto.variantIndex];
-        if (!variant) {
-          throw new NotFoundException('Không tìm thấy phiên bản sản phẩm');
-        }
-
-        const productObjectId = new Types.ObjectId(dto.productId);
-        const branchObjectId = new Types.ObjectId(dto.branchId);
-        const receiptNumber = await this.stockReceiptRepository.generateReceiptNumber(session);
-
-        const created = await this.stockReceiptRepository.create(
-          {
-            receiptNumber,
-            product: productObjectId,
-            variantIndex: dto.variantIndex,
-            branch: branchObjectId,
-            quantity: dto.quantity,
-            notes: dto.notes ?? '',
-            createdBy: createdBy ? new Types.ObjectId(String(createdBy)) : undefined,
-            status: StockReceiptStatus.COMPLETED,
-          },
-          session,
-        );
-        createdReceiptId = created._id;
-
-        await this.inventoryRepository.incrementStock(
-          productObjectId,
-          variant.sku,
-          branchObjectId,
-          dto.quantity,
-          session,
-        );
-      });
-    } finally {
-      await session.endSession();
+        throw error;
+      } finally {
+        await session.endSession();
+      }
     }
 
     if (!createdReceiptId) {

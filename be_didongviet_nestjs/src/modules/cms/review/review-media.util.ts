@@ -36,19 +36,26 @@ export async function processReviewImages(
   return Promise.all(
     uploadedFiles.map(async (file) => {
       await mediaService.ensureValidMedia(file.path, ['image']);
-      const ext = path.extname(file.originalname).toLowerCase();
-      const outputFilename = ext ? file.filename.replace(ext, '.jpg') : `${file.filename}.jpg`;
-      const outputPath = path.join(path.dirname(file.path), outputFilename);
+      const dir = path.dirname(file.path);
+      const baseName = path.basename(file.filename, path.extname(file.filename));
+      const outputFilename = `${baseName}.jpg`;
+      const tempOutputPath = path.join(dir, `${baseName}.tmp.jpg`);
+      const finalOutputPath = path.join(dir, outputFilename);
+
       try {
-        await mediaService.compressImage(file.path, outputPath, {
+        await mediaService.compressImage(file.path, tempOutputPath, {
           maxWidth: 1080,
           maxSizeMB: 2,
         });
-        if (file.path !== outputPath && fs.existsSync(file.path)) {
+        if (fs.existsSync(file.path)) {
           await fs.promises.unlink(file.path);
         }
+        await fs.promises.rename(tempOutputPath, finalOutputPath);
         return `/uploads/reviews/${outputFilename}`;
       } catch (err) {
+        if (fs.existsSync(tempOutputPath)) {
+          await fs.promises.unlink(tempOutputPath).catch(() => undefined);
+        }
         if (fs.existsSync(file.path)) {
           await fs.promises.unlink(file.path).catch(() => undefined);
         }
@@ -69,19 +76,23 @@ export async function processReviewVideo(
   }
 
   await mediaService.ensureValidMedia(videoFile.path, ['video']);
-  const ext = path.extname(videoFile.originalname).toLowerCase();
-  const outputFilename = ext
-    ? videoFile.filename.replace(ext, '.mp4')
-    : `${videoFile.filename}.mp4`;
-  const outputPath = path.join(path.dirname(videoFile.path), outputFilename);
+  const dir = path.dirname(videoFile.path);
+  const baseName = path.basename(videoFile.filename, path.extname(videoFile.filename));
+  const outputFilename = `${baseName}.mp4`;
+  const tempOutputPath = path.join(dir, `${baseName}.tmp.mp4`);
+  const finalOutputPath = path.join(dir, outputFilename);
 
   try {
-    await mediaService.compressVideo(videoFile.path, outputPath);
-    if (videoFile.path !== outputPath && fs.existsSync(videoFile.path)) {
+    await mediaService.compressVideo(videoFile.path, tempOutputPath);
+    if (fs.existsSync(videoFile.path)) {
       await fs.promises.unlink(videoFile.path);
     }
+    await fs.promises.rename(tempOutputPath, finalOutputPath);
     return `/uploads/reviews/${outputFilename}`;
   } catch (err) {
+    if (fs.existsSync(tempOutputPath)) {
+      await fs.promises.unlink(tempOutputPath).catch(() => undefined);
+    }
     if (fs.existsSync(videoFile.path)) {
       await fs.promises.unlink(videoFile.path).catch(() => undefined);
     }

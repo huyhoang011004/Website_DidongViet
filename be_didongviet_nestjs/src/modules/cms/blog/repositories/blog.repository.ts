@@ -27,7 +27,7 @@ export class BlogRepository extends BaseRepository<Blog> {
   async findPublishedBySlugAndIncrementViews(slug: string): Promise<Blog | null> {
     return (await this.model
       .findOneAndUpdate(
-        { slug, status: BlogStatus.PUBLISHED },
+        { slug, status: BlogStatus.PUBLISHED, isActive: true },
         { $inc: { views: 1 } },
         { new: true },
       )

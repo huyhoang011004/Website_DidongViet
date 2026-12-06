@@ -184,4 +184,14 @@ describe('CategoryService', () => {
     repository.findBySlugPopulated.mockResolvedValue(null);
     await expect(service.getBySlug('khong-ton-tai')).rejects.toThrow(NotFoundException);
   });
+
+  it('ném NotFoundException khi tạo danh mục với parentCategory không tồn tại', async () => {
+    repository.findById.mockResolvedValue(null);
+    await expect(
+      service.create({
+        name: 'iPhone 16',
+        parentCategory: String(rootId),
+      }),
+    ).rejects.toThrow(NotFoundException);
+  });
 });

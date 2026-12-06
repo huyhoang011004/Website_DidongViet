@@ -31,8 +31,10 @@ describe('ProductAdminService', () => {
     findOne: jest.Mock<(filter: Record<string, unknown>) => Promise<Product | null>>;
     findById: jest.Mock<(id: string) => Promise<Product | null>>;
     updateById: jest.Mock<(id: string, update: unknown) => Promise<Product | null>>;
+    updateOne: jest.Mock<(filter: Record<string, unknown>, update: unknown, opts?: unknown) => Promise<Product | null>>;
+    upsertInventoryStock: jest.Mock<(...args: unknown[]) => Promise<void>>;
     deleteOne: jest.Mock<(filter: Record<string, unknown>) => Promise<Product | null>>;
-    deleteInventoriesByProduct: jest.Mock<(id: Types.ObjectId) => Promise<void>>;
+    deleteInventoriesByProduct: jest.Mock<(...args: unknown[]) => Promise<void>>;
   };
   let mediaService: { deleteFileIfExists: jest.Mock<(url: string) => Promise<void>> };
   let revalidateService: { revalidate: jest.Mock<() => Promise<void>> };
@@ -55,6 +57,8 @@ describe('ProductAdminService', () => {
       findOne: jest.fn(),
       findById: jest.fn(),
       updateById: jest.fn(),
+      updateOne: jest.fn(),
+      upsertInventoryStock: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
       deleteOne: jest.fn(),
       deleteInventoriesByProduct: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
     };
@@ -149,5 +153,97 @@ describe('ProductAdminService', () => {
         alt: 'iPhone 16',
       },
     ]);
+  });
+
+  it('updateProduct ghép variant theo SKU (không theo index) và bọc transaction đồng bộ Inventory', async () => {
+    const existingProduct: Product = {
+      _id: productId,
+      name: 'iPhone 16',
+      slug: 'iphone-16',
+      images: [],
+      category: categoryId,
+      brand: 'Apple',
+      condition: ProductCondition.NEW,
+      warrantyPeriod: '12 tháng',
+      ratingsAverage: 0,
+      ratingsCount: 0,
+      discountDMember: 1,
+      tradeInBonus: 0,
+      variants: [
+        { color: 'Đen', price: 20000000, importPrice: 18000000, sku: 'SKU-A', variantImage: '/uploads/products/a.jpg' },
+        { color: 'Trắng', price: 21000000, importPrice: 18500000, sku: 'SKU-B', variantImage: '/uploads/products/b.jpg' },
+      ],
+      isActive: true,
+    };
+
+    productRepository.findOne.mockResolvedValue(existingProduct);
+    productRepository.updateOne.mockResolvedValue(existingProduct);
+
+    await service.updateProduct(
+      String(productId),
+      {
+        variants: [
+          {
+            color: 'Trắng',
+            price: 21500000,
+            sku: 'SKU-B',
+            inventory: [{ branch: String(branchId), stock: 7 }],
+          },
+        ],
+      },
+      {
+        variantImages: [
+          {
+            originalname: 'variant_0_newb.jpg',
+            filename: 'variant-new-b.jpg',
+            path: '/tmp/variant-new-b.jpg',
+          } as Express.Multer.File,
+        ],
+      },
+    );
+
+    expect(mockSession.withTransaction).toHaveBeenCalledTimes(1);
+    const [, updateDoc] = productRepository.updateOne.mock.calls[0] as [
+      unknown,
+      { $set: { variants: Array<{ sku: string; variantImage?: string | null }> } },
+    ];
+    expect(updateDoc.$set.variants[0].sku).toBe('SKU-B');
+    expect(updateDoc.$set.variants[0].variantImage).toBe('/uploads/products/variant-new-b.jpg');
+    // Phải xóa ảnh cũ của SKU-B (/uploads/products/b.jpg), KHÔNG xóa nhầm ảnh của SKU-A ở index 0
+    expect(mediaService.deleteFileIfExists).toHaveBeenCalledWith('/uploads/products/b.jpg');
+    expect(mediaService.deleteFileIfExists).not.toHaveBeenCalledWith('/uploads/products/a.jpg');
+    expect(productRepository.upsertInventoryStock).toHaveBeenCalledWith(
+      productId,
+      'SKU-B',
+      branchId,
+      7,
+      mockSession,
+    );
+    expect(productRepository.deleteInventoriesByProduct).toHaveBeenCalledWith(
+      productId,
+      ['SKU-B'],
+      mockSession,
+    );
+  });
+
+  it('toggleActive đảo trạng thái isActive và gọi revalidate', async () => {
+    productRepository.findById.mockResolvedValue({
+      _id: productId,
+      isActive: true,
+      slug: 'iphone-16',
+    } as Product);
+    productRepository.updateById.mockResolvedValue({
+      _id: productId,
+      isActive: false,
+      slug: 'iphone-16',
+    } as Product);
+
+    const toggled = await service.toggleActive(String(productId));
+
+    expect(toggled.isActive).toBe(false);
+    expect(productRepository.updateById).toHaveBeenCalledWith(String(productId), {
+      $set: { isActive: false },
+    });
+    expect(revalidateService.revalidate).toHaveBeenCalled();
   });
 });

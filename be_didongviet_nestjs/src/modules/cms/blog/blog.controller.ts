@@ -14,6 +14,7 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '../../../common/guards/current-user.decorator';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
+import { OptionalJwtGuard } from '../../../common/guards/optional-jwt.guard';
 import { Roles } from '../../../common/guards/roles.decorator';
 import { RolesGuard } from '../../../common/guards/roles.guard';
 import { ParseObjectIdPipe } from '../../../common/pipes/parse-object-id.pipe';
@@ -31,8 +32,12 @@ export class BlogController {
   constructor(private readonly blogService: BlogService) {}
 
   @Get()
-  async getAllBlogs(@Query() query: QueryBlogDto) {
-    return this.blogService.getAllBlogs(query);
+  @UseGuards(OptionalJwtGuard)
+  async getAllBlogs(
+    @Query() query: QueryBlogDto,
+    @CurrentUser() currentUser: Account | null,
+  ) {
+    return this.blogService.getAllBlogs(query, currentUser);
   }
 
   @Get('slug/:slug')

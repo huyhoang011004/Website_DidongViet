@@ -3,6 +3,7 @@ import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Types } from 'mongoose';
 import type { PaginatedResult } from '../../../common/repositories/base.repository';
 import type { RevalidateService } from '../../../common/services/revalidate.service';
+import { Account, AccountRole } from '../../auth-user/account/schemas/account.schema';
 import type { BlogService as BlogServiceType } from './blog.service';
 import type { BlogRepository } from './repositories/blog.repository';
 import { Blog, BlogCategory, BlogStatus } from './schemas/blog.schema';
@@ -103,7 +104,7 @@ describe('BlogService', () => {
     expect(result.data).toEqual([sampleBlog]);
   });
 
-  it('bỏ lọc status khi showAll=true', async () => {
+  it('giữ nguyên lọc status=PUBLISHED và isActive=true khi user thường/khách truyền showAll=true', async () => {
     blogRepository.findPaginatedBlogs.mockResolvedValue({
       items: [],
       total: 0,
@@ -112,12 +113,43 @@ describe('BlogService', () => {
       totalPages: 1,
     });
 
-    await service.getAllBlogs({ showAll: 'true' });
+    await service.getAllBlogs({ showAll: 'true' }, null);
+    const [guestFilter] = blogRepository.findPaginatedBlogs.mock.calls[0] as [
+      Record<string, unknown>,
+    ];
+    expect(guestFilter.status).toBe(BlogStatus.PUBLISHED);
+    expect(guestFilter.isActive).toBe(true);
+
+    await service.getAllBlogs(
+      { showAll: 'true' },
+      { _id: authorId, role: AccountRole.USER } as Account,
+    );
+    const [userFilter] = blogRepository.findPaginatedBlogs.mock.calls[1] as [
+      Record<string, unknown>,
+    ];
+    expect(userFilter.status).toBe(BlogStatus.PUBLISHED);
+    expect(userFilter.isActive).toBe(true);
+  });
+
+  it('bỏ lọc status/isActive khi ADMIN hoặc STAFF truyền showAll=true', async () => {
+    blogRepository.findPaginatedBlogs.mockResolvedValue({
+      items: [],
+      total: 0,
+      page: 1,
+      limit: 10,
+      totalPages: 1,
+    });
+
+    await service.getAllBlogs(
+      { showAll: 'true' },
+      { _id: authorId, role: AccountRole.STAFF } as Account,
+    );
 
     const [calledFilter] = blogRepository.findPaginatedBlogs.mock.calls[0] as [
       Record<string, unknown>,
     ];
     expect(calledFilter.status).toBeUndefined();
+    expect(calledFilter.isActive).toBeUndefined();
   });
 
   it('ném NotFoundException khi không tìm thấy blog theo slug', async () => {

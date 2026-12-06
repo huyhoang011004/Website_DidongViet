@@ -168,9 +168,15 @@ export class InventoryQueryService {
     branchId: string,
     newStock: number,
   ): Promise<FormattedProduct | null> {
-    const product = (await this.productRepository.findById(productId)) as Product | null;
+    const [product, branch] = await Promise.all([
+      this.productRepository.findById(productId) as Promise<Product | null>,
+      this.branchRepository.findById(branchId),
+    ]);
     if (!product) {
       throw new NotFoundException('Không tìm thấy sản phẩm');
+    }
+    if (!branch) {
+      throw new NotFoundException('Không tìm thấy chi nhánh');
     }
 
     const variant = product.variants[variantIndex];

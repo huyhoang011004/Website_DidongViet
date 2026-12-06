@@ -20,6 +20,10 @@ export class EnvironmentVariables {
 
   @IsString()
   @IsOptional()
+  BASE_URL?: string;
+
+  @IsString()
+  @IsOptional()
   TRUST_PROXY?: string;
 
   @IsString()

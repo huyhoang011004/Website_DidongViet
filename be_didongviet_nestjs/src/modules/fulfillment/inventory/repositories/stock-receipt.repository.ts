@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ClientSession, Model, Types } from 'mongoose';
 import { BaseRepository, PaginatedResult } from '../../../../common/repositories/base.repository';
+import { getVnYear } from '../../../../common/utils/vn-date.helper';
 import { StockReceipt } from '../schemas/stock-receipt.schema';
 
 @Injectable()
@@ -14,7 +15,7 @@ export class StockReceiptRepository extends BaseRepository<StockReceipt> {
   }
 
   async generateReceiptNumber(session?: ClientSession): Promise<string> {
-    const year = new Date().getFullYear();
+    const year = getVnYear();
     const query = this.stockReceiptModel.findOne().sort({ createdAt: -1 }).select('receiptNumber');
     if (session) {
       query.session(session);

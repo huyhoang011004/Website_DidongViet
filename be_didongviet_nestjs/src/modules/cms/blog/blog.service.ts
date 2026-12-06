@@ -9,6 +9,7 @@ import { MAX_PAGINATION_LIMIT } from '../../../common/repositories/base.reposito
 import { RevalidateService } from '../../../common/services/revalidate.service';
 import { escapeRegex } from '../../../common/utils/regex.util';
 import { slugify } from '../../../common/utils/slugify.util';
+import { Account, AccountRole } from '../../auth-user/account/schemas/account.schema';
 import {
   CreateBlogDto,
   QueryBlogDto,
@@ -33,10 +34,16 @@ export class BlogService {
     private readonly revalidateService: RevalidateService,
   ) {}
 
-  async getAllBlogs(query: QueryBlogDto): Promise<BlogListResponse> {
+  async getAllBlogs(
+    query: QueryBlogDto,
+    currentUser?: Account | null,
+  ): Promise<BlogListResponse> {
+    const isPrivileged =
+      currentUser?.role === AccountRole.ADMIN || currentUser?.role === AccountRole.STAFF;
     const filter: Record<string, unknown> = {};
-    if (query.showAll !== 'true') {
+    if (!(query.showAll === 'true' && isPrivileged)) {
       filter.status = BlogStatus.PUBLISHED;
+      filter.isActive = true;
     }
 
     if (query.category) {
@@ -75,7 +82,10 @@ export class BlogService {
   }
 
   async getRelatedBlogs(query: QueryRelatedBlogDto): Promise<Blog[]> {
-    const filter: Record<string, unknown> = { status: BlogStatus.PUBLISHED };
+    const filter: Record<string, unknown> = {
+      status: BlogStatus.PUBLISHED,
+      isActive: true,
+    };
     if (query.category) {
       filter.category = query.category;
     }

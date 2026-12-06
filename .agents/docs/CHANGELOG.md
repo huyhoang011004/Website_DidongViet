@@ -4,6 +4,11 @@
 
 ---
 
+## 2026-12-06 — Plan 3 (R1–R7): Xử lý phát hiện Review Plan 3
+- Sửa `processReviewVideo`/`processReviewImages` dùng file tạm tránh FFmpeg ghi đè chính nó và mở rộng `MediaService.validateMagicBytes` (WebM/AVI/HEIC).
+- Sửa `ProductAdminService.updateProduct` ghép variant theo `sku` và bọc cập nhật `Product` + `Inventory` trong MongoDB transaction.
+- Bảo vệ `GET /api/v1/blogs?showAll=true` với `OptionalJwtGuard` (`ADMIN`/`STAFF`), ép lọc `isActive: true` cho public, bổ sung kiểm tra `parentCategory`/`branchId`, khai báo `BASE_URL`, bổ sung unit test (25 suites / 142 tests) và đồng bộ docs (`CODEBASE_ATLAS.md`, `DATABASE_DICTIONARY.md`, `srs_sdd_be.md`).
+
 ## 2026-12-06 — Plan 3: Migrate 10 Module Catalog, CMS & Fulfillment sang `be_didongviet_nestjs`
 - Di dời và hiện thực hóa 10 module sang `be_didongviet_nestjs`: Catalog (`Category`, `Product`, `FlashSale`), CMS (`Banner`, `Blog`, `Contact`, `Review`), Fulfillment (`Branch`, `GHN`, `Inventory & StockReceipt`).
 - Tích hợp `RevalidateService` (`CommonModule`) và helper tính giá discount.
