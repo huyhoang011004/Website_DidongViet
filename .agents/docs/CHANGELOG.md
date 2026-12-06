@@ -4,6 +4,12 @@
 
 ---
 
+## 2026-12-06 — Plan 3: Migrate 10 Module Catalog, CMS & Fulfillment sang `be_didongviet_nestjs`
+- Di dời và hiện thực hóa 10 module sang `be_didongviet_nestjs`: Catalog (`Category`, `Product`, `FlashSale`), CMS (`Banner`, `Blog`, `Contact`, `Review`), Fulfillment (`Branch`, `GHN`, `Inventory & StockReceipt`).
+- Tích hợp `RevalidateService` (`CommonModule`) và helper tính giá discount.
+- Cấu hình Aggregation pipeline (`$lookup`/`$facet`), Mongoose transaction tạo Product+Inventory / StockReceipt / Cancel, kiểm tra order ownership và chống upload malware bằng magic-bytes fileFilter.
+- Cập nhật biến môi trường (`FE_SHOP_REVALIDATE_URL`, `REVALIDATE_SECRET`, `GHN_TOKEN`, `GHN_SHOP_ID`, `GHN_API_URL`).
+
 ## 2026-12-06 — Plan 5: Khởi tạo `fe_didongviet_admin` (React 19 + Vite 8) & Auth SPA
 - Khởi tạo ứng dụng quản trị độc lập `fe_didongviet_admin/` với Vite 8, React 19, Tailwind CSS v4, shadcn/ui, TanStack Query, React Router 7 và Zod 4.
 - Xây dựng HTTP client (`src/lib/http-client.ts`) với cơ chế single-flight token refresh chống deadlock/race condition khi expired access token.

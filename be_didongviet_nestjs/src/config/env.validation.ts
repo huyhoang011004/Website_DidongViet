@@ -71,6 +71,26 @@ export class EnvironmentVariables {
   @IsString()
   @IsOptional()
   EMAIL_FROM_NAME?: string;
+
+  @IsString()
+  @IsOptional()
+  FE_SHOP_REVALIDATE_URL?: string;
+
+  @IsString()
+  @IsOptional()
+  REVALIDATE_SECRET?: string;
+
+  @IsString()
+  @IsOptional()
+  GHN_TOKEN?: string;
+
+  @IsString()
+  @IsOptional()
+  GHN_SHOP_ID?: string;
+
+  @IsString()
+  @IsOptional()
+  GHN_API_URL?: string;
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {

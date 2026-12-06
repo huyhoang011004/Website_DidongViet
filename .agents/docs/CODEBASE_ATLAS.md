@@ -11,21 +11,21 @@
 | Auth | `/api/v1/auth` | `auth-user/Auth/auth.route.js` (Express) / `be_didongviet_nestjs/src/modules/auth-user/auth/` (NestJS) | `auth.controller.ts` | `auth.service.ts` | `Session`, `Account` |
 | Account | `/api/v1/accounts` | `auth-user/Account/account.route.js` (Express) / `be_didongviet_nestjs/src/modules/auth-user/account/` (NestJS) | `account.controller.ts`, `account.admin.controller.ts` | `account.service.ts` | `Account`, `Address` |
 | StudentProfile | `/api/v1/student-profile` | `auth-user/StudentProfile/studentProfile.route.js` (Express) / `be_didongviet_nestjs/src/modules/auth-user/student-profile/` (NestJS) | `student-profile.controller.ts` | `student-profile.service.ts` | `StudentProfile` |
-| Category | `/api/v1/categories` | `catalog/Category/category.route.js` | `category.controller.js`, `category.admin.controller.js` | `category.service.js` *(stub)* | `Category` |
-| Product | `/api/v1/products` | `catalog/Product/product.route.js` | `product.controller.js`, `product.admin.controller.js` | `product.service.js`, `product.admin.service.js` | `Product` |
-| FlashSale | `/api/v1/flash-sales` | `catalog/FlashSale/flashSale.route.js` | `flashSale.controller.js`, `flashSale.admin.controller.js` | `flashsale.service.js` *(stub)* | `FlashSale` |
-| Branch | `/api/v1/branches` | `fulfillment/Branch/branch.route.js` | `branch.controller.js` | `branch.service.js` *(stub)* | `Branch` |
-| GHN | `/api/v1/ghn` | `fulfillment/GHN/ghn.route.js` | `ghn.controller.js` | `ghn.service.js` | — |
-| Inventory | `/api/v1/inventory` | `fulfillment/Inventory/inventory.route.js` | `inventory.admin.controller.js` | `inventory.admin.service.js`, `inventory.service.js` *(stub)* | `Inventory`, `StockReceipt` |
+| Category | `/api/v1/categories` | `catalog/Category/category.route.js` (Express) / `be_didongviet_nestjs/src/modules/catalog/category/` (NestJS) | `category.controller.ts`, `category.admin.controller.ts` | `category.service.ts` | `Category` |
+| Product | `/api/v1/products` | `catalog/Product/product.route.js` (Express) / `be_didongviet_nestjs/src/modules/catalog/product/` (NestJS) | `product.controller.ts`, `product.admin.controller.ts` | `product.service.ts`, `product.admin.service.ts` | `Product`, `Inventory` |
+| FlashSale | `/api/v1/flash-sales` | `catalog/FlashSale/flashSale.route.js` (Express) / `be_didongviet_nestjs/src/modules/catalog/flash-sale/` (NestJS) | `flash-sale.controller.ts`, `flash-sale.admin.controller.ts` | `flash-sale.service.ts` | `FlashSale` |
+| Branch | `/api/v1/branches` | `fulfillment/Branch/branch.route.js` (Express) / `be_didongviet_nestjs/src/modules/fulfillment/branch/` (NestJS) | `branch.controller.ts`, `branch.admin.controller.ts` | `branch.service.ts` | `Branch` |
+| GHN | `/api/v1/ghn` | `fulfillment/GHN/ghn.route.js` (Express) / `be_didongviet_nestjs/src/modules/fulfillment/ghn/` (NestJS) | `ghn.controller.ts` | `ghn.service.ts` | — |
+| Inventory | `/api/v1/inventory` | `fulfillment/Inventory/inventory.route.js` (Express) / `be_didongviet_nestjs/src/modules/fulfillment/inventory/` (NestJS) | `inventory.admin.controller.ts` | `inventory.admin.service.ts`, `inventory.service.ts` | `Inventory`, `StockReceipt` |
 | Cart | `/api/v1/cart` | `sales/Cart/cart.route.js` | `cart.controller.js`, `cart.admin.controller.js` | `cart.service.js` | `Cart` |
 | Order | `/api/v1/orders` | `sales/Order/order.route.js` | `order.controller.js` | `order.service.js` | `Order` |
 | Payment | `/api/v1/payment` | `sales/Payment/payment.route.js` | `payment.controller.js` | `payment.service.js` | `Order` |
 | Voucher | `/api/v1/vouchers` | `sales/Voucher/voucher.route.js` | `voucher.user.controller.js`, `voucher.admin.controller.js` | `voucher.service.js` *(stub)* | `Voucher` |
 | Analytics | `/api/v1/analytics` | `analytics/Analytics/analytics.route.js` | `analytics.controller.js` | `analytics.service.js` | `Order`, `Product`, `Inventory` |
-| Banner | `/api/v1/banners` | `cms/Banner/banner.route.js` | `banner.controller.js` | `banner.service.js` *(stub)* | `Banner` |
-| Blog | `/api/v1/blogs` | `cms/Blog/blog.route.js` | `blog.controller.js` | `blog.service.js` *(stub)* | `Blog` |
-| Contact | `/api/v1/contacts` | `cms/Contact/contact.route.js` | `contact.controller.js` | `contact.service.js` *(stub)* | `Contact` |
-| Review | `/api/v1/reviews` | `cms/Review/review.route.js` | `review.controller.js` | `review.service.js` *(stub)* | `Review` |
+| Banner | `/api/v1/banners` | `cms/Banner/banner.route.js` (Express) / `be_didongviet_nestjs/src/modules/cms/banner/` (NestJS) | `banner.controller.ts`, `banner.admin.controller.ts` | `banner.service.ts` | `Banner` |
+| Blog | `/api/v1/blogs` | `cms/Blog/blog.route.js` (Express) / `be_didongviet_nestjs/src/modules/cms/blog/` (NestJS) | `blog.controller.ts`, `blog.admin.controller.ts` | `blog.service.ts` | `Blog` |
+| Contact | `/api/v1/contacts` | `cms/Contact/contact.route.js` (Express) / `be_didongviet_nestjs/src/modules/cms/contact/` (NestJS) | `contact.controller.ts`, `contact.admin.controller.ts` | `contact.service.ts` | `Contact` |
+| Review | `/api/v1/reviews` | `cms/Review/review.route.js` (Express) / `be_didongviet_nestjs/src/modules/cms/review/` (NestJS) | `review.controller.ts`, `review.admin.controller.ts` | `review.service.ts` | `Review` |
 
 ## 2. Frontend Storefront & Auth (`fe_didongviet_nextjs/src/`)
 
