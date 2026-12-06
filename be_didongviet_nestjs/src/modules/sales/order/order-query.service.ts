@@ -127,7 +127,9 @@ export class OrderQueryService {
 
     return {
       shippingAddress,
-      orderItems: pricing.orderItems.map(({ flashSaleId: _fs, importPrice: _imp, ...rest }) => rest),
+      orderItems: pricing.orderItems.map(
+        ({ flashSaleId: _fs, flashSaleStock: _fsStock, importPrice: _imp, ...rest }) => rest,
+      ),
       itemsPrice: pricing.itemsPrice,
       shippingPrice: pricing.shippingPrice,
       totalPrice: pricing.totalPrice,

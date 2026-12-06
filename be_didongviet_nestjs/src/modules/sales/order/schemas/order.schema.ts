@@ -234,3 +234,4 @@ export const OrderSchema = SchemaFactory.createForClass(Order);
 OrderSchema.index({ user: 1, createdAt: -1 });
 OrderSchema.index({ orderStatus: 1, deliveredAt: -1 });
 OrderSchema.index({ branch: 1, createdAt: -1 });
+OrderSchema.index({ 'shippingAddress.phone': 1 });

@@ -7,6 +7,7 @@ import { StudentProfileRepository } from '../../auth-user/student-profile/reposi
 import { HssvVerificationStatus } from '../../auth-user/student-profile/schemas/student-profile.schema';
 import { CreateVoucherDto } from './dto/voucher.dto';
 import { VoucherRepository } from './repositories/voucher.repository';
+import { VoucherUsage } from './schemas/voucher-usage.schema';
 import { Voucher, VoucherDiscountType } from './schemas/voucher.schema';
 import { VoucherCalculatorService } from './voucher-calculator.service';
 import { VoucherService } from './voucher.service';
@@ -161,6 +162,40 @@ describe('VoucherService & VoucherCalculatorService', () => {
     it('throws NotFoundException when voucher code does not exist', async () => {
       voucherRepo.findActiveByCode.mockResolvedValue(null);
       await expect(voucherService.getVoucherByCode('UNKNOWN')).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('VoucherRepository.incrementUserUsageIfAvailable', () => {
+    function buildRepo() {
+      const countDocuments = jest.fn<() => Promise<number>>().mockResolvedValue(0);
+      const voucherModel = { db: { collection: jest.fn().mockReturnValue({ countDocuments }) } };
+      const usageFindOneChain = { lean: jest.fn().mockReturnThis(), exec: jest.fn<() => Promise<unknown>>().mockResolvedValue(null) };
+      const usageUpdateChain = { lean: jest.fn().mockReturnThis(), exec: jest.fn<() => Promise<unknown>>() };
+      const voucherUsageModel = {
+        findOne: jest.fn().mockReturnValue(usageFindOneChain),
+        updateOne: jest.fn<() => Promise<unknown>>().mockResolvedValue({}),
+        findOneAndUpdate: jest.fn().mockReturnValue(usageUpdateChain),
+      };
+      const repo = new VoucherRepository(voucherModel as never, voucherUsageModel as never);
+      return { repo, voucherUsageModel, usageUpdateChain };
+    }
+
+    it('ignores DuplicateKeyError (11000) during seed and increments atomically', async () => {
+      const { repo, voucherUsageModel, usageUpdateChain } = buildRepo();
+      voucherUsageModel.updateOne.mockRejectedValueOnce({ code: 11000 });
+      usageUpdateChain.exec.mockResolvedValueOnce({ count: 1 } as VoucherUsage);
+
+      await expect(repo.incrementUserUsageIfAvailable('once', userId, 1)).resolves.toBe(true);
+    });
+
+    it('returns false gracefully when concurrent transaction hits WriteConflict (112)', async () => {
+      const { repo, usageUpdateChain } = buildRepo();
+      usageUpdateChain.exec.mockRejectedValueOnce({
+        code: 112,
+        errorLabels: ['TransientTransactionError'],
+      });
+
+      await expect(repo.incrementUserUsageIfAvailable('once', userId, 1)).resolves.toBe(false);
     });
   });
 });

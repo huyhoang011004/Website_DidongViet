@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { Types } from 'mongoose';
 import { OrderRepository } from '../order/repositories/order.repository';
-import { Order } from '../order/schemas/order.schema';
+import { Order, OrderStatus } from '../order/schemas/order.schema';
 import { MoMoIpnPayload } from './dto/payment.dto';
 import { MoMoGatewayService } from './momo-gateway.service';
 import { VnPayGatewayService } from './vnpay-gateway.service';
@@ -29,6 +29,9 @@ export class PaymentService {
     }
     if (order.isPaid) {
       throw new BadRequestException('Đơn hàng đã được thanh toán');
+    }
+    if (order.orderStatus === OrderStatus.CANCELLED || order.orderStatus === OrderStatus.RETURNED) {
+      throw new BadRequestException('Không thể thanh toán cho đơn hàng đã hủy hoặc đang trả hàng');
     }
     return order;
   }
@@ -157,7 +160,9 @@ export class PaymentService {
     const orderId = String(query.vnp_TxnRef ?? '');
     const responseCode = String(query.vnp_ResponseCode ?? '');
     const amount = Number(query.vnp_Amount) / 100;
-    const order = orderId ? await this.orderRepository.findById(orderId) : null;
+    const order = Types.ObjectId.isValid(orderId)
+      ? await this.orderRepository.findById(orderId)
+      : null;
 
     if (!order || Math.round(order.totalPrice) !== amount) {
       throw new BadRequestException('Thông tin giao dịch VNPay không khớp đơn hàng');
@@ -178,6 +183,9 @@ export class PaymentService {
     }
     if (!this.momoGateway.verifyCallback(query as Partial<MoMoIpnPayload>)) {
       throw new BadRequestException('Chữ ký MoMo không hợp lệ');
+    }
+    if (!Types.ObjectId.isValid(orderId)) {
+      throw new BadRequestException('orderId không hợp lệ');
     }
 
     const order = await this.orderRepository.findById(orderId);

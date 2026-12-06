@@ -194,4 +194,31 @@ describe('Payment Security [Spec-locked]', () => {
     expect(res.success).toBe(true);
     expect(res.orderId).toBe(orderId);
   });
+
+  it('(e) rejects creating MoMo/VNPay payment for CANCELLED or RETURNED orders (R1)', async () => {
+    const userId = new Types.ObjectId();
+    orderRepo.findById.mockResolvedValueOnce({
+      _id: new Types.ObjectId(orderId),
+      user: userId,
+      totalPrice: 10000000,
+      isPaid: false,
+      orderStatus: OrderStatus.CANCELLED,
+    } as unknown as Order);
+
+    await expect(paymentService.createMoMoOrder(orderId, userId.toHexString())).rejects.toThrow(
+      BadRequestException,
+    );
+
+    orderRepo.findById.mockResolvedValueOnce({
+      _id: new Types.ObjectId(orderId),
+      user: userId,
+      totalPrice: 10000000,
+      isPaid: false,
+      orderStatus: OrderStatus.RETURNED,
+    } as unknown as Order);
+
+    await expect(
+      paymentService.createVNPayOrder(orderId, userId.toHexString(), '127.0.0.1'),
+    ).rejects.toThrow(BadRequestException);
+  });
 });

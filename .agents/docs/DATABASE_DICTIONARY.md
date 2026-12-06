@@ -19,9 +19,9 @@
 | 7 | `branches` | `Branch` | Chi nhánh cửa hàng, tọa độ GeoJSON `2dsphere` & cấu hình lấy hàng GHN | `be_didongviet_expressjs/src/modules/fulfillment/Branch/Branch.model.js:3-20` / `be_didongviet_nestjs/src/modules/fulfillment/branch/schemas/branch.schema.ts` |
 | 8 | `inventories` | `Inventory` | Tồn kho theo cặp duy nhất `(sku, branch)` và ngưỡng cảnh báo `lowStockThreshold` | `be_didongviet_expressjs/src/modules/fulfillment/Inventory/Inventory.model.js:4-42` / `be_didongviet_nestjs/src/modules/fulfillment/inventory/schemas/inventory.schema.ts` |
 | 9 | `stockreceipts` | `StockReceipt` | Phiếu nhập kho (`SR-YYYY-NNN`), trạng thái `pending/completed/cancelled` | `be_didongviet_expressjs/src/modules/fulfillment/Inventory/StockReceipt.model.js:5-38` / `be_didongviet_nestjs/src/modules/fulfillment/inventory/schemas/stock-receipt.schema.ts` |
-| 10 | `carts` | `Cart` | Giỏ hàng theo `user` (unique), tự tính `totalPrice` / `finalPrice` ở pre-save | `be_didongviet_expressjs/src/modules/sales/Cart/Cart.model.js:3-92` |
-| 11 | `orders` | `Order` | Đơn hàng, snapshot `orderItems[]`, chiết khấu, GHN, thanh toán & trả hàng | `be_didongviet_expressjs/src/modules/sales/Order/Order.model.js:4-98` |
-| 12 | `vouchers` | `Voucher` | Mã khuyến mãi (`fixed`, `percentage`, `hssv_tiered`) & giới hạn lượt dùng | `be_didongviet_expressjs/src/modules/sales/Voucher/Voucher.model.js:3-100` |
+| 10 | `carts` | `Cart` | Giỏ hàng theo `user` (unique), tự tính `totalPrice` / `finalPrice` ở pre-save | `be_didongviet_expressjs/src/modules/sales/Cart/Cart.model.js:3-92` / `be_didongviet_nestjs/src/modules/sales/cart/schemas/cart.schema.ts` |
+| 11 | `orders` | `Order` | Đơn hàng, snapshot `orderItems[]`, chiết khấu, GHN, thanh toán & trả hàng | `be_didongviet_expressjs/src/modules/sales/Order/Order.model.js:4-98` / `be_didongviet_nestjs/src/modules/sales/order/schemas/order.schema.ts` |
+| 12 | `vouchers` | `Voucher` | Mã khuyến mãi (`fixed`, `percentage`, `hssv_tiered`) & giới hạn lượt dùng | `be_didongviet_expressjs/src/modules/sales/Voucher/Voucher.model.js:3-100` / `be_didongviet_nestjs/src/modules/sales/voucher/schemas/voucher.schema.ts` |
 | 13 | `banners` | `Banner` | Banner quảng cáo theo 6 vị trí hiển thị & thứ tự ưu tiên | `be_didongviet_expressjs/src/modules/cms/Banner/Banner.model.js:3-32` / `be_didongviet_nestjs/src/modules/cms/banner/schemas/banner.schema.ts` |
 | 14 | `blogs` | `Blog` | Tin tức công nghệ, trạng thái nháp/xuất bản, SEO meta & sản phẩm liên quan | `be_didongviet_expressjs/src/modules/cms/Blog/Blog.model.js:5-69` / `be_didongviet_nestjs/src/modules/cms/blog/schemas/blog.schema.ts` |
 | 15 | `contacts` | `Contact` | Phiếu liên hệ/CSKH theo chủ đề, trạng thái xử lý & người phụ trách | `be_didongviet_expressjs/src/modules/cms/Contact/contact.model.js:3-56` / `be_didongviet_nestjs/src/modules/cms/contact/schemas/contact.schema.ts` |
@@ -69,7 +69,7 @@
   - Indexes: `{ user: 1, createdAt: -1 }`, `{ orderStatus: 1, deliveredAt: -1 }`, `{ branch: 1, createdAt: -1 }`, `{ 'shippingAddress.phone': 1 }`.
 - **`vouchers` (`Voucher.model.js`):**
   - Fields: `code` (unique, uppercase), `description`, `discountType` (`'fixed' | 'percentage' | 'hssv_tiered'`), `discountValue`, `maxDiscount`, `minOrderAmount`, `isHSSVOnly`, `hssvTiers[]`, `startDate`, `expiryDate`, `usageLimit`, `usedCount`, `maxUsagePerUser`, `isActive`.
-  - Index: `{ code: 1, isActive: 1, startDate: 1, expiryDate: 1 }`.
+  - Index: `{ code: 1, isActive: 1, startDate: 1, expiryDate: 1 }`. *(Bổ sung collection phụ trợ `voucherusages` tại NestJS `voucher-usage.schema.ts` với unique index `{ code: 1, userId: 1 }` để khóa nguyên tử `maxUsagePerUser`)*.
 
 ### 2.5. Nhóm CMS (`banners`, `blogs`, `contacts`, `reviews`)
 - **`banners` (`Banner.model.js`):** `title`, `imageUrl`, `link`, `position` (`'carousel' | 'right' | 'horizontal' | 'grid' | 'customer_gallery' | 'partner_logos'`), `isActive`, `order`.

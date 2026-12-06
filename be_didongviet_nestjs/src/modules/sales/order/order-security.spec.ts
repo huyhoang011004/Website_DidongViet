@@ -1,9 +1,6 @@
 import { jest } from '@jest/globals';
-import { BadRequestException, ExecutionContext, ForbiddenException } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
+import { BadRequestException } from '@nestjs/common';
 import { Types } from 'mongoose';
-import { BranchScopeGuard } from '../../../common/guards/branch-scope.guard';
-import { ROLES_KEY } from '../../../common/guards/roles.decorator';
 import { Account, AccountRole, MembershipLevel } from '../../auth-user/account/schemas/account.schema';
 import { FlashSaleRepository } from '../../catalog/flash-sale/repositories/flash-sale.repository';
 import { ProductRepository } from '../../catalog/product/repositories/product.repository';
@@ -13,11 +10,8 @@ import { InventoryRepository } from '../../fulfillment/inventory/repositories/in
 import { CartRepository } from '../cart/repositories/cart.repository';
 import { VoucherRepository } from '../voucher/repositories/voucher.repository';
 import { VoucherCalculatorService } from '../voucher/voucher-calculator.service';
-import type { OrderController as OrderControllerType } from './order.controller';
 import type { OrderLifecycleService as OrderLifecycleType } from './order-lifecycle.service';
 import { OrderPricingService } from './order-pricing.service';
-import { OrderQueryService } from './order-query.service';
-import { OrderReturnService } from './order-return.service';
 import { OrderRepository } from './repositories/order.repository';
 import { Order, OrderStatus, PaymentMethod } from './schemas/order.schema';
 
@@ -29,18 +23,14 @@ jest.unstable_mockModule('@nestjs/jwt', () => ({
 }));
 
 let OrderLifecycleCtor: typeof OrderLifecycleType;
-let OrderControllerRef: typeof OrderControllerType;
 
 beforeAll(async () => {
   ({ OrderLifecycleService: OrderLifecycleCtor } = await import('./order-lifecycle.service'));
-  ({ OrderController: OrderControllerRef } = await import('./order.controller'));
 });
 
 describe('Order Security & Concurrency [Spec-locked]', () => {
   const userId = new Types.ObjectId();
-  const otherUserId = new Types.ObjectId();
   const branchA = new Types.ObjectId();
-  const branchB = new Types.ObjectId();
   const productId = new Types.ObjectId();
   const variantId = new Types.ObjectId();
 
@@ -48,12 +38,6 @@ describe('Order Security & Concurrency [Spec-locked]', () => {
     _id: userId,
     role: AccountRole.USER,
     membershipLevel: MembershipLevel.STANDARD,
-  } as Account;
-
-  const branchManagerA = {
-    _id: new Types.ObjectId(),
-    role: AccountRole.BRANCH_MANAGER,
-    assignedBranch: branchA,
   } as Account;
 
   let orderRepo: jest.Mocked<OrderRepository>;
@@ -67,8 +51,6 @@ describe('Order Security & Concurrency [Spec-locked]', () => {
   let ghnService: jest.Mocked<GhnService>;
   let pricingService: OrderPricingService;
   let lifecycleService: OrderLifecycleType;
-  let queryService: OrderQueryService;
-  let returnService: OrderReturnService;
 
   const mockSession = {
     startTransaction: jest.fn(),
@@ -129,7 +111,9 @@ describe('Order Security & Concurrency [Spec-locked]', () => {
 
     voucherRepo = {
       incrementUsedCountIfAvailable: jest.fn(),
+      incrementUserUsageIfAvailable: jest.fn().mockResolvedValue(true as never),
       decrementUsedCount: jest.fn(),
+      decrementUserUsage: jest.fn(),
     } as unknown as jest.Mocked<VoucherRepository>;
 
     voucherCalc = {
@@ -168,29 +152,29 @@ describe('Order Security & Concurrency [Spec-locked]', () => {
       branchRepo,
       ghnService,
     );
-    queryService = new OrderQueryService(orderRepo, pricingService, {
-      findById: jest.fn(),
-    } as never);
-    returnService = new OrderReturnService(orderRepo, {} as never);
+  });
+
+  const makeOrderPayload = (overrides: Record<string, unknown> = {}) => ({
+    orderItems: [{ product: productId.toHexString(), variantId: variantId.toHexString(), qty: 1 }],
+    shippingAddress: {
+      fullName: 'Khach Hang',
+      phone: '0901234567',
+      province: 'HCM',
+      district: 'Q1',
+      ward: 'P1',
+      streetAddress: '10 ABC',
+    },
+    paymentMethod: PaymentMethod.COD,
+    branchId: branchA.toHexString(),
+    ...overrides,
   });
 
   it('(a) ignores fake client discountVoucher/shippingPrice and computes totals server-side', async () => {
-    const forgedPayload = {
-      orderItems: [{ product: productId.toHexString(), variantId: variantId.toHexString(), qty: 1 }],
-      shippingAddress: {
-        fullName: 'Nguyen Van A',
-        phone: '0901234567',
-        province: 'HCM',
-        district: 'Q1',
-        ward: 'Ben Nghe',
-        streetAddress: '1 Nguyen Hue',
-      },
-      paymentMethod: PaymentMethod.COD,
-      branchId: branchA.toHexString(),
+    const forgedPayload = makeOrderPayload({
       discountVoucher: 99999999,
       shippingPrice: 0,
       totalPrice: 1,
-    };
+    });
 
     const created = await lifecycleService.createOrder(forgedPayload as never, normalUser);
     expect(created.itemsPrice).toBe(18000000);
@@ -208,19 +192,7 @@ describe('Order Security & Concurrency [Spec-locked]', () => {
       return null;
     });
 
-    const payload = {
-      orderItems: [{ product: productId.toHexString(), variantId: variantId.toHexString(), qty: 1 }],
-      shippingAddress: {
-        fullName: 'Khach Hang',
-        phone: '0901234567',
-        province: 'HCM',
-        district: 'Q1',
-        ward: 'P1',
-        streetAddress: '10 ABC',
-      },
-      paymentMethod: PaymentMethod.COD,
-      branchId: branchA.toHexString(),
-    };
+    const payload = makeOrderPayload();
 
     const results = await Promise.allSettled([
       lifecycleService.createOrder(payload, normalUser),
@@ -265,6 +237,11 @@ describe('Order Security & Concurrency [Spec-locked]', () => {
       mockSession,
     );
     expect(voucherRepo.decrementUsedCount).toHaveBeenCalledWith('SALE50', mockSession);
+    expect(voucherRepo.decrementUserUsage).toHaveBeenCalledWith(
+      'SALE50',
+      userId.toHexString(),
+      mockSession,
+    );
 
     // Reject cancelling when already in Chờ lấy hàng (TC19)
     orderRepo.findById.mockResolvedValue({
@@ -281,126 +258,37 @@ describe('Order Security & Concurrency [Spec-locked]', () => {
     );
   });
 
-  it('(d) enforces RBAC, ownership, and BranchScopeGuard matrix', async () => {
-    const reflector = new Reflector();
-    const deleteRoles = reflector.get<AccountRole[]>(
-      ROLES_KEY,
-      OrderControllerRef.prototype.deleteOrder,
-    );
-    const payRoles = reflector.get<AccountRole[]>(
-      ROLES_KEY,
-      OrderControllerRef.prototype.updateOrderToPaid,
-    );
-    expect(deleteRoles).toEqual([AccountRole.ADMIN]);
-    expect(payRoles).toEqual([
-      AccountRole.ADMIN,
-      AccountRole.BRANCH_MANAGER,
-      AccountRole.STAFF,
+  it('(d) enforces atomic maxUsagePerUser on concurrent orders and passes session (R2)', async () => {
+    voucherCalc.calculateDiscount.mockResolvedValue({
+      discount: 100000,
+      reason: null,
+      voucher: { code: 'ONCE', maxUsagePerUser: 1 } as never,
+    });
+    voucherRepo.incrementUsedCountIfAvailable.mockResolvedValue({ usedCount: 1 } as never);
+    let userClaims = 0;
+    voucherRepo.incrementUserUsageIfAvailable.mockImplementation(async () => {
+      if (userClaims === 0) {
+        userClaims += 1;
+        return true;
+      }
+      return false;
+    });
+
+    const payload = makeOrderPayload({ appliedVoucher: 'ONCE' });
+
+    const results = await Promise.allSettled([
+      lifecycleService.createOrder(payload, normalUser),
+      lifecycleService.createOrder(payload, normalUser),
     ]);
 
-    // Non-owner cannot cancel/receive/return
-    const orderId = new Types.ObjectId().toHexString();
-    orderRepo.findById.mockResolvedValue({
-      _id: new Types.ObjectId(orderId),
-      user: otherUserId,
-      branch: branchA,
-      orderStatus: OrderStatus.DELIVERED,
-    } as unknown as Order);
-
-    await expect(lifecycleService.cancelOrder(orderId, normalUser)).rejects.toThrow(
-      ForbiddenException,
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    expect(results.filter((r) => r.status === 'rejected')).toHaveLength(1);
+    expect(voucherCalc.calculateDiscount).toHaveBeenCalledWith(
+      'ONCE',
+      18000000,
+      userId.toHexString(),
+      mockSession,
     );
-    await expect(returnService.confirmOrderReceived(orderId, userId.toHexString())).rejects.toThrow(
-      ForbiddenException,
-    );
-    await expect(
-      returnService.requestOrderReturn(orderId, userId.toHexString(), { reason: 'Loi' }),
-    ).rejects.toThrow(ForbiddenException);
-
-    // BranchScopeGuard rejects branch_manager accessing another branch
-    const guard = new BranchScopeGuard();
-    const mockCtx = {
-      switchToHttp: () => ({
-        getRequest: () => ({
-          user: branchManagerA,
-          query: { branchId: branchB.toHexString() },
-          body: {},
-        }),
-      }),
-    } as unknown as ExecutionContext;
-    expect(() => guard.canActivate(mockCtx)).toThrow(ForbiddenException);
-
-    // searchOrders throws ForbiddenException if STAFF/BRANCH_MANAGER has no assignedBranch
-    await expect(
-      queryService.searchOrders('0901234567', { role: AccountRole.STAFF } as Account),
-    ).rejects.toThrow(ForbiddenException);
-
-    // searchOrders scopes USER to their own orders only
-    orderRepo.searchOrders.mockResolvedValue([]);
-    await queryService.searchOrders('0901234567', normalUser);
-    expect(orderRepo.searchOrders).toHaveBeenCalledWith(
-      expect.objectContaining({
-        user: userId,
-        'shippingAddress.phone': '0901234567',
-      }),
-      5,
-    );
-  });
-
-  it('(e) paginates getAllOrders (limit <= 100) and auto-fallbacks defaultBranchId when multiBranchEnabled=false', async () => {
-    orderRepo.findAllPaginated.mockResolvedValue({ items: [], total: 0 });
-    await queryService.getAllOrders({ page: 1, limit: 500 }, branchA.toHexString());
-    expect(orderRepo.findAllPaginated).toHaveBeenCalledWith(
-      expect.objectContaining({
-        page: 1,
-        limit: 100,
-        branchId: branchA.toHexString(),
-      }),
-    );
-
-    // multiBranchEnabled = false -> auto-fallback to defaultBranchId
-    orderRepo.getMultiBranchConfig.mockResolvedValueOnce({
-      multiBranchEnabled: false,
-      defaultBranchId: branchA.toHexString(),
-    });
-    const orderNoBranch = await lifecycleService.createOrder(
-      {
-        orderItems: [{ product: productId.toHexString(), variantId: variantId.toHexString(), qty: 1 }],
-        shippingAddress: {
-          fullName: 'Khach Hang',
-          phone: '0901234567',
-          province: 'HCM',
-          district: 'Q1',
-          ward: 'P1',
-          streetAddress: '10 ABC',
-        },
-        paymentMethod: PaymentMethod.COD,
-      },
-      normalUser,
-    );
-    expect(String(orderNoBranch.branch)).toBe(branchA.toHexString());
-
-    // multiBranchEnabled = true & missing branchId -> BadRequestException (TC29)
-    orderRepo.getMultiBranchConfig.mockResolvedValueOnce({
-      multiBranchEnabled: true,
-      defaultBranchId: null,
-    });
-    await expect(
-      lifecycleService.createOrder(
-        {
-          orderItems: [{ product: productId.toHexString(), variantId: variantId.toHexString(), qty: 1 }],
-          shippingAddress: {
-            fullName: 'Khach Hang',
-            phone: '0901234567',
-            province: 'HCM',
-            district: 'Q1',
-            ward: 'P1',
-            streetAddress: '10 ABC',
-          },
-          paymentMethod: PaymentMethod.COD,
-        },
-        normalUser,
-      ),
-    ).rejects.toThrow(BadRequestException);
+    expect(mockSession.abortTransaction).toHaveBeenCalledTimes(1);
   });
 });

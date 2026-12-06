@@ -157,6 +157,6 @@ describe('AnalyticsModule (RBAC, BranchScope & TZ=UTC)', () => {
     const overview = await stockService.getDashboardOverview(branchA.toHexString());
     expect(overview.kpis.newOrdersToday).toBe(5);
     expect(overview.kpis.topVoucherCode).toBe('SALE50');
-    expect(overview.channels).toHaveLength(3);
+    expect(overview.channels).toHaveLength(4);
   });
 });

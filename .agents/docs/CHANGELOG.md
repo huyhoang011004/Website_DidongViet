@@ -7,14 +7,14 @@
 ## [2026-12-06] - Plan 6: Chuyển giao & tối ưu 7 module Admin phức tạp sang `fe_didongviet_admin`
 - Hoàn thiện 7 module quản trị phức tạp: `dashboard`, `analytics`, `products`, `inventory`, `orders`, `flashsales`, `banners`.
 - Tích hợp biểu đồ `recharts`, xuất Excel `xlsx-js-style`, xuất PDF hóa đơn `html2pdf.js`.
-- Bổ sung `BranchScopeContext`, helper ngày tháng `getVnTodayStr()`, và gắn đầy đủ 14 routes thật (`/`, `/analytics`, `/products`, `/inventory`, `/orders`, `/flash-sales`, `/banners`, `/branch/:branchId/*`, kèm các module trước).
-- Đảm bảo các file code < 260 dòng/file, 0 `any`, 0 `window.alert/confirm`, `vitest` 6/6 files 23/23 tests pass.
+- Bổ sung `BranchScopeContext`, helper ngày tháng `getVnTodayStr()` / `parseVnDateTimeLocal()`, và gắn đầy đủ 14 routes thật (`/`, `/analytics`, `/products`, `/inventory`, `/orders`, `/flashsales`, `/banners`, `/branch/:branchId/*`, kèm các module trước).
+- Đảm bảo các file code < 300 dòng/file, 0 `any`, 0 `window.alert/confirm`; sau xử lý Review 6 (R1–R9): migrate ESLint 9 flat config (`eslint.config.js`), chuẩn hóa `toFlashSalePayload` (+07:00), đồng bộ `bannerSchema` & `CreateBannerDto`, phân trang server-side `/orders`, hỗ trợ RBAC `branch_manager` (kèm unwrap `/accounts/profile`), lọc `low-stock`/`old-stock` theo chi nhánh, map `topSales.images` ở `StockAnalyticsService` và đạt **11/11 Vitest files, 38/38 tests pass**.
 
 ## [2026-12-06] - Plan 4: Chuyển đổi Sales & Analytics sang NestJS cùng BranchScopeGuard & Bảo mật Tài chính
 - Hoàn thiện chuyển đổi các module Sales & Analytics (`CartModule`, `VoucherModule`, `OrderModule`, `PaymentModule`, `AnalyticsModule`) sang `be_didongviet_nestjs`.
 - Triển khai `BranchScopeGuard`, decorator `@ScopedBranchId` và phân quyền `AccountRole.BRANCH_MANAGER` (`assignedBranch`) cho quản lý chi nhánh.
 - Áp dụng các bản vá bảo mật tài chính & concurrency: atomic stock deduction trong transaction, verify HMAC cho VNPay/MoMo, chống gian lận discount client-side, và index tối ưu hóa cho `Order` & `Account`.
-- Unit tests & integration tests: 32/32 tests pass thành công.
+- Unit tests & integration tests: **33/33 suites, 179/179 tests pass** (sau xử lý R1–R7: chặn thanh toán đơn hủy/trả, khóa nguyên tử `maxUsagePerUser` qua `VoucherUsage`, siết state machine `updateOrderToDelivered`, index `shippingAddress.phone`, dọn file upload return khi lỗi và đồng bộ docs).
 
 ## 2026-12-06 — Plan 3 (R1–R7): Xử lý phát hiện Review Plan 3
 - Sửa `processReviewVideo`/`processReviewImages` dùng file tạm tránh FFmpeg ghi đè chính nó và mở rộng `MediaService.validateMagicBytes` (WebM/AVI/HEIC).

@@ -77,19 +77,40 @@ export class CartRepository extends BaseRepository<Cart> {
 
   async pullOrderedItems(
     userId: string,
-    productIds: Types.ObjectId[],
+    orderedItems: Array<Types.ObjectId | { product: Types.ObjectId; variantId?: Types.ObjectId | null }>,
     session?: ClientSession,
   ): Promise<void> {
-    if (!Types.ObjectId.isValid(userId) || productIds.length === 0) {
+    if (!Types.ObjectId.isValid(userId) || orderedItems.length === 0) {
       return;
     }
-    await this.cartModel
-      .findOneAndUpdate(
-        { user: new Types.ObjectId(userId) },
-        { $pull: { items: { product: { $in: productIds } } } },
-        session ? { session } : undefined,
-      )
-      .exec();
+    const cartQuery = this.cartModel.findOne({ user: new Types.ObjectId(userId) });
+    if (session) {
+      cartQuery.session(session);
+    }
+    const cartDoc = await cartQuery.exec();
+    if (!cartDoc || cartDoc.items.length === 0) {
+      return;
+    }
+
+    const keys = orderedItems.map((entry) =>
+      entry instanceof Types.ObjectId
+        ? { productId: String(entry), variantId: null as string | null }
+        : {
+            productId: String(entry.product),
+            variantId: entry.variantId ? String(entry.variantId) : null,
+          },
+    );
+
+    cartDoc.items = cartDoc.items.filter(
+      (item) =>
+        !keys.some(
+          (k) =>
+            k.productId === String(item.product) &&
+            (k.variantId === null || k.variantId === String(item.variantId)),
+        ),
+    );
+    recalculateCartTotals(cartDoc);
+    await cartDoc.save(session ? { session } : undefined);
   }
 
   async getTotalStockBySku(sku: string): Promise<number> {

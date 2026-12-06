@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ClientSession } from 'mongoose';
 import { getVnNow } from '../../../common/utils/vn-date.helper';
 import { StudentProfileRepository } from '../../auth-user/student-profile/repositories/student-profile.repository';
 import { HssvVerificationStatus } from '../../auth-user/student-profile/schemas/student-profile.schema';
@@ -22,6 +23,7 @@ export class VoucherCalculatorService {
     voucherCode: string | undefined | null,
     currentSubTotal: number,
     userId: string,
+    session?: ClientSession,
   ): Promise<VoucherDiscountResult> {
     if (!voucherCode || !voucherCode.trim()) {
       return { discount: 0, reason: null };
@@ -34,7 +36,11 @@ export class VoucherCalculatorService {
       return { discount: 0, reason: 'Mã đã hết hạn hoặc hết lượt' };
     }
 
-    const userUsageCount = await this.voucherRepository.countUserVoucherUsage(userId, voucher.code);
+    const userUsageCount = await this.voucherRepository.countUserVoucherUsage(
+      userId,
+      voucher.code,
+      session,
+    );
     if (userUsageCount >= voucher.maxUsagePerUser) {
       return {
         discount: 0,

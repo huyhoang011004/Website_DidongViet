@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import { BadRequestException } from '@nestjs/common';
 import { Types } from 'mongoose';
+import type { MediaService } from '../../../common/utils/media.service';
 import { FlashSaleRepository } from '../../catalog/flash-sale/repositories/flash-sale.repository';
 import { BranchRepository } from '../../fulfillment/branch/repositories/branch.repository';
 import type { GhnService } from '../../fulfillment/ghn/ghn.service';
@@ -120,5 +121,62 @@ describe('OrderLifecycleService', () => {
     await expect(
       returnService.requestOrderReturn(orderId, userId.toHexString(), { reason: 'Hư hỏng' }),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  it('updateOrderToDelivered enforces state machine (blocks PENDING, allows SHIPPING -> DELIVERED) (R3)', async () => {
+    orderRepo.findByIdPopulatedBranch.mockResolvedValueOnce({
+      _id: new Types.ObjectId(orderId),
+      branch: branchId,
+      orderStatus: OrderStatus.PENDING,
+      paymentMethod: PaymentMethod.COD,
+      orderItems: [],
+    } as unknown as Order);
+
+    await expect(service.updateOrderToDelivered(orderId)).rejects.toThrow(BadRequestException);
+
+    orderRepo.findByIdPopulatedBranch.mockResolvedValueOnce({
+      _id: new Types.ObjectId(orderId),
+      branch: branchId,
+      orderStatus: OrderStatus.SHIPPING,
+      paymentMethod: PaymentMethod.COD,
+      isPaid: false,
+      orderItems: [],
+    } as unknown as Order);
+    orderRepo.updateById.mockResolvedValueOnce({
+      _id: new Types.ObjectId(orderId),
+      orderStatus: OrderStatus.DELIVERED,
+      isDelivered: true,
+      isPaid: true,
+    } as unknown as Order);
+
+    const delivered = await service.updateOrderToDelivered(orderId);
+    expect(delivered.orderStatus).toBe(OrderStatus.DELIVERED);
+    expect(delivered.isPaid).toBe(true);
+  });
+
+  it('cleans up uploaded files if return media validation fails (R6)', async () => {
+    const mediaService = {
+      ensureValidMedia: jest.fn<MediaService['ensureValidMedia']>().mockRejectedValueOnce(new BadRequestException('Invalid file')),
+      reencodeImageInPlace: jest.fn(),
+      deleteFileIfExists: jest.fn<MediaService['deleteFileIfExists']>().mockResolvedValue(undefined),
+    } as unknown as MediaService;
+    const returnSvc = new OrderReturnService(orderRepo, mediaService);
+
+    orderRepo.findById.mockResolvedValueOnce({
+      _id: new Types.ObjectId(orderId),
+      user: userId,
+      orderStatus: OrderStatus.DELIVERED,
+      deliveredAt: new Date(),
+    } as unknown as Order);
+
+    await expect(
+      returnSvc.requestOrderReturn(
+        orderId,
+        userId.toHexString(),
+        { reason: 'Lỗi' },
+        { returnImages: [{ path: '/tmp/fake.jpg', filename: 'fake.jpg' } as Express.Multer.File] },
+      ),
+    ).rejects.toThrow(BadRequestException);
+    expect(mediaService.deleteFileIfExists).toHaveBeenCalledWith('/tmp/fake.jpg');
   });
 });

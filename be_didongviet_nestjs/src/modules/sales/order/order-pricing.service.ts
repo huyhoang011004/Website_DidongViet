@@ -24,6 +24,7 @@ export interface OrderPricingResult {
   tradeInBonus: number;
   discountVoucher: number;
   appliedVoucher: string | null;
+  voucherMaxUsagePerUser?: number;
   shippingPrice: number;
   totalPrice: number;
   activeFlashSaleId: Types.ObjectId | null;
@@ -118,7 +119,11 @@ export class OrderPricingService {
 
       itemsPrice += unitPrice * item.qty;
       if (isMember) {
-        const rate = product.discountDMember ?? getMemberDiscountRate(params.user?.membershipLevel);
+        const tierRate = getMemberDiscountRate(params.user?.membershipLevel);
+        const rate =
+          product.discountDMember === 0
+            ? 0
+            : Math.max(product.discountDMember ?? 0, tierRate);
         discountDMember += Math.round((unitPrice * item.qty * rate) / 100);
       }
       if (params.useTradeIn && product.tradeInBonus) {
@@ -144,17 +149,20 @@ export class OrderPricingService {
 
     let discountVoucher = 0;
     let normalizedVoucher: string | null = null;
+    let voucherMaxUsagePerUser: number | undefined;
     if (params.appliedVoucher && params.appliedVoucher.trim() && params.user?._id) {
       const voucherRes = await this.voucherCalculatorService.calculateDiscount(
         params.appliedVoucher,
         itemsPrice,
         String(params.user._id),
+        params.session,
       );
       if (voucherRes.reason) {
         throw new BadRequestException(voucherRes.reason);
       }
       discountVoucher = voucherRes.discount;
       normalizedVoucher = voucherRes.voucher?.code ?? params.appliedVoucher.trim().toUpperCase();
+      voucherMaxUsagePerUser = voucherRes.voucher?.maxUsagePerUser;
     }
 
     const shippingPrice = itemsPrice > FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
@@ -168,6 +176,7 @@ export class OrderPricingService {
       tradeInBonus,
       discountVoucher,
       appliedVoucher: normalizedVoucher,
+      voucherMaxUsagePerUser,
       shippingPrice,
       totalPrice,
       activeFlashSaleId,

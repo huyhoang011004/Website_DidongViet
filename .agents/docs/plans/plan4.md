@@ -80,6 +80,7 @@
 
 ## Execution Log
 
+- **2026-12-07:** Đã xử lý dứt điểm các finding **R1–R7** của `review4.md` và verify lại `lint`, `typecheck`, `build`, `TZ=UTC pnpm test` (**33/33 suites, 179/179 tests** PASS).
 - **2026-12-06:** Hoàn tất toàn bộ T1–T7:
   - Migrate `Voucher`, `Cart`, `Order`, `Payment`, `Analytics` sang `be_didongviet_nestjs/` (`SalesModule`, `AnalyticsModule`) và đăng ký trong `AppModule`.
   - Bổ sung `AccountRole.BRANCH_MANAGER`, `Account.assignedBranch`, `BranchScopeGuard`, `@ScopedBranchId`, và nối lại `orderHistory` trong `AccountService.getProfile`.

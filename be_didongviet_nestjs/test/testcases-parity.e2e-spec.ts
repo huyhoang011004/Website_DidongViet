@@ -17,20 +17,23 @@ import { RolesGuard } from '../src/common/guards/roles.guard';
 import { Account, AccountRole, MembershipLevel } from '../src/modules/auth-user/account/schemas/account.schema';
 import type { AnalyticsController as AnalyticsControllerType } from '../src/modules/analytics/analytics.controller';
 import { AnalyticsPeriod } from '../src/modules/analytics/dto/analytics.dto';
-import { AnalyticsRepository } from '../src/modules/analytics/repositories/analytics.repository';
 import { RevenueAnalyticsService } from '../src/modules/analytics/revenue-analytics.service';
 import { StockAnalyticsService } from '../src/modules/analytics/stock-analytics.service';
 import type { ProductAdminController as ProductAdminControllerType } from '../src/modules/catalog/product/product.admin.controller';
 import type { ProductPublicService as ProductPublicServiceType } from '../src/modules/catalog/product/product-public.service';
-import { Product } from '../src/modules/catalog/product/schemas/product.schema';
-import { CartService } from '../src/modules/sales/cart/cart.service';
 import { UpdateCartItemDto } from '../src/modules/sales/cart/dto/cart.dto';
 import { CreateOrderDto } from '../src/modules/sales/order/dto/order.dto';
 import type { OrderLifecycleService as OrderLifecycleType } from '../src/modules/sales/order/order-lifecycle.service';
-import { OrderPricingService } from '../src/modules/sales/order/order-pricing.service';
 import { OrderQueryService } from '../src/modules/sales/order/order-query.service';
 import { OrderReturnService } from '../src/modules/sales/order/order-return.service';
 import { OrderStatus, PaymentMethod } from '../src/modules/sales/order/schemas/order.schema';
+import {
+  createAnalyticsRepoMock,
+  createCartTestHarness,
+  createMockProduct,
+  createOrderTestHarness,
+  createParityIds,
+} from './helpers/testcases-parity.fixtures';
 
 jest.unstable_mockModule('@nestjs/config', () => ({
   ConfigService: class ConfigService {},
@@ -62,31 +65,8 @@ beforeAll(async () => {
 });
 
 describe('TESTCASES.md Parity Suite (TC01–TC30)', () => {
-  const userId = new Types.ObjectId();
-  const branchId = new Types.ObjectId();
-  const productId = new Types.ObjectId();
-  const variantId = new Types.ObjectId();
-
-  const mockProduct = {
-    _id: productId,
-    name: 'iPhone 16 Pro Max',
-    slug: 'iphone-16-pro-max',
-    brand: 'Apple',
-    isActive: true,
-    discountDMember: 0,
-    tradeInBonus: 0,
-    images: [{ url: '/iphone16.jpg' }],
-    variants: [
-      {
-        _id: variantId,
-        color: 'Titan',
-        price: 34990000,
-        salePrice: 32990000,
-        importPrice: 28000000,
-        sku: 'IP16PM-256',
-      },
-    ],
-  } as unknown as Product;
+  const { userId, branchId, productId, variantId } = createParityIds();
+  const mockProduct = createMockProduct(productId, variantId);
 
   it('TC01–TC05: Product search, empty search, category filter, detail by slug, and 404', async () => {
     const productRepo = {
@@ -127,21 +107,7 @@ describe('TESTCASES.md Parity Suite (TC01–TC30)', () => {
   });
 
   it('TC06–TC11: Cart add, stock guard, invalid variant, qty < 1 DTO, and voucher apply/exhausted', async () => {
-    const cartRepo = {
-      findDocByUserId: jest.fn().mockResolvedValue(null as never),
-      createForUser: jest.fn().mockImplementation(async (_u, items) => ({ items }) as never),
-      saveCartDoc: jest.fn().mockImplementation(async (doc) => doc as never),
-      getTotalStockBySku: jest.fn().mockResolvedValue(3 as never),
-    };
-    const productRepo = { findById: jest.fn().mockResolvedValue(mockProduct as never) };
-    const flashSaleRepo = { findActiveSale: jest.fn().mockResolvedValue(null as never) };
-    const voucherCalc = { calculateDiscount: jest.fn() };
-    const cartService = new CartService(
-      cartRepo as never,
-      productRepo as never,
-      flashSaleRepo as never,
-      voucherCalc as never,
-    );
+    const { cartRepo, voucherCalc, cartService } = createCartTestHarness(mockProduct);
 
     // TC06
     const added = await cartService.addToCart(userId.toHexString(), {
@@ -204,50 +170,15 @@ describe('TESTCASES.md Parity Suite (TC01–TC30)', () => {
   });
 
   it('TC12, TC14–TC19, TC27–TC30: Order lifecycle, GHN non-blocking, rollback, and validation', async () => {
-    const mockSession = {
-      startTransaction: jest.fn(),
-      commitTransaction: jest.fn(),
-      abortTransaction: jest.fn(),
-      endSession: jest.fn(),
-    };
-    const orderRepo = {
-      startSession: jest.fn().mockResolvedValue(mockSession as never),
-      getMultiBranchConfig: jest.fn().mockResolvedValue({
-        multiBranchEnabled: true,
-        defaultBranchId: null,
-      } as never),
-      createWithSession: jest.fn().mockImplementation(async (d: unknown) => ({
-        _id: new Types.ObjectId(),
-        ...(d as Record<string, unknown>),
-      }) as never),
-      findAllPaginated: jest.fn().mockResolvedValue({ items: [], total: 0 } as never),
-      findById: jest.fn(),
-      findByIdPopulatedBranch: jest.fn(),
-      atomicCancelOrder: jest.fn(),
-      updateById: jest.fn(),
-    };
-    const inventoryRepo = {
-      decrementStockIfAvailable: jest.fn().mockResolvedValue({ stock: 4 } as never),
-      incrementStock: jest.fn().mockResolvedValue({ stock: 5 } as never),
-    };
-    const voucherRepo = {
-      incrementUsedCountIfAvailable: jest.fn().mockResolvedValue({ usedCount: 1 } as never),
-      decrementUsedCount: jest.fn().mockResolvedValue({ usedCount: 0 } as never),
-    };
-    const cartRepo = { pullOrderedItems: jest.fn().mockResolvedValue(undefined as never) };
-    const branchRepo = { findById: jest.fn().mockResolvedValue({ name: 'Q1' } as never) };
-    const ghnService = { createShippingOrder: jest.fn().mockRejectedValue(new Error('GHN down') as never) };
-    const pricing = new OrderPricingService(
-      { findById: jest.fn().mockResolvedValue(mockProduct as never) } as never,
-      { findActiveSale: jest.fn().mockResolvedValue(null as never) } as never,
-      {
-        calculateDiscount: jest.fn().mockResolvedValue({
-          discount: 100000,
-          reason: null,
-          voucher: { code: 'COD100' },
-        } as never),
-      } as never,
-    );
+    const {
+      orderRepo,
+      inventoryRepo,
+      voucherRepo,
+      cartRepo,
+      branchRepo,
+      ghnService,
+      pricing,
+    } = createOrderTestHarness(mockProduct);
 
     const lifecycle = new OrderLifecycleCtor(
       orderRepo as never,
@@ -384,24 +315,7 @@ describe('TESTCASES.md Parity Suite (TC01–TC30)', () => {
 
   it('TC13 & TC20–TC26: Analytics endpoints + RBAC & Auth guards (401/403)', async () => {
     // TC20, TC21, TC22
-    const analyticsRepo = {
-      aggregateChartData: jest.fn().mockResolvedValue([] as never),
-      aggregateLowStockProducts: jest.fn().mockResolvedValue([{ stock: 2 }] as never),
-      aggregateDashboardOrders: jest.fn().mockResolvedValue({
-        todayAgg: [],
-        yesterdayAgg: [],
-        topVoucherAgg: [],
-        channelsAgg: [],
-        recentOrders: [],
-        branchSpeedAgg: [],
-      } as never),
-      aggregateDashboardInventoryAndVouchers: jest.fn().mockResolvedValue({
-        stockAgg: [],
-        oldStockCount: 0,
-        expiringVouchers: [],
-      } as never),
-      aggregateBestSellingProducts: jest.fn().mockResolvedValue([] as never),
-    } as unknown as AnalyticsRepository;
+    const analyticsRepo = createAnalyticsRepoMock();
 
     const rev = new RevenueAnalyticsService(analyticsRepo);
     const stock = new StockAnalyticsService(analyticsRepo as never, analyticsRepo);

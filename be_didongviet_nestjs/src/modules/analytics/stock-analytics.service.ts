@@ -6,6 +6,7 @@ import { StockAnalyticsRepository } from './repositories/stock-analytics.reposit
 const DAILY_TARGET_VND = 1_000_000_000;
 const CHANNEL_COLORS: Record<string, string> = {
   COD: '#10b981',
+  MOMO: '#a50064',
   VNPAY: '#3b82f6',
   'Trả góp 0%': '#f59e0b',
 };
@@ -90,7 +91,7 @@ export class StockAnalyticsService {
       value: Math.round((c.count / totalToday) * 1000) / 10,
       color: CHANNEL_COLORS[c._id] || '#6b7280',
     }));
-    for (const method of ['COD', 'VNPAY', 'Trả góp 0%']) {
+    for (const method of ['COD', 'MOMO', 'VNPAY', 'Trả góp 0%']) {
       if (!channels.find((c) => c.name === method)) {
         channels.push({ name: method, value: 0, color: CHANNEL_COLORS[method] });
       }
@@ -98,7 +99,7 @@ export class StockAnalyticsService {
 
     const stockData = invData.stockAgg[0] || { inStock: 0, lowStock: 0, outOfStock: 0 };
     const totalStock =
-      stockData.inStock + stockData.lowStock + stockData.outOfStock + invData.oldStockCount || 1;
+      stockData.inStock + stockData.lowStock + stockData.outOfStock || 1;
     const stockStatus = [
       { name: 'Còn hàng', value: Math.round((stockData.inStock / totalStock) * 1000) / 10, color: '#10b981' },
       { name: 'Sắp hết', value: Math.round((stockData.lowStock / totalStock) * 1000) / 10, color: '#f59e0b' },
@@ -141,12 +142,21 @@ export class StockAnalyticsService {
       }),
     ];
 
-    const topSales = bestSelling.map((item, idx) => ({
-      rank: idx + 1,
-      name: (item as { productName?: string }).productName || 'Unknown',
-      category: (item as { category?: string }).category || 'Chưa phân loại',
-      revenue: (item as { totalRevenue?: number }).totalRevenue || 0,
-    }));
+    const topSales = bestSelling.map((item, idx) => {
+      const rawImage = (item as { image?: string[] | string | null }).image;
+      const images = Array.isArray(rawImage)
+        ? rawImage.filter((u): u is string => typeof u === 'string' && u.length > 0)
+        : typeof rawImage === 'string' && rawImage
+          ? [rawImage]
+          : [];
+      return {
+        rank: idx + 1,
+        name: (item as { productName?: string }).productName || 'Unknown',
+        category: (item as { category?: string }).category || 'Chưa phân loại',
+        revenue: (item as { totalRevenue?: number }).totalRevenue || 0,
+        images,
+      };
+    });
 
     const topBranches = ordersData.branchSpeedAgg.map((item, idx) => {
       const minsTotal = Math.round(item.avgProcessingTime || 0);

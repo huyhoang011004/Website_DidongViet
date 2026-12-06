@@ -40,6 +40,7 @@ graph TD
 | Vai trò | Phạm vi quyền (`be_didongviet_expressjs/src/middlewares/auth.middleware.js`) |
 | :--- | :--- |
 | `user` | Mua hàng, quản lý giỏ hàng/đơn hàng/đánh giá/hồ sơ cá nhân, gửi yêu cầu HSSV & liên hệ |
+| `branch_manager` | Quản lý chi nhánh: toàn bộ quyền `staff` + xem Analytics/Dashboard theo chi nhánh được gán `assignedBranch` qua `BranchScopeGuard` |
 | `staff` | Toàn bộ quyền `user` + duyệt HSSV, xử lý đơn hàng (`GET /orders`, `status`, `deliver`), quản lý Blog & Contact (`staffRole`) |
 | `admin` | Toàn quyền hệ thống: quản lý Account, Product, Category, Voucher, FlashSale, Banner, Branch, Analytics, xóa đơn/liên hệ (`adminRole`) |
 
@@ -99,6 +100,8 @@ sequenceDiagram
 
 ## 5. DOCUMENT HISTORY
 
+- 2026-12-07 - Plan 4 (R1-R7): Xử lý dứt điểm các finding review Plan 4 và đồng bộ docs (CODEBASE_ATLAS, DATABASE_DICTIONARY, SRS_SDD, CHANGELOG).
+- 2026-12-07 - Plan 6 (R1-R9) - Xử lý review Plan 6: ESLint 9 flat config, múi giờ +07:00 Flash Sale, contract `bannerSchema`, phân trang server-side Orders, RBAC `branch_manager`, lọc chi nhánh Analytics, `topSales.images` và 38/38 Vitest tests.
 - 2026-12-06 - Plan 4 - Chuyển đổi Sales (Voucher, Cart, Order, Payment) & Analytics sang NestJS cùng BranchScopeGuard và các bản vá bảo mật tài chính/concurrency.
 - 2026-12-06 - Plan 6 - Chuyển giao & tối ưu 7 module Admin phức tạp (Dashboard, Analytics, Products, Inventory, Orders, FlashSales, Banners) sang fe_didongviet_admin và gắn đủ 14 routes thật + BranchScopeContext.
 - 2026-12-06 - Plan 3 (R1-R7) - Khắc phục xử lý video/magic-bytes Review, đồng bộ variant theo SKU trong transaction Product, bảo vệ Blog showAll, bổ sung test và đồng bộ docs.

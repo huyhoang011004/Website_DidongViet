@@ -20,9 +20,9 @@
 | GHN | `/api/v1/ghn` | `fulfillment/GHN/ghn.route.js` (Express) / `be_didongviet_nestjs/src/modules/fulfillment/ghn/` (NestJS) | `ghn.controller.ts` | `ghn.service.ts` | — |
 | Inventory | `/api/v1/inventory` | `fulfillment/Inventory/inventory.route.js` (Express) / `be_didongviet_nestjs/src/modules/fulfillment/inventory/` (NestJS) | `inventory.controller.ts` | `inventory-query.service.ts`, `inventory-receipt.service.ts` | `Inventory`, `StockReceipt` |
 | Cart | `/api/v1/cart` | `sales/Cart/cart.route.js` (Express) / `be_didongviet_nestjs/src/modules/sales/cart/` (NestJS) | `cart.controller.ts`, `cart.admin.controller.ts` | `cart.service.ts` | `Cart` |
-| Order | `/api/v1/orders` | `sales/Order/order.route.js` (Express) / `be_didongviet_nestjs/src/modules/sales/order/` (NestJS) | `order.controller.ts`, `order.admin.controller.ts` | `order.service.ts` | `Order` |
+| Order | `/api/v1/orders` | `sales/Order/order.route.js` (Express) / `be_didongviet_nestjs/src/modules/sales/order/` (NestJS) | `order.controller.ts` | `order-pricing.service.ts`, `order-lifecycle.service.ts`, `order-query.service.ts`, `order-return.service.ts` | `Order` |
 | Payment | `/api/v1/payment` | `sales/Payment/payment.route.js` (Express) / `be_didongviet_nestjs/src/modules/sales/payment/` (NestJS) | `payment.controller.ts` | `payment.service.ts` | `Order` |
-| Voucher | `/api/v1/vouchers` | `sales/Voucher/voucher.route.js` (Express) / `be_didongviet_nestjs/src/modules/sales/voucher/` (NestJS) | `voucher.user.controller.ts`, `voucher.admin.controller.ts` | `voucher.service.ts` | `Voucher` |
+| Voucher | `/api/v1/vouchers` | `sales/Voucher/voucher.route.js` (Express) / `be_didongviet_nestjs/src/modules/sales/voucher/` (NestJS) | `voucher.controller.ts`, `voucher.admin.controller.ts` | `voucher.service.ts`, `voucher-calculator.service.ts` | `Voucher` |
 | Analytics | `/api/v1/analytics` | `analytics/Analytics/analytics.route.js` (Express) / `be_didongviet_nestjs/src/modules/analytics/` (NestJS) | `analytics.controller.ts` | `revenue-analytics.service.ts`, `stock-analytics.service.ts` | `Order`, `Product`, `Inventory` |
 | Banner | `/api/v1/banners` | `cms/Banner/banner.route.js` (Express) / `be_didongviet_nestjs/src/modules/cms/banner/` (NestJS) | `banner.controller.ts` | `banner.service.ts` | `Banner` |
 | Blog | `/api/v1/blogs` | `cms/Blog/blog.route.js` (Express) / `be_didongviet_nestjs/src/modules/cms/blog/` (NestJS) | `blog.controller.ts`, `blog.admin.controller.ts` | `blog.service.ts` | `Blog` |
@@ -48,20 +48,20 @@
 | Route Admin / Path | Component / Page | Feature Module (`src/features/`) | Hooks / Client Store | Quyền |
 | :--- | :--- | :--- | :--- | :--- |
 | `/login` | `LoginPage.tsx` | `features/auth/` | `useAdminAuthStore.ts` | Public |
-| `/` | `DashboardPage.tsx` | `features/dashboard/` | `useDashboardStats`, `recharts` | `admin`, `staff` |
-| `/analytics` | `AnalyticsPage.tsx` | `features/analytics/` | `useAnalyticsData`, `recharts`, `xlsx-js-style` | `admin`, `staff` |
-| `/products` | `ProductsPage.tsx`, `ProductFormModal.tsx` | `features/products/` | `useProducts`, `useQuery`, `useMutation` | `admin`, `staff` |
-| `/inventory` | `InventoryPage.tsx`, `StockReceiptModal.tsx` | `features/inventory/` | `useInventory`, `useQuery`, `useMutation` | `admin`, `staff` |
-| `/orders` | `OrdersPage.tsx`, `OrderDetailModal.tsx` | `features/orders/` | `useOrders`, `html2pdf.js` | `admin`, `staff` |
-| `/flash-sales` | `FlashSalesPage.tsx`, `FlashSaleFormModal.tsx` | `features/flashsales/` | `useFlashSales` | `admin`, `staff` |
-| `/banners` | `BannersPage.tsx`, `BannerFormModal.tsx` | `features/banners/` | `useBanners` | `admin`, `staff` |
-| `/branch/:branchId/*` | Layout scoped & Branch switcher | `BranchScopeContext` | `BranchScopeContext.tsx`, `getVnTodayStr()` | `admin`, `staff` |
+| `/` | `DashboardPage.tsx` | `features/dashboard/` | `useQuery`, `recharts` | `admin`, `branch_manager`, `staff` |
+| `/analytics` | `AnalyticsPage.tsx` | `features/analytics/` | `useAnalytics`, `recharts`, `xlsx-js-style`, `html2pdf.js` | `admin`, `branch_manager` |
+| `/products` | `ProductsPage.tsx`, `CreateProductModal.tsx`, `EditProductModal.tsx` | `features/products/` | `useProductList`, `useProductForm` | `admin` |
+| `/inventory` | `InventoryPage.tsx`, `CreateReceiptModal.tsx` | `features/inventory/` | `useInventory`, `useQuery`, `useMutation` | `admin`, `branch_manager`, `staff` |
+| `/orders` | `OrdersPage.tsx`, `OrderDetailsModal.tsx` | `features/orders/` | `useOrder` (phân trang server-side) | `admin`, `branch_manager`, `staff` |
+| `/flashsales` | `FlashSalePage.tsx`, `FlashSaleFormModal.tsx` | `features/flashsales/` | `useFlashSale` | `admin` |
+| `/banners` | `BannersPage.tsx`, `BannerFormModal.tsx` | `features/banners/` | `useBanner` | `admin` |
+| `/branch/:branchId/*` | Layout scoped & Branch switcher | `BranchScopeContext` | `BranchScopeContext.tsx`, `getVnTodayStr()`, `parseVnDateTimeLocal()` | `admin`, `branch_manager`, `staff` |
 | `/accounts` | `AccountsPage.tsx` | `features/accounts/` | `useQuery`, `useMutation` | `admin` |
 | `/categories` | `CategoriesPage.tsx` | `features/categories/` | `useQuery`, `useMutation` | `admin` |
 | `/branches` | `BranchesPage.tsx` | `features/branches/` | `useQuery`, `useMutation` | `admin` |
 | `/vouchers` | `VouchersPage.tsx` | `features/vouchers/` | `useQuery`, `useMutation` | `admin` |
-| `/blogs` | `BlogsPage.tsx` | `features/blogs/` | `useQuery`, `useMutation` | `admin`, `staff` |
-| `/contacts` | `ContactsPage.tsx` | `features/contacts/` | `useQuery`, `useMutation` | `admin`, `staff` |
-| `/student-verifications` | `StudentVerificationsPage.tsx` | `features/student-verifications/` | `useQuery`, `useMutation` | `admin`, `staff` |
-| Core infrastructure | `src/lib/http-client.ts`, `src/lib/vn-date.ts` | Single-flight refresh | `fetch` API wrapper, `getVnTodayStr()` | — |
-| Layout & Routing | `AdminLayout.tsx`, `AdminHeader.tsx`, `AdminSidebar.tsx`, `sidebar-menu.config.ts`, `router.tsx`, `ProtectedAdminRoute.tsx`, `BranchScopeContext.tsx` | `components/layout/`, `app/`, `contexts/` | React Router 7 | `admin`, `staff` |
+| `/blogs` | `BlogsPage.tsx` | `features/blogs/` | `useQuery`, `useMutation` | `admin`, `branch_manager`, `staff` |
+| `/contacts` | `ContactsPage.tsx` | `features/contacts/` | `useQuery`, `useMutation` | `admin`, `branch_manager`, `staff` |
+| `/student-verifications` | `StudentVerificationsPage.tsx` | `features/student-verifications/` | `useQuery`, `useMutation` | `admin`, `branch_manager`, `staff` |
+| Core infrastructure | `src/lib/http-client.ts`, `src/lib/vn-date.ts` | Single-flight refresh | `fetch` API wrapper, `getVnTodayStr()`, `parseVnDateTimeLocal()` | — |
+| Layout & Routing | `AdminLayout.tsx`, `AdminHeader.tsx`, `AdminSidebar.tsx`, `sidebar-menu.config.ts`, `router.tsx`, `ProtectedAdminRoute.tsx`, `BranchScopeContext.tsx` | `components/layout/`, `app/`, `contexts/` | React Router 7 | `admin`, `branch_manager`, `staff` |

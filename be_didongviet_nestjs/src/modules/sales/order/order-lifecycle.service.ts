@@ -106,6 +106,19 @@ export class OrderLifecycleService {
         if (!voucherUpdated) {
           throw new BadRequestException('Mã giảm giá đã hết lượt sử dụng.');
         }
+        if (pricing.voucherMaxUsagePerUser) {
+          const userUsageOk = await this.voucherRepository.incrementUserUsageIfAvailable(
+            pricing.appliedVoucher,
+            String(user._id),
+            pricing.voucherMaxUsagePerUser,
+            session,
+          );
+          if (!userUsageOk) {
+            throw new BadRequestException(
+              `Bạn đã sử dụng mã này ${pricing.voucherMaxUsagePerUser} lần`,
+            );
+          }
+        }
       }
 
       const branchInfo = await this.branchRepository.findById(resolvedBranchId);
@@ -132,7 +145,7 @@ export class OrderLifecycleService {
       const createdOrder = await this.orderRepository.createWithSession(orderPayload, session);
       await this.cartRepository.pullOrderedItems(
         String(user._id),
-        pricing.orderItems.map((i) => i.product),
+        pricing.orderItems.map((i) => ({ product: i.product, variantId: i.variantId })),
         session,
       );
 
@@ -177,6 +190,11 @@ export class OrderLifecycleService {
 
       if (order.appliedVoucher) {
         await this.voucherRepository.decrementUsedCount(order.appliedVoucher, session);
+        await this.voucherRepository.decrementUserUsage(
+          order.appliedVoucher,
+          String(order.user),
+          session,
+        );
       }
 
       await session.commitTransaction();
@@ -227,30 +245,7 @@ export class OrderLifecycleService {
   }
 
   async updateOrderToDelivered(orderId: string, scopedBranchId?: string): Promise<Order> {
-    const order = await this.orderRepository.findById(orderId);
-    if (!order) {
-      throw new NotFoundException('Đơn hàng không tồn tại');
-    }
-    assertOrderBranchScope(order.branch, scopedBranchId);
-    if (order.orderStatus === OrderStatus.CANCELLED || order.orderStatus === OrderStatus.RETURNED) {
-      throw new BadRequestException('Không thể giao đơn hàng đã hủy hoặc đang trả hàng');
-    }
-
-    const updateSet: Record<string, unknown> = {
-      isDelivered: true,
-      deliveredAt: new Date(),
-      orderStatus: OrderStatus.DELIVERED,
-    };
-    if (order.paymentMethod === PaymentMethod.COD && !order.isPaid) {
-      updateSet.isPaid = true;
-      updateSet.paidAt = new Date();
-    }
-
-    const updated = await this.orderRepository.updateById(orderId, { $set: updateSet });
-    if (!updated) {
-      throw new NotFoundException('Đơn hàng không tồn tại');
-    }
-    return updated;
+    return this.updateOrderStatus(orderId, { status: OrderStatus.DELIVERED }, scopedBranchId);
   }
 
   async updateOrderToPaid(
