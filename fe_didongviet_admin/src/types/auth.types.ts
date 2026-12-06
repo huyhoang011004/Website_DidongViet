@@ -7,7 +7,7 @@ export interface Address {
   isDefault?: boolean;
 }
 
-export type UserRole = 'user' | 'admin' | 'staff';
+export type UserRole = 'user' | 'admin' | 'staff' | 'branch_manager';
 
 export type MembershipLevel = 'Tiêu chuẩn' | 'Bạc' | 'Vàng' | 'Kim cương';
 
@@ -21,6 +21,7 @@ export interface User {
   googleId?: string;
   address?: Address | Address[];
   role: UserRole | string;
+  assignedBranch?: string | { _id: string; name?: string } | null;
   membershipLevel?: MembershipLevel | string;
   wishlist?: string[];
   orderHistory?: string[];

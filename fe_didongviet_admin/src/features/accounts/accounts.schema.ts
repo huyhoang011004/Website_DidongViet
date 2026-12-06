@@ -8,7 +8,7 @@ export const createAccountSchema = z.object({
     .string()
     .trim()
     .regex(VN_PHONE_REGEX, 'Số điện thoại Việt Nam không hợp lệ'),
-  role: z.enum(['user', 'staff', 'admin']),
+  role: z.enum(['user', 'staff', 'branch_manager', 'admin']),
   email: z.string().trim().email('Địa chỉ email không hợp lệ'),
   password: z.string().min(6, 'Mật khẩu tối thiểu 6 ký tự'),
 });
@@ -21,7 +21,7 @@ export const editAccountSchema = z.object({
     .string()
     .trim()
     .regex(VN_PHONE_REGEX, 'Số điện thoại Việt Nam không hợp lệ'),
-  role: z.enum(['user', 'staff', 'admin']),
+  role: z.enum(['user', 'staff', 'branch_manager', 'admin']),
   email: z.string().trim().email('Địa chỉ email không hợp lệ'),
   address: z.string().optional(),
   isDeleted: z.boolean(),

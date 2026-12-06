@@ -2,6 +2,8 @@ import { useState } from 'react';
 import {
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Eye,
   FolderOpen,
   PackageCheck,
@@ -25,6 +27,10 @@ interface OrderTableComponentProps {
   onRetry?: () => void;
   onViewOrder: (order: AdminOrder) => void;
   onUpdateStatus: (id: string, status: string) => void;
+  currentPage: number;
+  totalPages: number;
+  totalOrders: number;
+  onPageChange: (page: number) => void;
 }
 
 const ACTION_ICONS: Record<string, typeof Check> = {
@@ -93,6 +99,10 @@ export function OrderTableComponent({
   onRetry,
   onViewOrder,
   onUpdateStatus,
+  currentPage,
+  totalPages,
+  totalOrders,
+  onPageChange,
 }: OrderTableComponentProps) {
   const [expandedOrders, setExpandedOrders] = useState<Record<string, boolean>>({});
 
@@ -233,6 +243,38 @@ export function OrderTableComponent({
           </div>
         );
       })}
+
+      {totalPages > 1 && (
+        <div className="px-6 py-4 bg-white dark:bg-slate-900 flex items-center justify-between text-xs text-slate-500">
+          <span>
+            Trang <strong className="text-slate-800 dark:text-white">{currentPage}</strong> /{' '}
+            <strong className="text-slate-800 dark:text-white">{totalPages}</strong> (Tổng{' '}
+            {totalOrders} đơn hàng)
+          </span>
+          <div className="flex items-center gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={currentPage <= 1}
+              onClick={() => onPageChange(currentPage - 1)}
+              className="rounded-xl cursor-pointer"
+            >
+              <ChevronLeft size={14} className="mr-1" /> Trước
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={currentPage >= totalPages}
+              onClick={() => onPageChange(currentPage + 1)}
+              className="rounded-xl cursor-pointer"
+            >
+              Sau <ChevronRight size={14} className="ml-1" />
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

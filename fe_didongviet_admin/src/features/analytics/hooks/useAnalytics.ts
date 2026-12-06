@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useBranchScope } from '@/contexts/branch-scope';
+import { useAdminAuthStore } from '@/features/auth/auth.store';
 import { branchesService } from '@/features/branches/branches.service';
 import { extractErrorMessage } from '@/lib/error-handler';
 import { getVnTodayStr, toVnDateInputValue } from '@/lib/vn-date';
@@ -46,6 +47,8 @@ export const METRIC_CONFIG: Record<AnalyticsMetricKey, MetricConfigItem> = {
 export type AnalyticsPeriod = 'day' | 'week' | 'month' | 'year';
 
 export function useAnalytics() {
+  const userRole = useAdminAuthStore((s) => s.user?.role);
+  const isAdmin = userRole === 'admin';
   const { activeBranchId, isBranchLocked, multiBranchEnabled } = useBranchScope();
   const [period, setPeriod] = useState<string>('day');
   const [dateType, setDateType] = useState<DateSelectionType>('preset');
@@ -143,14 +146,16 @@ export function useAnalytics() {
         analyticsService.getBestSellingProducts({ ...commonParams, limit: 10, sortBy }),
         analyticsService.getChartData(commonParams),
         analyticsService.getOrderStatusSummary(effectiveBranchId || undefined),
-        analyticsService.getLowStockProducts(5, 5),
-        analyticsService.getOldStockProducts(60, 5),
-        analyticsService.getBranchRanking({
-          period: actualPeriod,
-          limit: 10,
-          startDate: startDate || undefined,
-          endDate: endDate || undefined,
-        }),
+        analyticsService.getLowStockProducts(5, 5, effectiveBranchId || undefined),
+        analyticsService.getOldStockProducts(60, 5, effectiveBranchId || undefined),
+        isAdmin
+          ? analyticsService.getBranchRanking({
+              period: actualPeriod,
+              limit: 10,
+              startDate: startDate || undefined,
+              endDate: endDate || undefined,
+            })
+          : Promise.resolve([]),
       ]);
       return {
         analyticsData,

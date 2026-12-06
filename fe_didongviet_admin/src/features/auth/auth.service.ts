@@ -18,6 +18,11 @@ export interface ProfileResponse {
   data: User;
 }
 
+interface RawProfileResponse {
+  success: boolean;
+  data: User | { user: User; studentProfile?: unknown };
+}
+
 export const authService = {
   login: (payload: LoginPayload) =>
     httpClient.post<LoginResponse>('/auth/login', payload),
@@ -29,5 +34,15 @@ export const authService = {
 
   logout: () => httpClient.post<{ success: boolean }>('/auth/logout'),
 
-  getProfile: () => httpClient.get<ProfileResponse>('/accounts/profile'),
+  getProfile: async (): Promise<ProfileResponse> => {
+    const res = await httpClient.get<RawProfileResponse>('/accounts/profile');
+    const user =
+      typeof res.data === 'object' &&
+      res.data !== null &&
+      'user' in res.data &&
+      res.data.user
+        ? res.data.user
+        : (res.data as User);
+    return { success: res.success, data: user };
+  },
 };

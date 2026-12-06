@@ -222,6 +222,22 @@ export function useProductForm(
     await onSubmitFormData(formData);
   });
 
+  const removeVariant = useCallback(
+    (removeIndex: number) => {
+      variantFieldArray.remove(removeIndex);
+      setVariantFiles((prev) => {
+        const next: Record<number, File> = {};
+        Object.entries(prev).forEach(([keyStr, file]) => {
+          const idx = Number(keyStr);
+          if (idx < removeIndex) next[idx] = file;
+          else if (idx > removeIndex) next[idx - 1] = file;
+        });
+        return next;
+      });
+    },
+    [variantFieldArray],
+  );
+
   return {
     form,
     variantFieldArray,
@@ -233,6 +249,7 @@ export function useProductForm(
     setThumbnailSlot,
     setVariantFile: (idx: number, file: File) =>
       setVariantFiles((prev) => ({ ...prev, [idx]: file })),
+    removeVariant,
     handleSubmit,
   };
 }

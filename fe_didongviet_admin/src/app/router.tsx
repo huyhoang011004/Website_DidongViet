@@ -44,10 +44,15 @@ export const router = createBrowserRouter([
             element: <StudentVerificationsPage />,
           },
           {
-            element: <ProtectedAdminRoute isAdminOnly />,
+            element: <ProtectedAdminRoute allowedRoles={['admin', 'branch_manager']} />,
             children: [
               { path: '/analytics', element: <AnalyticsPage /> },
               { path: '/branch/:branchId/analytics', element: <AnalyticsPage /> },
+            ],
+          },
+          {
+            element: <ProtectedAdminRoute isAdminOnly />,
+            children: [
               { path: '/branch/:branchId/staff', element: <AccountsPage /> },
               { path: '/products', element: <ProductsPage /> },
               { path: '/vouchers', element: <VouchersPage /> },

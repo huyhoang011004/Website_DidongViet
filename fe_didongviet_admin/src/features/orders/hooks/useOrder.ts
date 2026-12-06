@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useBranchScope } from '@/contexts/branch-scope';
@@ -6,26 +6,56 @@ import { extractErrorMessage } from '@/lib/error-handler';
 import { orderService } from '../order.service';
 import type { AdminOrder } from '../order.types';
 
+const ORDER_PAGE_LIMIT = 20;
+
 export function useOrder() {
   const queryClient = useQueryClient();
   const { activeBranchId } = useBranchScope();
-  const ordersQueryKey = useMemo(
-    () => ['admin', 'orders', activeBranchId ?? 'all'] as const,
-    [activeBranchId],
-  );
-
+  const [page, setPage] = useState(1);
   const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [showDeleteOrderModal, setShowDeleteOrderModal] = useState(false);
   const [orderSearch, setOrderSearch] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState('all');
 
+  useEffect(() => {
+    setPage(1);
+  }, [activeBranchId]);
+
+  const ordersQueryKey = useMemo(
+    () =>
+      [
+        'admin',
+        'orders',
+        activeBranchId ?? 'all',
+        page,
+        orderStatusFilter,
+      ] as const,
+    [activeBranchId, page, orderStatusFilter],
+  );
+
   const ordersQuery = useQuery({
     queryKey: ordersQueryKey,
-    queryFn: () => orderService.getAll(activeBranchId),
+    queryFn: () =>
+      orderService.getAll({
+        branchId: activeBranchId,
+        page,
+        limit: ORDER_PAGE_LIMIT,
+        status: orderStatusFilter,
+      }),
   });
 
-  const ordersData = useMemo(() => ordersQuery.data ?? [], [ordersQuery.data]);
+  const ordersData = useMemo(
+    () => ordersQuery.data?.items ?? [],
+    [ordersQuery.data],
+  );
+  const totalOrders = ordersQuery.data?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalOrders / ORDER_PAGE_LIMIT));
+
+  const handleStatusFilterChange = (status: string) => {
+    setPage(1);
+    setOrderStatusFilter(status);
+  };
 
   const filteredOrders = useMemo(() => {
     const keyword = orderSearch.trim().toLowerCase();
@@ -71,6 +101,9 @@ export function useOrder() {
       setShowDeleteOrderModal(false);
       setShowOrderDetailsModal(false);
       setSelectedOrder(null);
+      if (ordersData.length <= 1 && page > 1) {
+        setPage((prev) => Math.max(1, prev - 1));
+      }
       void queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] });
     },
     onError: (err) => {
@@ -81,6 +114,10 @@ export function useOrder() {
   return {
     ordersData,
     filteredOrders,
+    page,
+    setPage,
+    totalPages,
+    totalOrders,
     orderLoading: ordersQuery.isLoading,
     isError: ordersQuery.isError,
     refetch: ordersQuery.refetch,
@@ -93,7 +130,7 @@ export function useOrder() {
     orderSearch,
     setOrderSearch,
     orderStatusFilter,
-    setOrderStatusFilter,
+    setOrderStatusFilter: handleStatusFilterChange,
     isUpdatingStatus: updateStatusMutation.isPending,
     isDeletingOrder: deleteOrderMutation.isPending,
     handleUpdateOrderStatus: (id: string, status: string) =>

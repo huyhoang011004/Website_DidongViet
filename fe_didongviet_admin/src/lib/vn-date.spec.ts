@@ -4,6 +4,7 @@ import {
   getVnTodayStr,
   parseVnDateEndOfDay,
   parseVnDateStartOfDay,
+  parseVnDateTimeLocal,
   toVnDateInputValue,
 } from './vn-date';
 
@@ -25,5 +26,17 @@ describe('vn-date helpers (Asia/Ho_Chi_Minh)', () => {
   it('formats invalid or null dates as em-dash', () => {
     expect(formatVnDate(null)).toBe('—');
     expect(formatVnDate('invalid-date')).toBe('—');
+  });
+
+  it('parses datetime-local values as GMT+7 regardless of host timezone', () => {
+    expect(parseVnDateTimeLocal('2026-12-07T08:00').toISOString()).toBe(
+      '2026-12-07T01:00:00.000Z',
+    );
+    expect(parseVnDateTimeLocal('2026-12-07T08:30:15').toISOString()).toBe(
+      '2026-12-07T01:30:15.000Z',
+    );
+    expect(parseVnDateTimeLocal('2026-12-07T01:00:00.000Z').toISOString()).toBe(
+      '2026-12-07T01:00:00.000Z',
+    );
   });
 });

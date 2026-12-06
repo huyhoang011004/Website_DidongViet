@@ -34,7 +34,12 @@ export function LoginPage() {
   });
 
   useEffect(() => {
-    if (user && (user.role === 'admin' || user.role === 'staff')) {
+    if (
+      user &&
+      (user.role === 'admin' ||
+        user.role === 'staff' ||
+        user.role === 'branch_manager')
+    ) {
       navigate('/', { replace: true });
     }
   }, [user, navigate]);
@@ -42,7 +47,11 @@ export function LoginPage() {
   const onSubmit = async (values: LoginFormValues) => {
     try {
       const loggedUser = await login(values.email, values.password);
-      if (loggedUser.role !== 'admin' && loggedUser.role !== 'staff') {
+      if (
+        loggedUser.role !== 'admin' &&
+        loggedUser.role !== 'staff' &&
+        loggedUser.role !== 'branch_manager'
+      ) {
         await useAdminAuthStore.getState().logout();
         toast.error('Tài khoản của bạn không có quyền truy cập Admin');
         return;
@@ -68,7 +77,7 @@ export function LoginPage() {
           </div>
           <CardTitle className="text-xl">Đăng nhập Quản trị</CardTitle>
           <CardDescription>
-            Sử dụng tài khoản Admin hoặc Staff để truy cập hệ thống
+            Sử dụng tài khoản Admin, Quản lý chi nhánh hoặc Staff để truy cập hệ thống
           </CardDescription>
         </CardHeader>
         <CardContent>

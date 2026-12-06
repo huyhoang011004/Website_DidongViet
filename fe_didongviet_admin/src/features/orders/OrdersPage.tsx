@@ -8,8 +8,11 @@ import { OrderDetailsModal } from './modals/OrderDetailsModal';
 
 export function OrdersPage() {
   const {
-    ordersData,
     filteredOrders,
+    page,
+    setPage,
+    totalPages,
+    totalOrders,
     orderLoading,
     isError,
     refetch,
@@ -40,8 +43,7 @@ export function OrdersPage() {
           orderStatusFilter={orderStatusFilter}
           setOrderStatusFilter={setOrderStatusFilter}
           filteredCount={filteredOrders.length}
-          totalCount={ordersData.length}
-          orders={ordersData}
+          totalCount={totalOrders}
         />
 
         <OrderTableComponent
@@ -54,6 +56,10 @@ export function OrdersPage() {
             setShowOrderDetailsModal(true);
           }}
           onUpdateStatus={(id, status) => void handleUpdateOrderStatus(id, status)}
+          currentPage={page}
+          totalPages={totalPages}
+          totalOrders={totalOrders}
+          onPageChange={setPage}
         />
       </Card>
 

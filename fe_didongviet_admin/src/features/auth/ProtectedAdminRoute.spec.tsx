@@ -12,12 +12,23 @@ const baseUser: User = {
   role: 'user',
 };
 
-function renderWithRouter(initialPath: string, isAdminOnly = false) {
+function renderWithRouter(
+  initialPath: string,
+  isAdminOnly = false,
+  allowedRoles?: Array<'admin' | 'staff' | 'branch_manager'>,
+) {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <Routes>
         <Route path="/login" element={<div>Login Page</div>} />
-        <Route element={<ProtectedAdminRoute isAdminOnly={isAdminOnly} />}>
+        <Route
+          element={
+            <ProtectedAdminRoute
+              isAdminOnly={isAdminOnly}
+              allowedRoles={allowedRoles}
+            />
+          }
+        >
           <Route path="/protected" element={<div>Protected Content</div>} />
         </Route>
       </Routes>
@@ -61,5 +72,19 @@ describe('ProtectedAdminRoute', () => {
     useAdminAuthStore.setState({ user: { ...baseUser, role: 'admin' } });
     renderWithRouter('/protected', true);
     expect(screen.getByText('Protected Content')).toBeInTheDocument();
+  });
+
+  it('cho phép branch_manager truy cập route allowedRoles=[admin, branch_manager] nhưng chặn ở isAdminOnly', () => {
+    useAdminAuthStore.setState({ user: { ...baseUser, role: 'branch_manager' } });
+
+    const { unmount } = renderWithRouter('/protected', false, [
+      'admin',
+      'branch_manager',
+    ]);
+    expect(screen.getByText('Protected Content')).toBeInTheDocument();
+    unmount();
+
+    renderWithRouter('/protected', true);
+    expect(screen.getByText('Giới hạn quyền Quản trị viên')).toBeInTheDocument();
   });
 });

@@ -10,28 +10,18 @@ export const BANNER_POSITIONS = [
   'partner_logos',
 ] as const;
 
-export const bannerSchema = z
-  .object({
-    title: z.string().trim().min(1, 'Vui lòng nhập tiêu đề banner'),
-    imageUrl: z.string().trim().default(''),
-    link: z.string().trim().default('/'),
-    position: z.enum(BANNER_POSITIONS),
-    isActive: z.boolean().default(true),
-    order: z.coerce
-      .number({ error: 'Thứ tự hiển thị phải là số' })
-      .int('Thứ tự hiển thị phải là số nguyên')
-      .min(1, 'Thứ tự hiển thị tối thiểu là 1')
-      .default(1),
-  })
-  .superRefine((data, ctx) => {
-    if (data.position !== 'partner_logos' && !data.imageUrl.trim()) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['imageUrl'],
-        message: 'Vui lòng upload ảnh banner!',
-      });
-    }
-  });
+export const bannerSchema = z.object({
+  title: z.string().trim().min(1, 'Vui lòng nhập tiêu đề banner'),
+  imageUrl: z.string().trim().min(1, 'Vui lòng upload ảnh banner!'),
+  link: z.string().trim().default('/'),
+  position: z.enum(BANNER_POSITIONS),
+  isActive: z.boolean().default(true),
+  order: z.coerce
+    .number({ error: 'Thứ tự hiển thị phải là số' })
+    .int('Thứ tự hiển thị phải là số nguyên')
+    .min(1, 'Thứ tự hiển thị tối thiểu là 1')
+    .default(1),
+});
 
 export type BannerFormInput = z.input<typeof bannerSchema>;
 export type BannerFormValues = z.output<typeof bannerSchema>;

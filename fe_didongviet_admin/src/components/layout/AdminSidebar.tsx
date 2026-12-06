@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronLeft, X } from 'lucide-react';
-import type { User } from '@/types';
+import type { User, UserRole } from '@/types';
 import {
   DEFAULT_OPEN_GROUPS,
   SIDEBAR_MENU_GROUPS,
@@ -96,9 +96,12 @@ export function AdminSidebar({
             {SIDEBAR_MENU_GROUPS.map((group) => {
               if (group.isAdminOnly && user.role !== 'admin') return null;
 
-              const visibleItems = group.items.filter(
-                (item) => item.isAdminOnly !== true || user.role === 'admin',
-              );
+              const visibleItems = group.items.filter((item) => {
+                if (item.allowedRoles) {
+                  return item.allowedRoles.includes(user.role as UserRole);
+                }
+                return item.isAdminOnly !== true || user.role === 'admin';
+              });
               if (visibleItems.length === 0) return null;
 
               const isGroupOpen = openGroups[group.groupLabel] ?? true;

@@ -96,6 +96,7 @@ export function CreateUserModal({
               >
                 <option value="user">Khách hàng</option>
                 <option value="staff">Nhân viên</option>
+                <option value="branch_manager">Quản lý chi nhánh</option>
                 <option value="admin">Quản trị</option>
               </select>
               {errors.role && <p className="text-xs text-red-500">{errors.role.message}</p>}

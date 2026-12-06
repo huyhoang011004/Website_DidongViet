@@ -24,6 +24,10 @@ interface AccountTableProps {
 
 const ROLE_LABELS: Record<string, { label: string; className: string }> = {
   admin: { label: 'Quản trị', className: 'bg-purple-50 text-purple-600 border-purple-200' },
+  branch_manager: {
+    label: 'Quản lý CN',
+    className: 'bg-amber-50 text-amber-700 border-amber-200',
+  },
   staff: { label: 'Nhân viên', className: 'bg-blue-50 text-blue-600 border-blue-200' },
   user: { label: 'Khách hàng', className: 'bg-slate-100 text-slate-600 border-slate-200' },
 };

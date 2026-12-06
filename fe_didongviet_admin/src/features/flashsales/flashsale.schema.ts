@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { toVnDateInputValue } from '@/lib/vn-date';
+import { parseVnDateTimeLocal, toVnDateInputValue } from '@/lib/vn-date';
 import type { FlashSalePayload } from './flashsale.types';
 
 export function parseTimeSlots(text: string): number[] {
@@ -60,8 +60,22 @@ export const flashSaleSchema = z
       .min(1, 'Vui lòng thêm ít nhất một sản phẩm tham gia Flash Sale!'),
   })
   .superRefine((data, ctx) => {
-    const start = new Date(data.startDate);
-    const end = new Date(data.endDate);
+    const start = parseVnDateTimeLocal(data.startDate);
+    const end = parseVnDateTimeLocal(data.endDate);
+    if (Number.isNaN(start.getTime())) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['startDate'],
+        message: 'Thời gian bắt đầu không hợp lệ',
+      });
+    }
+    if (Number.isNaN(end.getTime())) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['endDate'],
+        message: 'Thời gian kết thúc không hợp lệ',
+      });
+    }
     if (
       !Number.isNaN(start.getTime()) &&
       !Number.isNaN(end.getTime()) &&
@@ -101,8 +115,8 @@ export type FlashSaleFormValues = z.output<typeof flashSaleSchema>;
 export function toFlashSalePayload(values: FlashSaleFormValues): FlashSalePayload {
   return {
     name: values.name,
-    startDate: new Date(values.startDate).toISOString(),
-    endDate: new Date(values.endDate).toISOString(),
+    startDate: parseVnDateTimeLocal(values.startDate).toISOString(),
+    endDate: parseVnDateTimeLocal(values.endDate).toISOString(),
     timeSlots: parseTimeSlots(values.timeSlotsText),
     duration: values.duration,
     isActive: values.isActive,

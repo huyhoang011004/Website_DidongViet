@@ -60,3 +60,18 @@ export function parseVnDateEndOfDay(dateStr: string): Date {
 export function getVnTodayStr(now: Date = new Date()): string {
   return toVnDateInputValue(now);
 }
+
+export function parseVnDateTimeLocal(dateTimeStr: string): Date {
+  const trimmed = dateTimeStr.trim();
+  if (!trimmed) return new Date(Number.NaN);
+  if (/(Z|[+-]\d{2}:\d{2})$/i.test(trimmed)) {
+    return new Date(trimmed);
+  }
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(trimmed)) {
+    return new Date(`${trimmed}:00+07:00`);
+  }
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(trimmed)) {
+    return new Date(`${trimmed}+07:00`);
+  }
+  return new Date(trimmed);
+}

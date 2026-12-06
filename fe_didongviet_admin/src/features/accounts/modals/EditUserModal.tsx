@@ -38,7 +38,14 @@ function formatAddressToString(address: User['address']): string {
 }
 
 function normalizeRole(role: string): UserRole {
-  if (role === 'admin' || role === 'staff' || role === 'user') return role;
+  if (
+    role === 'admin' ||
+    role === 'staff' ||
+    role === 'branch_manager' ||
+    role === 'user'
+  ) {
+    return role;
+  }
   return 'user';
 }
 
@@ -123,6 +130,7 @@ export function EditUserModal({
               >
                 <option value="user">Khách hàng</option>
                 <option value="staff">Nhân viên</option>
+                <option value="branch_manager">Quản lý chi nhánh</option>
                 <option value="admin">Quản trị</option>
               </select>
             </div>

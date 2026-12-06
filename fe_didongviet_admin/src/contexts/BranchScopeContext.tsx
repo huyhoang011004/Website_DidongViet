@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { useAdminAuthStore } from '@/features/auth/auth.store';
 import { branchesService } from '@/features/branches/branches.service';
 import { httpClient } from '@/lib/http-client';
 import { BranchScopeContext, type BranchScopeValue } from './branch-scope';
@@ -35,6 +36,13 @@ async function fetchPublicSettings(): Promise<{
 
 export function BranchScopeProvider({ children }: { children: ReactNode }) {
   const { branchId: urlBranchId } = useParams<{ branchId?: string }>();
+  const user = useAdminAuthStore((s) => s.user);
+  const assignedBranchId =
+    user && (user.role === 'branch_manager' || user.role === 'staff') && user.assignedBranch
+      ? typeof user.assignedBranch === 'string'
+        ? user.assignedBranch
+        : user.assignedBranch._id
+      : null;
 
   const settingsQuery = useQuery({
     queryKey: ['public-settings'],
@@ -46,8 +54,12 @@ export function BranchScopeProvider({ children }: { children: ReactNode }) {
   const multiBranchEnabled = settingsQuery.data?.multiBranchEnabled ?? true;
   const defaultBranchId = settingsQuery.data?.defaultBranchId ?? null;
 
-  const activeBranchId = urlBranchId || (!multiBranchEnabled ? defaultBranchId : null);
-  const isBranchLocked = Boolean(urlBranchId) || (!multiBranchEnabled && Boolean(defaultBranchId));
+  const activeBranchId =
+    assignedBranchId || urlBranchId || (!multiBranchEnabled ? defaultBranchId : null);
+  const isBranchLocked =
+    Boolean(assignedBranchId) ||
+    Boolean(urlBranchId) ||
+    (!multiBranchEnabled && Boolean(defaultBranchId));
 
   const branchesQuery = useQuery({
     queryKey: ['admin', 'branches'],

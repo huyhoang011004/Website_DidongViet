@@ -67,17 +67,29 @@ export const analyticsService = {
     return unwrapData(res);
   },
 
-  async getLowStockProducts(threshold = 5, limit = 5): Promise<LowStockProductItem[]> {
+  async getLowStockProducts(
+    threshold = 5,
+    limit = 5,
+    branchId?: string,
+  ): Promise<LowStockProductItem[]> {
     const res = await httpClient.get<
       ApiDataWrapper<LowStockProductItem[]> | LowStockProductItem[]
-    >('/analytics/low-stock', { params: { threshold, limit } });
+    >('/analytics/low-stock', {
+      params: { threshold, limit, branchId: branchId || undefined },
+    });
     return unwrapData(res) ?? [];
   },
 
-  async getOldStockProducts(days = 60, limit = 5): Promise<OldStockProductItem[]> {
+  async getOldStockProducts(
+    days = 60,
+    limit = 5,
+    branchId?: string,
+  ): Promise<OldStockProductItem[]> {
     const res = await httpClient.get<
       ApiDataWrapper<OldStockProductItem[]> | OldStockProductItem[]
-    >('/analytics/old-stock', { params: { days, limit } });
+    >('/analytics/old-stock', {
+      params: { days, limit, branchId: branchId || undefined },
+    });
     return unwrapData(res) ?? [];
   },
 

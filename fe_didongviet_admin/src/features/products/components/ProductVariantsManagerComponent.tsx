@@ -11,6 +11,7 @@ interface ProductVariantsManagerComponentProps {
   createEmptyVariant: () => ProductVariantValues;
   branches: Branch[];
   onSelectVariantFile: (idx: number, file: File) => void;
+  onRemoveVariant?: (idx: number) => void;
 }
 
 export function ProductVariantsManagerComponent({
@@ -19,6 +20,7 @@ export function ProductVariantsManagerComponent({
   createEmptyVariant,
   branches,
   onSelectVariantFile,
+  onRemoveVariant,
 }: ProductVariantsManagerComponentProps) {
   const { fields, append, remove } = variantFieldArray;
   const variantsError = form.formState.errors.variants?.message;
@@ -54,7 +56,7 @@ export function ProductVariantsManagerComponent({
             form={form}
             branches={branches}
             canRemove={fields.length > 1}
-            onRemove={() => remove(idx)}
+            onRemove={() => (onRemoveVariant ? onRemoveVariant(idx) : remove(idx))}
             onSelectVariantFile={onSelectVariantFile}
           />
         ))}

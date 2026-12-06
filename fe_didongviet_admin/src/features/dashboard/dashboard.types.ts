@@ -28,7 +28,7 @@ export interface TopProductRevenue {
   name: string;
   category: string;
   revenue: number;
-  images: string[];
+  images?: string[];
 }
 
 export interface BranchSpeedLeaderboard {

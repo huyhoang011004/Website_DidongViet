@@ -1,6 +1,5 @@
 import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import type { AdminOrder } from '../order.types';
 
 const STATUS_TABS = [
   { key: 'all', label: 'Tất cả' },
@@ -19,7 +18,6 @@ interface OrderFiltersComponentProps {
   setOrderStatusFilter: (val: string) => void;
   filteredCount: number;
   totalCount: number;
-  orders: AdminOrder[];
 }
 
 export function OrderFiltersComponent({
@@ -29,16 +27,11 @@ export function OrderFiltersComponent({
   setOrderStatusFilter,
   filteredCount,
   totalCount,
-  orders,
 }: OrderFiltersComponentProps) {
-  const getTabCount = (tabKey: string) =>
-    tabKey === 'all' ? orders.length : orders.filter((o) => o.orderStatus === tabKey).length;
-
   return (
     <div className="p-6 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-3">
       <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl flex-shrink-0 gap-0.5 overflow-x-auto no-scrollbar">
         {STATUS_TABS.map((t) => {
-          const count = getTabCount(t.key);
           const isActive = orderStatusFilter === t.key;
           return (
             <button
@@ -52,15 +45,9 @@ export function OrderFiltersComponent({
               }`}
             >
               <span>{t.label}</span>
-              {count > 0 && (
-                <span
-                  className={`text-[9px] px-1.5 py-0.5 rounded-full font-extrabold ${
-                    isActive
-                      ? 'bg-red-100 dark:bg-red-950/50 text-didongviet-red'
-                      : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {count}
+              {isActive && totalCount > 0 && (
+                <span className="text-[9px] px-1.5 py-0.5 rounded-full font-extrabold bg-red-100 dark:bg-red-950/50 text-didongviet-red">
+                  {totalCount}
                 </span>
               )}
             </button>
@@ -72,7 +59,7 @@ export function OrderFiltersComponent({
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
         <Input
           type="text"
-          placeholder="Tìm theo mã đơn, SĐT, tên khách..."
+          placeholder="Tìm theo mã đơn, SĐT, tên khách (trang hiện tại)..."
           value={orderSearch}
           onChange={(e) => setOrderSearch(e.target.value)}
           className="pl-10 pr-4 py-5 rounded-xl border-slate-200 dark:border-slate-700 w-full text-sm"

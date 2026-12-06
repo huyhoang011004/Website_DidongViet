@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { UserRole } from '@/types';
 import {
   Users,
   ShoppingBag,
@@ -26,6 +27,7 @@ export interface SidebarMenuItem {
   href: string;
   icon: ComponentType<{ size?: number; className?: string }>;
   isAdminOnly?: boolean;
+  allowedRoles?: UserRole[];
 }
 
 export interface SidebarMenuGroup {
@@ -45,7 +47,7 @@ export const SIDEBAR_MENU_GROUPS: SidebarMenuGroup[] = [
         title: 'Doanh thu & Phân tích',
         href: '/analytics',
         icon: DollarSign,
-        isAdminOnly: true,
+        allowedRoles: ['admin', 'branch_manager'],
       },
     ],
   },

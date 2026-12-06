@@ -39,6 +39,7 @@ export function EditProductModal({
     removeImageSlot,
     setThumbnailSlot,
     setVariantFile,
+    removeVariant,
     handleSubmit,
   } = useProductForm(
     product,
@@ -78,6 +79,7 @@ export function EditProductModal({
             createEmptyVariant={createEmptyVariant}
             branches={branches}
             onSelectVariantFile={setVariantFile}
+            onRemoveVariant={removeVariant}
           />
 
           <DialogFooter className="pt-4 border-t border-slate-100">
