@@ -10,9 +10,9 @@
 
 | STT | Collection | Model | Mô Tả Nghiệp Vụ | Mã Nguồn Schema |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | `accounts` | `Account` | Tài khoản khách hàng, nhân viên, quản trị viên & địa chỉ nhúng (`Address`) | `be_didongviet_expressjs/src/modules/auth-user/Account/Account.model.js:5-85` |
-| 2 | `sessions` | `Session` | Phiên refresh token (TTL tự xóa theo `expiresAt`) | `be_didongviet_expressjs/src/modules/auth-user/Auth/Session.model.js:4-27` |
-| 3 | `studentprofiles` | `StudentProfile` | Hồ sơ xác thực Học sinh - Sinh viên cho ưu đãi D.Member | `be_didongviet_expressjs/src/modules/auth-user/StudentProfile/StudentProfile.model.js:4-22` |
+| 1 | `accounts` | `Account` | Tài khoản khách hàng, nhân viên, quản trị viên & địa chỉ nhúng (`Address`) | `be_didongviet_expressjs/src/modules/auth-user/Account/Account.model.js` / `be_didongviet_nestjs/src/modules/auth-user/*` |
+| 2 | `sessions` | `Session` | Phiên refresh token (TTL tự xóa theo `expiresAt`, `ref: 'Account'`) | `be_didongviet_expressjs/src/modules/auth-user/Auth/Session.model.js` / `be_didongviet_nestjs/src/modules/auth-user/*` |
+| 3 | `studentprofiles` | `StudentProfile` | Hồ sơ xác thực Học sinh - Sinh viên cho ưu đãi D.Member | `be_didongviet_expressjs/src/modules/auth-user/StudentProfile/StudentProfile.model.js` / `be_didongviet_nestjs/src/modules/auth-user/*` |
 | 4 | `categories` | `Category` | Danh mục sản phẩm phân cấp cha-con (`parentCategory`, `ancestors[]`) | `be_didongviet_expressjs/src/modules/catalog/Category/Category.model.js:4-51` |
 | 5 | `products` | `Product` | Sản phẩm, hình ảnh (`images[]`), biến thể (`variants[]` + `sku`), giá & trade-in | `be_didongviet_expressjs/src/modules/catalog/Product/Product.model.js:4-82` |
 | 6 | `flashsales` | `FlashSale` | Chiến dịch Flash Sale theo khung giờ (`timeSlots[]`, `duration`) & danh sách sản phẩm | `be_didongviet_expressjs/src/modules/catalog/FlashSale/FlashSale.model.js:3-23` |

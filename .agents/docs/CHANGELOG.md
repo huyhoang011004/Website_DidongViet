@@ -4,6 +4,11 @@
 
 ---
 
+## 2026-12-06 — Plan 2: Khởi tạo `be_didongviet_nestjs` & Domain Auth-User
+- Khởi tạo app backend mới `be_didongviet_nestjs/` (NestJS 12 + Mongoose 9.13).
+- Chuyển đổi và hiện thực hóa domain `auth-user` (`Account`, `Auth`, `StudentProfile`), các endpoint `/api/v1/auth/*`, `/api/v1/accounts/*`, `/api/v1/student-profile/*`.
+- Cấu hình `BaseRepository`, `JwtAuthGuard`/`RolesGuard`, `MediaService` và các unit/integration test bảo mật OAuth/Session/Upload.
+
 ## 2026-12-06 — Plan 1: Chuẩn hóa `.agents/`, gỡ `.clinerules/` & Baseline Docs
 - Kích hoạt `.agents/project.json` (`initialized: true`, `packageManager: "pnpm"`, khai báo 4 apps `fe-shop`, `fe-admin`, `be-nestjs`, `be-express`, bật `codeGuards`).
 - Tạo nhánh Git `dev` từ `main`; xóa `.clinerules/`, `.clineignore`, `flash.json` và `.next/` ở root.

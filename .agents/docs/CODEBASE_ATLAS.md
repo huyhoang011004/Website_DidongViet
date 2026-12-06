@@ -8,9 +8,9 @@
 
 | Nghiệp Vụ | Prefix (`/api/v1/...`) | Route File | Controllers | Services | Models |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Auth | `/api/v1/auth` | `auth-user/Auth/auth.route.js` | `login.auth.controller.js`, `signup.auth.controller.js` | `auth.service.js` | `Session`, `Account` |
-| Account | `/api/v1/accounts` | `auth-user/Account/account.route.js` | `account.controller.js`, `account.admin.controller.js` | `account.service.js` *(stub)* | `Account`, `Address` |
-| StudentProfile | `/api/v1/student-profile` | `auth-user/StudentProfile/studentProfile.route.js` | `studentProfile.controller.js` | `studentprofile.service.js` *(stub)* | `StudentProfile` |
+| Auth | `/api/v1/auth` | `auth-user/Auth/auth.route.js` (Express) / `be_didongviet_nestjs/src/modules/auth-user/*` (NestJS) | `login.auth.controller.js`, `signup.auth.controller.js` | `auth.service.js` | `Session`, `Account` |
+| Account | `/api/v1/accounts` | `auth-user/Account/account.route.js` (Express) / `be_didongviet_nestjs/src/modules/auth-user/*` (NestJS) | `account.controller.js`, `account.admin.controller.js` | `account.service.js` | `Account`, `Address` |
+| StudentProfile | `/api/v1/student-profile` | `auth-user/StudentProfile/studentProfile.route.js` (Express) / `be_didongviet_nestjs/src/modules/auth-user/*` (NestJS) | `studentProfile.controller.js` | `studentprofile.service.js` | `StudentProfile` |
 | Category | `/api/v1/categories` | `catalog/Category/category.route.js` | `category.controller.js`, `category.admin.controller.js` | `category.service.js` *(stub)* | `Category` |
 | Product | `/api/v1/products` | `catalog/Product/product.route.js` | `product.controller.js`, `product.admin.controller.js` | `product.service.js`, `product.admin.service.js` | `Product` |
 | FlashSale | `/api/v1/flash-sales` | `catalog/FlashSale/flashSale.route.js` | `flashSale.controller.js`, `flashSale.admin.controller.js` | `flashsale.service.js` *(stub)* | `FlashSale` |
