@@ -10,6 +10,12 @@
 - Bổ sung `BranchScopeContext`, helper ngày tháng `getVnTodayStr()`, và gắn đầy đủ 14 routes thật (`/`, `/analytics`, `/products`, `/inventory`, `/orders`, `/flash-sales`, `/banners`, `/branch/:branchId/*`, kèm các module trước).
 - Đảm bảo các file code < 260 dòng/file, 0 `any`, 0 `window.alert/confirm`, `vitest` 6/6 files 23/23 tests pass.
 
+## [2026-12-06] - Plan 4: Chuyển đổi Sales & Analytics sang NestJS cùng BranchScopeGuard & Bảo mật Tài chính
+- Hoàn thiện chuyển đổi các module Sales & Analytics (`CartModule`, `VoucherModule`, `OrderModule`, `PaymentModule`, `AnalyticsModule`) sang `be_didongviet_nestjs`.
+- Triển khai `BranchScopeGuard`, decorator `@ScopedBranchId` và phân quyền `AccountRole.BRANCH_MANAGER` (`assignedBranch`) cho quản lý chi nhánh.
+- Áp dụng các bản vá bảo mật tài chính & concurrency: atomic stock deduction trong transaction, verify HMAC cho VNPay/MoMo, chống gian lận discount client-side, và index tối ưu hóa cho `Order` & `Account`.
+- Unit tests & integration tests: 32/32 tests pass thành công.
+
 ## 2026-12-06 — Plan 3 (R1–R7): Xử lý phát hiện Review Plan 3
 - Sửa `processReviewVideo`/`processReviewImages` dùng file tạm tránh FFmpeg ghi đè chính nó và mở rộng `MediaService.validateMagicBytes` (WebM/AVI/HEIC).
 - Sửa `ProductAdminService.updateProduct` ghép variant theo `sku` và bọc cập nhật `Product` + `Inventory` trong MongoDB transaction.

@@ -95,6 +95,34 @@ export class EnvironmentVariables {
   @IsString()
   @IsOptional()
   GHN_API_URL?: string;
+
+  @IsString()
+  @IsOptional()
+  MOMO_PARTNER_CODE?: string;
+
+  @IsString()
+  @IsOptional()
+  MOMO_ACCESS_KEY?: string;
+
+  @IsString()
+  @IsOptional()
+  MOMO_SECRET_KEY?: string;
+
+  @IsString()
+  @IsOptional()
+  MOMO_ENDPOINT?: string;
+
+  @IsString()
+  @IsOptional()
+  VNPAY_TMN_CODE?: string;
+
+  @IsString()
+  @IsOptional()
+  VNPAY_HASH_SECRET?: string;
+
+  @IsString()
+  @IsOptional()
+  VNPAY_URL?: string;
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {

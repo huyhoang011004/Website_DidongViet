@@ -5,6 +5,7 @@ import { Address, AddressSchema } from './address.schema';
 export enum AccountRole {
   USER = 'user',
   ADMIN = 'admin',
+  BRANCH_MANAGER = 'branch_manager',
   STAFF = 'staff',
 }
 
@@ -62,6 +63,9 @@ export class Account {
     default: AccountRole.USER,
   })
   role!: AccountRole;
+
+  @Prop({ type: Types.ObjectId, ref: 'Branch', default: null })
+  assignedBranch?: Types.ObjectId | null;
 
   @Prop({
     type: String,

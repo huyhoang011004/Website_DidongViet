@@ -13,6 +13,8 @@ import { StudentProfileModule } from './modules/auth-user/student-profile/studen
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { CmsModule } from './modules/cms/cms.module';
 import { FulfillmentModule } from './modules/fulfillment/fulfillment.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { SalesModule } from './modules/sales/sales.module';
 
 @Module({
   imports: [
@@ -40,6 +42,8 @@ import { FulfillmentModule } from './modules/fulfillment/fulfillment.module';
     CatalogModule,
     CmsModule,
     FulfillmentModule,
+    SalesModule,
+    AnalyticsModule,
   ],
   controllers: [AppController],
   providers: [

@@ -113,6 +113,28 @@ export class InventoryRepository extends BaseRepository<Inventory> {
     );
   }
 
+  async decrementStockIfAvailable(
+    productId: Types.ObjectId,
+    sku: string,
+    branchId: Types.ObjectId,
+    quantity: number,
+    session?: ClientSession,
+  ): Promise<Inventory | null> {
+    return (await this.inventoryModel
+      .findOneAndUpdate(
+        {
+          product: productId,
+          sku,
+          branch: branchId,
+          stock: { $gte: quantity },
+        },
+        { $inc: { stock: -quantity } },
+        { new: true, ...(session ? { session } : {}) },
+      )
+      .lean()
+      .exec()) as Inventory | null;
+  }
+
   async aggregateProductsByStockStatus(
     params: AggregateStockStatusParams,
   ): Promise<{ items: Product[]; total: number }> {

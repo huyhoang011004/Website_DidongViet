@@ -36,6 +36,7 @@ export class AccountService {
   async getProfile(userId: string) {
     const user = await this.accountRepository.findById(userId, {
       select: '-password -otpCode',
+      populate: { path: 'orderHistory', options: { sort: { createdAt: -1 } } },
     });
     if (!user) {
       throw new NotFoundException('Không tìm thấy tài khoản');

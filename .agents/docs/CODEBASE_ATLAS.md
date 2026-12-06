@@ -6,10 +6,12 @@
 
 ## 1. Backend API Endpoints (`be_didongviet_expressjs` $\rightarrow$ Đích `be_didongviet_nestjs`)
 
+> **Bảo mật & Phân quyền Chi nhánh:** Sử dụng `BranchScopeGuard` kết hợp decorator `@ScopedBranchId` và `AccountRole.BRANCH_MANAGER` để quản lý phạm vi chi nhánh.
+
 | Nghiệp Vụ | Prefix (`/api/v1/...`) | Route File | Controllers | Services | Models |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Auth | `/api/v1/auth` | `auth-user/Auth/auth.route.js` (Express) / `be_didongviet_nestjs/src/modules/auth-user/auth/` (NestJS) | `auth.controller.ts` | `auth.service.ts` | `Session`, `Account` |
-| Account | `/api/v1/accounts` | `auth-user/Account/account.route.js` (Express) / `be_didongviet_nestjs/src/modules/auth-user/account/` (NestJS) | `account.controller.ts`, `account.admin.controller.ts` | `account.service.ts` | `Account`, `Address` |
+| Account | `/api/v1/accounts` | `auth-user/Account/account.route.js` (Express) / `be_didongviet_nestjs/src/modules/auth-user/account/` (NestJS) | `account.controller.ts`, `account.admin.controller.ts` | `account.service.ts` (getProfile populates `orderHistory`) | `Account`, `Address` |
 | StudentProfile | `/api/v1/student-profile` | `auth-user/StudentProfile/studentProfile.route.js` (Express) / `be_didongviet_nestjs/src/modules/auth-user/student-profile/` (NestJS) | `student-profile.controller.ts` | `student-profile.service.ts` | `StudentProfile` |
 | Category | `/api/v1/categories` | `catalog/Category/category.route.js` (Express) / `be_didongviet_nestjs/src/modules/catalog/category/` (NestJS) | `category.controller.ts`, `category.admin.controller.ts` | `category.service.ts` | `Category` |
 | Product | `/api/v1/products` | `catalog/Product/product.route.js` (Express) / `be_didongviet_nestjs/src/modules/catalog/product/` (NestJS) | `product.controller.ts`, `product.admin.controller.ts` | `product-public.service.ts`, `product-admin.service.ts`, `product-image.service.ts` | `Product`, `Inventory` |
@@ -17,11 +19,11 @@
 | Branch | `/api/v1/branches` | `fulfillment/Branch/branch.route.js` (Express) / `be_didongviet_nestjs/src/modules/fulfillment/branch/` (NestJS) | `branch.controller.ts` | `branch.service.ts` | `Branch` |
 | GHN | `/api/v1/ghn` | `fulfillment/GHN/ghn.route.js` (Express) / `be_didongviet_nestjs/src/modules/fulfillment/ghn/` (NestJS) | `ghn.controller.ts` | `ghn.service.ts` | — |
 | Inventory | `/api/v1/inventory` | `fulfillment/Inventory/inventory.route.js` (Express) / `be_didongviet_nestjs/src/modules/fulfillment/inventory/` (NestJS) | `inventory.controller.ts` | `inventory-query.service.ts`, `inventory-receipt.service.ts` | `Inventory`, `StockReceipt` |
-| Cart | `/api/v1/cart` | `sales/Cart/cart.route.js` | `cart.controller.js`, `cart.admin.controller.js` | `cart.service.js` | `Cart` |
-| Order | `/api/v1/orders` | `sales/Order/order.route.js` | `order.controller.js` | `order.service.js` | `Order` |
-| Payment | `/api/v1/payment` | `sales/Payment/payment.route.js` | `payment.controller.js` | `payment.service.js` | `Order` |
-| Voucher | `/api/v1/vouchers` | `sales/Voucher/voucher.route.js` | `voucher.user.controller.js`, `voucher.admin.controller.js` | `voucher.service.js` *(stub)* | `Voucher` |
-| Analytics | `/api/v1/analytics` | `analytics/Analytics/analytics.route.js` | `analytics.controller.js` | `analytics.service.js` | `Order`, `Product`, `Inventory` |
+| Cart | `/api/v1/cart` | `sales/Cart/cart.route.js` (Express) / `be_didongviet_nestjs/src/modules/sales/cart/` (NestJS) | `cart.controller.ts`, `cart.admin.controller.ts` | `cart.service.ts` | `Cart` |
+| Order | `/api/v1/orders` | `sales/Order/order.route.js` (Express) / `be_didongviet_nestjs/src/modules/sales/order/` (NestJS) | `order.controller.ts`, `order.admin.controller.ts` | `order.service.ts` | `Order` |
+| Payment | `/api/v1/payment` | `sales/Payment/payment.route.js` (Express) / `be_didongviet_nestjs/src/modules/sales/payment/` (NestJS) | `payment.controller.ts` | `payment.service.ts` | `Order` |
+| Voucher | `/api/v1/vouchers` | `sales/Voucher/voucher.route.js` (Express) / `be_didongviet_nestjs/src/modules/sales/voucher/` (NestJS) | `voucher.user.controller.ts`, `voucher.admin.controller.ts` | `voucher.service.ts` | `Voucher` |
+| Analytics | `/api/v1/analytics` | `analytics/Analytics/analytics.route.js` (Express) / `be_didongviet_nestjs/src/modules/analytics/` (NestJS) | `analytics.controller.ts` | `revenue-analytics.service.ts`, `stock-analytics.service.ts` | `Order`, `Product`, `Inventory` |
 | Banner | `/api/v1/banners` | `cms/Banner/banner.route.js` (Express) / `be_didongviet_nestjs/src/modules/cms/banner/` (NestJS) | `banner.controller.ts` | `banner.service.ts` | `Banner` |
 | Blog | `/api/v1/blogs` | `cms/Blog/blog.route.js` (Express) / `be_didongviet_nestjs/src/modules/cms/blog/` (NestJS) | `blog.controller.ts`, `blog.admin.controller.ts` | `blog.service.ts` | `Blog` |
 | Contact | `/api/v1/contacts` | `cms/Contact/contact.route.js` (Express) / `be_didongviet_nestjs/src/modules/cms/contact/` (NestJS) | `contact.controller.ts` | `contact.service.ts` | `Contact` |

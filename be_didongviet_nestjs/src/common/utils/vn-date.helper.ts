@@ -85,3 +85,52 @@ export function formatVnPayDate(date: Date = new Date()): string {
   const { year, month, day, hour, minute, second } = extractVnParts(date);
   return `${year}${pad2(month)}${pad2(day)}${pad2(hour)}${pad2(minute)}${pad2(second)}`;
 }
+
+/**
+ * Chuyển chuỗi YYYY-MM-DD sang khoảng đầu/cuối ngày theo múi giờ +07:00.
+ */
+export function parseVnDateRange(
+  startDateStr: string,
+  endDateStr: string,
+): { startDate: Date; endDate: Date } {
+  return {
+    startDate: new Date(`${startDateStr}T00:00:00.000+07:00`),
+    endDate: new Date(`${endDateStr}T23:59:59.999+07:00`),
+  };
+}
+
+/**
+ * Tính khoảng thời gian (day/week/month/year) theo múi giờ Asia/Ho_Chi_Minh,
+ * không phụ thuộc TZ của server.
+ */
+export function getVnPeriodRange(
+  period: string,
+  baseDate: Date = new Date(),
+): { startDate: Date; endDate: Date } {
+  const { year, month, day } = extractVnParts(baseDate);
+  let startUtcMs: number;
+
+  switch (period) {
+    case 'day':
+      startUtcMs = Date.UTC(year, month - 1, day, 0, 0, 0, 0) - VN_OFFSET_MS;
+      break;
+    case 'week': {
+      const vnDayIndex = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+      const diffToMonday = vnDayIndex === 0 ? 6 : vnDayIndex - 1;
+      startUtcMs = Date.UTC(year, month - 1, day - diffToMonday, 0, 0, 0, 0) - VN_OFFSET_MS;
+      break;
+    }
+    case 'year':
+      startUtcMs = Date.UTC(year, 0, 1, 0, 0, 0, 0) - VN_OFFSET_MS;
+      break;
+    case 'month':
+    default:
+      startUtcMs = Date.UTC(year, month - 1, 1, 0, 0, 0, 0) - VN_OFFSET_MS;
+      break;
+  }
+
+  return {
+    startDate: new Date(startUtcMs),
+    endDate: new Date(baseDate.getTime()),
+  };
+}

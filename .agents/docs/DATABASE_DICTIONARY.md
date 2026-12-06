@@ -35,7 +35,7 @@
 
 ### 2.1. Nhóm Auth & User (`accounts`, `sessions`, `studentprofiles`)
 - **`accounts` (`Account.model.js`):**
-  - Fields: `name`, `email` (unique, lowercase), `password` (minlength 6 — lưu ý: cần `select: false` khi chuyển NestJS), `avatar`, `phone` (unique, sparse), `googleId` (unique, sparse), `address[]` (`AddressSchema`), `role` (`'user' | 'admin' | 'staff'`, default `'user'`), `membershipLevel` (`'Tiêu chuẩn' | 'Bạc' | 'Vàng' | 'Kim cương'`), `isVerified` (Boolean), `otpCode`, `otpExpires`, `isDeleted` (Boolean), `deletedAt` (Date).
+  - Fields: `name`, `email` (unique, lowercase), `password` (minlength 6 — `select: false`), `avatar`, `phone` (unique, sparse), `googleId` (unique, sparse), `address[]` (`AddressSchema`), `role` (`'user' | 'admin' | 'staff' | 'branch_manager'`, default `'user'`), `assignedBranch` (ref `Branch`, optional for branch managers), `membershipLevel` (`'Tiêu chuẩn' | 'Bạc' | 'Vàng' | 'Kim cương'`), `isVerified` (Boolean), `otpCode`, `otpExpires`, `isDeleted` (Boolean), `deletedAt` (Date).
   - Indexes & Virtuals: TTL index `{ deletedAt: 1 }` (`expireAfterSeconds: 5184000` — 60 ngày); virtual `orderHistory` $\rightarrow$ `Order.user`.
 - **`sessions` (`Session.model.js`):**
   - Fields: `userId` (ObjectId — **cảnh báo lỗi hiện tại:** `ref: 'User'` sai với `'Account'`, cần sửa sang `'Account'`), `refreshToken` (unique), `expiresAt` (Date).
@@ -66,7 +66,7 @@
   - Fields: `user` (unique, ref `Account`), `items[]` (`{ product, variantId, quantity, selectedColor, selectedStorage, price }`), `totalPrice`, `appliedVoucher` (uppercase), `discountAmount`, `finalPrice`. Pre-save tự tính lại tổng tiền.
 - **`orders` (`Order.model.js`):**
   - Fields: `user` (ref `Account`), `branch` (ref `Branch`), `orderItems[]` (`{ imei[], name, qty, image, price, importPrice, product, variantId, selectedColor, selectedStorage, sku }`), `deliveryBranch`, `shippingAddress` (`fullName, phone, province, district, ward, streetAddress`), `paymentMethod` (`'COD' | 'MOMO' | 'VNPAY' | 'Trả góp 0%'`), `paymentResult`, `itemsPrice`, `discountDMember`, `tradeInBonus`, `appliedVoucher`, `discountVoucher`, `shippingPrice`, `totalPrice`, `isPaid`, `paidAt`, `isDelivered`, `deliveredAt`, `orderStatus` (`'Chờ xác nhận' | 'Chờ lấy hàng' | 'Đang giao' | 'Đã giao' | 'Đã hủy' | 'Trả hàng/Hoàn tiền'`), `returnReason`, `returnImages[]`, `returnVideos[]`, `returnCode`, `returnStatus`, `isReceived`, `receivedAt`, `ghnOrderCode`, `ghnOrderId`, `ghnExpectedDeliveryTime`.
-  - *(Đích NestJS cần bổ sung index `{ user: 1, createdAt: -1 }`, `{ orderStatus: 1, deliveredAt: -1 }`, `{ 'shippingAddress.phone': 1 }`).*
+  - Indexes: `{ user: 1, createdAt: -1 }`, `{ orderStatus: 1, deliveredAt: -1 }`, `{ branch: 1, createdAt: -1 }`, `{ 'shippingAddress.phone': 1 }`.
 - **`vouchers` (`Voucher.model.js`):**
   - Fields: `code` (unique, uppercase), `description`, `discountType` (`'fixed' | 'percentage' | 'hssv_tiered'`), `discountValue`, `maxDiscount`, `minOrderAmount`, `isHSSVOnly`, `hssvTiers[]`, `startDate`, `expiryDate`, `usageLimit`, `usedCount`, `maxUsagePerUser`, `isActive`.
   - Index: `{ code: 1, isActive: 1, startDate: 1, expiryDate: 1 }`.
