@@ -6,10 +6,10 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
 
-  // Cấu hình custom để cho phép dùng any
+  // Cấu hình custom tạm cảnh báo any (sẽ khóa error ở Plan 8)
   {
     rules: {
-      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-explicit-any': 'warn',
     },
   },
 

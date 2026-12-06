@@ -1,8 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { BiCategory } from 'react-icons/bi';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, LayoutGrid } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -51,7 +50,7 @@ export function HeaderCategoriesDropdown({
             className='cursor-pointer h-9'
           >
             <div className='flex items-center justify-center gap-1 md:gap-2'>
-              <BiCategory size={16} />
+              <LayoutGrid size={16} />
               <span className='hidden md:inline text-xs md:text-sm'>
                 Danh mục
               </span>

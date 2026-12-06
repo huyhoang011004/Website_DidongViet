@@ -100,6 +100,7 @@ sequenceDiagram
 
 ## 5. DOCUMENT HISTORY
 
+- 2026-12-06 - Plan 7 - Dọn toàn bộ Admin khỏi `fe_didongviet_nextjs`, nâng cấp hạ tầng `pnpm`/deps và khắc phục bảo mật (`middleware.ts`, `logout`, `POST /api/revalidate`, Google `idToken`, sửa link 404).
 - 2026-12-07 - Plan 4 (R1-R7): Xử lý dứt điểm các finding review Plan 4 và đồng bộ docs (CODEBASE_ATLAS, DATABASE_DICTIONARY, SRS_SDD, CHANGELOG).
 - 2026-12-07 - Plan 6 (R1-R9) - Xử lý review Plan 6: ESLint 9 flat config, múi giờ +07:00 Flash Sale, contract `bannerSchema`, phân trang server-side Orders, RBAC `branch_manager`, lọc chi nhánh Analytics, `topSales.images` và 38/38 Vitest tests.
 - 2026-12-06 - Plan 4 - Chuyển đổi Sales (Voucher, Cart, Order, Payment) & Analytics sang NestJS cùng BranchScopeGuard và các bản vá bảo mật tài chính/concurrency.

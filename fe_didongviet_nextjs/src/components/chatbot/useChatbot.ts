@@ -12,6 +12,7 @@ export interface ChatbotMessage {
         imageUrl: string;
         price: number;
         slug: string;
+        categorySlug?: string;
     }>;
     suggestedButtons?: string[];
     isHandover?: boolean;
@@ -112,6 +113,7 @@ export function useChatbot() {
                     imageUrl: p.imageUrl || p.images?.[0]?.url || '',
                     price: p.priceRange?.min || p.variants?.[0]?.salePrice || p.variants?.[0]?.price || 0,
                     slug: p.slug || p._id,
+                    categorySlug: p.category?.slug || p.categorySlug || undefined,
                 }));
         } catch {
             return [];
@@ -194,7 +196,11 @@ export function useChatbot() {
             for (let i = messages.length - 1; i >= 0; i--) {
                 const msg = messages[i];
                 if (msg.role === 'bot' && msg.products && msg.products.length > 0) {
-                    window.open(`/category/${msg.products[0].slug}`, '_blank');
+                    const firstProduct = msg.products[0];
+                    const targetUrl = firstProduct.categorySlug
+                        ? `/${firstProduct.categorySlug}/${firstProduct.slug}`
+                        : `/search?q=${encodeURIComponent(firstProduct.name)}`;
+                    window.open(targetUrl, '_blank');
                     return;
                 }
             }

@@ -41,7 +41,7 @@
 | `/search`, `/track`, `/vouchers`, `/contact`, `/blogs`, `/blogs/[slug]` | `app/(shop)/*/page.tsx` | Trang tìm kiếm, tra cứu đơn, kho voucher, liên hệ, tin tức | Direct fetch `NEXT_PUBLIC_API_URL` / `/api/*` | Public |
 | `/cart`, `/checkout`, `/checkout/success` | `app/(shop)/cart|checkout/**/page.tsx` | `features/cart/*`, `features/checkout/*` | `useCartStore.ts`, `useCheckoutState.ts`, `useCheckout.ts`, `/api/cart/*`, `/api/orders`, `/api/payments/*` | Auth (Cart hỗ trợ guest local) |
 | `/profile`, `/profile/info`, `/profile/orders`, `/profile/orders/return/[id]`, `/profile/orders/review/[id]`, `/profile/vouchers` | `app/(shop)/profile/**/page.tsx` | `features/profile/*`, `features/orders/*` | `useInfo.ts`, `useOrders.ts`, `useReturn.ts`, `useReview.ts`, `/api/auth/me`, `/api/student-profile/*`, `/api/reviews/*` | Auth |
-| `/api/*` (33 routes) | `app/api/**/route.ts` | BFF proxy tới BE (`auth/*`, `cart/*`, `orders/*`, `payments/*`, `reviews/*`, `student-profile/*`, `branches`, `vouchers`, `chatbot`, `admin/*`, `analytics/*`, `banners/upload`) | `lib/api.ts` (`fetchWithAuth`) | Hỗn hợp |
+| `/api/*` (26 routes) | `app/api/**/route.ts` | BFF proxy tới BE (`auth/*`, `cart/*`, `orders/*`, `payments/*`, `reviews/*`, `student-profile/*`, `branches`, `vouchers`, `chatbot`, `revalidate`) | `lib/api.ts` (`fetchWithAuth`), `middleware.ts` (`lib/auth-guard.ts` bảo vệ `/profile/*`, `/checkout/*`) | Hỗn hợp |
 
 ## 3. Frontend Admin (`fe_didongviet_admin/` - React 19 + Vite 8 + Tailwind CSS v4 + shadcn/ui + TanStack Query + React Router 7 + Zod 4)
 

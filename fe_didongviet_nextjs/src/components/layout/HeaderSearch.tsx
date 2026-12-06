@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { MdClose } from 'react-icons/md';
-import { SearchIcon } from 'lucide-react';
+import { SearchIcon, X } from 'lucide-react';
 
 import {
   Command,
@@ -224,7 +223,7 @@ export default function HeaderSearch() {
               className='absolute right-10 top-1/2 -translate-y-1/2 rounded-full bg-slate-100 p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-200 transition cursor-pointer z-20'
               title='Xóa từ khóa'
             >
-              <MdClose size={13} />
+              <X size={13} />
             </button>
           )}
 

@@ -15,6 +15,7 @@ import { Eye, EyeOff } from 'lucide-react';
 
 // Import thêm hooks và action
 import { useActionState, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { loginAction } from './actions';
 import Script from 'next/script';
@@ -78,7 +79,7 @@ export function LoginForm({
               <Field>
                 <div className='flex items-center'>
                   <FieldLabel htmlFor='password'>Password</FieldLabel>
-                  <a
+                  <Link
                     href='/forgot-password'
                     onClick={(e) => {
                       e.preventDefault();
@@ -97,7 +98,7 @@ export function LoginForm({
                     className='ml-auto text-sm underline-offset-2 hover:underline'
                   >
                     Quên mật khẩu?
-                  </a>
+                  </Link>
                 </div>
                 <div className='relative'>
                   <Input
@@ -140,7 +141,7 @@ export function LoginForm({
                 />
               </Field>
               <FieldDescription className='text-center'>
-                Bạn không có tài khoản? <a href='/signup'>Đăng ký</a>
+                Bạn không có tài khoản? <Link href='/signup'>Đăng ký</Link>
               </FieldDescription>
             </FieldGroup>
           </form>
@@ -164,12 +165,36 @@ export function LoginForm({
         src='https://accounts.google.com/gsi/client'
         strategy='afterInteractive'
         onLoad={() => {
-          const google = (window as any).google;
+          interface GoogleCredentialResponse {
+            credential: string;
+          }
+          interface GoogleAccountsId {
+            initialize: (config: {
+              client_id: string;
+              callback: (response: GoogleCredentialResponse) => void;
+            }) => void;
+            renderButton: (
+              element: HTMLElement | null,
+              options: {
+                theme: string;
+                size: string;
+                width: number;
+                text: string;
+                shape: string;
+                logo_alignment: string;
+              },
+            ) => void;
+          }
+          const google = (
+            window as Window & {
+              google?: { accounts: { id: GoogleAccountsId } };
+            }
+          ).google;
           if (google) {
             google.accounts.id.initialize({
               client_id:
                 '598131166075-v3jd666hrb4ssmlh18qu313e5m0md18k.apps.googleusercontent.com',
-              callback: (response: any) => {
+              callback: (response: GoogleCredentialResponse) => {
                 const token = response.credential;
                 router.push(`/google-login?token=${encodeURIComponent(token)}`);
               },

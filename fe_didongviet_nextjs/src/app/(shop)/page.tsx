@@ -61,7 +61,7 @@ export default function ShopHomepage() {
           products={getFallbackList(iphoneProducts)}
           loading={loading}
           themeColor='red'
-          viewAllLink='/category/dien-thoai'
+          viewAllLink='/dien-thoai'
           tabs={[
             'Xem tất cả',
             'iPhone 16 Pro Max',
@@ -77,7 +77,7 @@ export default function ShopHomepage() {
           products={getFallbackList(samsungProducts)}
           loading={loading}
           themeColor='blue'
-          viewAllLink='/category/dien-thoai'
+          viewAllLink='/dien-thoai'
           tabs={[
             'Xem tất cả',
             'Galaxy S Series',
@@ -92,7 +92,7 @@ export default function ShopHomepage() {
           products={oppoXiaomiProducts}
           loading={loading}
           themeColor='purple'
-          viewAllLink='/category/dien-thoai'
+          viewAllLink='/dien-thoai'
           tabs={['Xem tất cả', 'OPPO', 'Xiaomi', 'TECNO', 'Realme', 'Honor']}
         />
 
@@ -102,7 +102,7 @@ export default function ShopHomepage() {
           products={getFallbackList(ipadTabletProducts)}
           loading={loading}
           themeColor='blue'
-          viewAllLink='/category/ipad'
+          viewAllLink='/ipad'
           tabs={['Xem tất cả', 'iPad', 'Samsung Tab', 'Xiaomi Pad']}
         />
 
@@ -112,7 +112,7 @@ export default function ShopHomepage() {
           products={getFallbackList(macbookLaptopProducts)}
           loading={loading}
           themeColor='slate'
-          viewAllLink='/category/laptop'
+          viewAllLink='/laptop'
           tabs={['Xem tất cả', 'MacBook', 'Asus', 'HP', 'Dell', 'Lenovo']}
         />
 
@@ -128,7 +128,7 @@ export default function ShopHomepage() {
           products={getFallbackList(usedProducts)}
           loading={loading}
           themeColor='red'
-          viewAllLink='/category/dien-thoai-cu'
+          viewAllLink='/dien-thoai-cu'
           tabs={[
             'Xem tất cả',
             'Điện thoại',
@@ -146,7 +146,7 @@ export default function ShopHomepage() {
           products={getFallbackList(accessoryProducts)}
           loading={loading}
           themeColor='purple'
-          viewAllLink='/category/phu-kien'
+          viewAllLink='/phu-kien'
           tabs={['Xem tất cả', 'Cáp sạc', 'Củ sạc', 'Pin sạc dự phòng']}
         />
 
@@ -156,7 +156,7 @@ export default function ShopHomepage() {
           products={getFallbackList(smartwatchProducts)}
           loading={loading}
           themeColor='amber'
-          viewAllLink='/category/smartwatch'
+          viewAllLink='/smartwatch'
           tabs={['Xem tất cả', 'Apple Watch', 'Galaxy Watch', 'Huawei Watch']}
         />
 
@@ -166,7 +166,7 @@ export default function ShopHomepage() {
           products={getFallbackList(audioProducts)}
           loading={loading}
           themeColor='blue'
-          viewAllLink='/category/phu-kien'
+          viewAllLink='/phu-kien'
           tabs={['Xem tất cả', 'AirPods', 'Tai nghe Bluetooth', 'Loa Bluetooth']}
         />
 
@@ -176,7 +176,7 @@ export default function ShopHomepage() {
           products={getFallbackList(applianceProducts)}
           loading={loading}
           themeColor='amber'
-          viewAllLink='/category/voucher'
+          viewAllLink='/voucher'
           tabs={['Xem tất cả', 'Philips', 'Xiaomi', 'Bear']}
         />
 

@@ -1,7 +1,19 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { getAuthRedirectPath } from '@/lib/auth-guard';
 
 export function middleware(request: NextRequest) {
+  const sessionToken = request.cookies.get('session_token')?.value;
+  const redirectPath = getAuthRedirectPath(
+    request.nextUrl.pathname,
+    request.nextUrl.search,
+    sessionToken,
+  );
+
+  if (redirectPath) {
+    return NextResponse.redirect(new URL(redirectPath, request.url));
+  }
+
   return NextResponse.next();
 }
 

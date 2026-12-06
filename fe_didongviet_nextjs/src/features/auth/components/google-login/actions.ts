@@ -8,12 +8,10 @@ type FormState = {
 };
 
 export async function googleLoginAction(
-  email: string,
-  name: string,
-  googleId: string
+  idToken: string,
 ): Promise<FormState> {
-  if (!email || !name || !googleId) {
-    return { success: false, error: 'Thiếu thông tin tài khoản Google.' };
+  if (!idToken || !idToken.trim()) {
+    return { success: false, error: 'Thiếu mã xác thực Google (ID Token).' };
   }
 
   try {
@@ -24,7 +22,7 @@ export async function googleLoginAction(
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ email, name, googleId }), // Gửi đúng 3 trường backend cần
+      body: JSON.stringify({ idToken }),
     });
 
     const data = await response.json();

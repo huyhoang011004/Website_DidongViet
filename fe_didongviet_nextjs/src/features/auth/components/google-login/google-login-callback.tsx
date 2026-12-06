@@ -1,79 +1,44 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { googleLoginAction } from './actions';
 import { AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
-
-// Hàm giải mã JWT Token (Google ID Token) ở phía Client
-const decodeGoogleToken = (token: string) => {
-  try {
-    const base64Url = token.split('.')[1];
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = decodeURIComponent(
-      window.atob(base64)
-        .split('')
-        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-        .join('')
-    );
-    return JSON.parse(jsonPayload);
-  } catch (error) {
-    console.error('Error decoding Google token:', error);
-    return null;
-  }
-};
 
 export function GoogleLoginCallback() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const hasCalled = useRef(false);
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const idToken =
+    searchParams.get('token') ||
+    searchParams.get('credential') ||
+    searchParams.get('code');
+
+  const [loading, setLoading] = useState(Boolean(idToken));
+  const [error, setError] = useState<string | null>(
+    idToken ? null : 'Không tìm thấy thông tin xác thực Google.',
+  );
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
-    // Ngăn chặn gọi trùng lặp trong React 18 StrictMode
-    if (hasCalled.current) return;
-
-    const token = searchParams.get('token') || searchParams.get('credential') || searchParams.get('code');
-    
-    if (!token) {
-      setError('Không tìm thấy thông tin xác thực Google.');
-      setLoading(false);
-      return;
-    }
-
-    // Giải mã Google ID Token lấy Profile người dùng
-    const profile = decodeGoogleToken(token);
-    if (!profile) {
-      setError('Mã xác thực Google (ID Token) không hợp lệ.');
-      setLoading(false);
-      return;
-    }
-
-    const { email, name, sub: googleId } = profile;
-
-    if (!email || !name || !googleId) {
-      setError('Tài khoản Google thiếu các thông tin bắt buộc (Email, Tên hoặc Google ID).');
-      setLoading(false);
-      return;
-    }
+    if (!idToken || hasCalled.current) return;
 
     hasCalled.current = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
     const performLogin = async () => {
       try {
-        const result = await googleLoginAction(email, name, googleId);
+        const result = await googleLoginAction(idToken);
         if (result.success) {
           setSuccess(true);
           setLoading(false);
-          const timer = setTimeout(() => {
+          timer = setTimeout(() => {
             router.push('/');
             router.refresh();
           }, 1500);
-          return () => clearTimeout(timer);
         } else {
           setError(result.error);
           setLoading(false);
@@ -86,7 +51,11 @@ export function GoogleLoginCallback() {
     };
 
     performLogin();
-  }, [searchParams, router]);
+
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, [idToken, router]);
 
   return (
     <Card className='overflow-hidden border border-border shadow-lg'>
@@ -114,13 +83,13 @@ export function GoogleLoginCallback() {
             <p className='text-sm text-destructive max-w-md font-medium px-4'>
               {error}
             </p>
-            <a
+            <Link
               href='/login'
               className='inline-flex items-center gap-1.5 text-sm underline underline-offset-4 hover:text-didongviet-red transition-all mt-2 font-semibold'
             >
               <ArrowLeft size={14} />
               <span>Quay lại trang Đăng nhập</span>
-            </a>
+            </Link>
           </>
         )}
 

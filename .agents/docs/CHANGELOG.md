@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-06] - Plan 7: Dọn Admin khỏi `fe_didongviet_nextjs` & Nâng cấp Hạ tầng, Bảo mật, Config
+- Xóa toàn bộ `src/app/admin/**`, `src/features/admin/**`, `src/components/layout/admin/**`, `src/app/api/admin/**`, `src/app/api/analytics/**`, `src/app/api/banners/upload/**`, link `/admin` ở `HeaderUserDropdown.tsx` và 4 file stub rỗng (`features/analytics`, `features/inventory`, `features/core`, `lib/api-client.ts`).
+- Thay toàn bộ `react-icons` bằng `lucide-react` / inline SVG và bỏ `<Label asChild>` bọc `<Link>` trong `header.tsx`.
+- Chuyển lockfile sang `pnpm-lock.yaml`, gỡ dependencies Admin & `ts-morph`, nâng minor an toàn (`next@^16.5`, `eslint-config-next@^16.5`, `react@^19.3`, `tailwindcss@^4.3`, `zustand@^5.1`, `lucide-react@^1.88`, `shadcn@^4.24`, `radix-ui@^1.8`, `@types/node@^24`), giữ `typescript@^5`; sửa `tsconfig.json`, đặt `@typescript-eslint/no-explicit-any: 'warn'`, thêm `REVALIDATE_SECRET` vào `.env.example`.
+- Triển khai `src/middleware.ts` (`lib/auth-guard.ts`) bảo vệ `/profile/*` & `/checkout/*`, `api/auth/logout` gọi BE `POST /api/v1/auth/logout`, `POST /api/revalidate` (`lib/revalidate.ts`) kiểm tra `x-revalidate-secret`, kèm **8/8 Spec-locked Tests pass**.
+- Cập nhật `google-login-callback.tsx` & `actions.ts` gửi raw `idToken` về BE `POST /api/v1/auth/google-login`, bỏ `any` trong `features/auth/`.
+- Sửa các link 404 `/category/<slug>` trong `app/(shop)/page.tsx`, `ChatProductCard.tsx` và `useChatbot.ts`.
+
 ## [2026-12-06] - Plan 6: Chuyển giao & tối ưu 7 module Admin phức tạp sang `fe_didongviet_admin`
 - Hoàn thiện 7 module quản trị phức tạp: `dashboard`, `analytics`, `products`, `inventory`, `orders`, `flashsales`, `banners`.
 - Tích hợp biểu đồ `recharts`, xuất Excel `xlsx-js-style`, xuất PDF hóa đơn `html2pdf.js`.

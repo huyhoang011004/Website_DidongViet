@@ -103,16 +103,6 @@ export function HeaderUserDropdown({
                   {user.email}
                 </p>
               </div>
-              {(user.role === 'admin' || user.role === 'staff') && (
-                <DropdownMenuItem asChild>
-                  <Link
-                    href='/admin'
-                    className='flex w-full items-center px-4 py-2 text-xs text-gray-700 hover:bg-red-50 hover:text-red-600 font-medium transition-colors cursor-pointer'
-                  >
-                    Quản trị hệ thống
-                  </Link>
-                </DropdownMenuItem>
-              )}
               <DropdownMenuItem asChild>
                 <Link
                   href='/profile/info'

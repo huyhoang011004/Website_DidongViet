@@ -1,6 +1,6 @@
 # Plan 7: Dọn Admin Khỏi `fe_didongviet_nextjs` & Nâng Cấp Hạ Tầng, Bảo Mật, Config
 
-> Status: Draft | Created: 2026-12-06 | Target Model: Gemini 4 Hydrogen (Medium) | Depends on: Plan 2, Plan 3, Plan 6
+> Status: Done | Created: 2026-12-06 | Target Model: Gemini 4 Hydrogen (Medium) | Depends on: Plan 2, Plan 3, Plan 6
 
 ## 1. Overview & Affected Files
 
@@ -33,13 +33,13 @@
 
 ## 3. Implementation Tasks (Checklist)
 
-- [ ] T1: `fe_didongviet_nextjs/src/app/admin/**`, `src/features/admin/**`, `src/components/layout/admin/**`, `src/app/api/admin/**`, `src/app/api/analytics/**`, `src/app/api/banners/upload/**`, stub files - Xóa toàn bộ các file Admin, BFF Admin và 4 file stub rỗng (`features/analytics`, `features/inventory`, `features/core`, `lib/api-client.ts`) bằng lệnh xóa từng file an toàn (không xóa `public/banners/` trước khi chắc chắn đã copy sang BE) - Tiêu chí: `grep` không còn import tới `@/features/admin` hay `/api/admin` - Depends on: none
-- [ ] T2: `fe_didongviet_nextjs/src/components/layout/header.tsx`, `footer.tsx`, `HeaderCategoriesDropdown.tsx`, `HeaderSearch.tsx` - Thay `Fa*`, `BiCategory`, `MdClose` (`react-icons`) sang `lucide-react`; sửa `header.tsx:141-162` bỏ `<Label asChild>` bọc `<Link>` - Tiêu chí: `grep "react-icons"` trong `fe_didongviet_nextjs/src` trả về 0 kết quả - Depends on: T1
-- [ ] T3: `fe_didongviet_nextjs/package.json`, `pnpm-lock.yaml`, `tsconfig.json`, `.env.example`, `eslint.config.mjs` - Chuyển `package-lock.json` $\rightarrow$ `pnpm-lock.yaml`; gỡ `recharts`, `xlsx-js-style`, `html2pdf.js`, `jspdf`, `jspdf-autotable`, `react-icons`, `ts-morph`; nâng minor an toàn (`next@^16.5`, `eslint-config-next@^16.5`, `react@^19.3`, `react-dom@^19.3`, `tailwindcss@^4.3`, `@tailwindcss/postcss@^4.3`, `zustand@^5.1`, `lucide-react@^1.88`, `shadcn@^4.24`, `radix-ui@^1.8`, `@types/node@^24`) và GIỮ `typescript@^5` (không nâng TS 7 để tránh gãy `eslint-config-next`); xóa dòng `"../CategorySelectDropdown.tsx"` ở `tsconfig.json:33`; thêm `"typecheck": "tsc --noEmit"` và `"test"`; chuyển `@typescript-eslint/no-explicit-any` trong `eslint.config.mjs:12` từ `'off'` sang `'warn'` (sẽ khóa `'error'` ở Plan 8); thêm `REVALIDATE_SECRET` vào `.env.example`; chạy `pnpm install` - Tiêu chí: `pnpm-lock.yaml` sạch & `pnpm lint` chạy được - Depends on: T1, T2
-- [ ] T4: `fe_didongviet_nextjs/src/middleware.ts`, `src/app/api/auth/logout/route.ts`, `src/app/api/revalidate/route.ts` - **[Spec-locked Test]** Kiểm tra `node_modules/next/dist/docs/` cho `middleware`/`proxy` Next 16; bảo vệ `/profile/*` & `/checkout/*` trong `middleware.ts`; cập nhật `api/auth/logout` gọi BE `/auth/logout`; tạo `POST /api/revalidate` kiểm tra `x-revalidate-secret` (401 nếu sai secret); viết test cho `/api/revalidate` & `middleware` - Depends on: T3
-- [ ] T5: `fe_didongviet_nextjs/src/features/auth/components/google-login/google-login-callback.tsx`, `actions.ts` - Gửi `idToken` trực tiếp lên BE `POST /api/v1/auth/google-login` thay vì tự decode JWT client làm payload; bỏ `any` trong thư mục `features/auth/` - Tiêu chí: `pnpm typecheck` pass - Depends on: T3
-- [ ] T6: `fe_didongviet_nextjs/src/app/(shop)/page.tsx`, `src/components/chatbot/ChatProductCard.tsx`, `src/components/chatbot/useChatbot.ts` - Sửa toàn bộ `/category/<slug>` tại `page.tsx:64..179` thành `/<slug>`; sửa `ChatProductCard.tsx:26` và `useChatbot.ts:197` trỏ đúng route `/<categorySlug>/<productSlug>` (fallback `/search?q=...` nếu thiếu `categorySlug`) - Tiêu chí: click link xem tất cả & chatbot không còn 404 - Depends on: T3
-- [ ] T7: Verify tổng thể Plan 7 - Chạy `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` tại `fe_didongviet_nextjs/`; cập nhật `.agents/docs/CODEBASE_ATLAS.md`, `srs_sdd/srs_sdd_fe_shop.md`, `CHANGELOG.md` - Depends on: T4, T5, T6
+- [x] T1: `fe_didongviet_nextjs/src/app/admin/**`, `src/features/admin/**`, `src/components/layout/admin/**`, `src/app/api/admin/**`, `src/app/api/analytics/**`, `src/app/api/banners/upload/**`, stub files - Xóa toàn bộ các file Admin, BFF Admin và 4 file stub rỗng (`features/analytics`, `features/inventory`, `features/core`, `lib/api-client.ts`) bằng lệnh xóa từng file an toàn (không xóa `public/banners/` trước khi chắc chắn đã copy sang BE) - Tiêu chí: `grep` không còn import tới `@/features/admin` hay `/api/admin` - Depends on: none
+- [x] T2: `fe_didongviet_nextjs/src/components/layout/header.tsx`, `footer.tsx`, `HeaderCategoriesDropdown.tsx`, `HeaderSearch.tsx` - Thay `Fa*`, `BiCategory`, `MdClose` (`react-icons`) sang `lucide-react`; sửa `header.tsx:141-162` bỏ `<Label asChild>` bọc `<Link>` - Tiêu chí: `grep "react-icons"` trong `fe_didongviet_nextjs/src` trả về 0 kết quả - Depends on: T1
+- [x] T3: `fe_didongviet_nextjs/package.json`, `pnpm-lock.yaml`, `tsconfig.json`, `.env.example`, `eslint.config.mjs` - Chuyển `package-lock.json` $\rightarrow$ `pnpm-lock.yaml`; gỡ `recharts`, `xlsx-js-style`, `html2pdf.js`, `jspdf`, `jspdf-autotable`, `react-icons`, `ts-morph`; nâng minor an toàn (`next@^16.5`, `eslint-config-next@^16.5`, `react@^19.3`, `react-dom@^19.3`, `tailwindcss@^4.3`, `@tailwindcss/postcss@^4.3`, `zustand@^5.1`, `lucide-react@^1.88`, `shadcn@^4.24`, `radix-ui@^1.8`, `@types/node@^24`) và GIỮ `typescript@^5` (không nâng TS 7 để tránh gãy `eslint-config-next`); xóa dòng `"../CategorySelectDropdown.tsx"` ở `tsconfig.json:33`; thêm `"typecheck": "tsc --noEmit"` và `"test"`; chuyển `@typescript-eslint/no-explicit-any` trong `eslint.config.mjs:12` từ `'off'` sang `'warn'` (sẽ khóa `'error'` ở Plan 8); thêm `REVALIDATE_SECRET` vào `.env.example`; chạy `pnpm install` - Tiêu chí: `pnpm-lock.yaml` sạch & `pnpm lint` chạy được - Depends on: T1, T2
+- [x] T4: `fe_didongviet_nextjs/src/middleware.ts`, `src/app/api/auth/logout/route.ts`, `src/app/api/revalidate/route.ts` - **[Spec-locked Test]** Kiểm tra `node_modules/next/dist/docs/` cho `middleware`/`proxy` Next 16; bảo vệ `/profile/*` & `/checkout/*` trong `middleware.ts`; cập nhật `api/auth/logout` gọi BE `/auth/logout`; tạo `POST /api/revalidate` kiểm tra `x-revalidate-secret` (401 nếu sai secret); viết test cho `/api/revalidate` & `middleware` - Depends on: T3
+- [x] T5: `fe_didongviet_nextjs/src/features/auth/components/google-login/google-login-callback.tsx`, `actions.ts` - Gửi `idToken` trực tiếp lên BE `POST /api/v1/auth/google-login` thay vì tự decode JWT client làm payload; bỏ `any` trong thư mục `features/auth/` - Tiêu chí: `pnpm typecheck` pass - Depends on: T3
+- [x] T6: `fe_didongviet_nextjs/src/app/(shop)/page.tsx`, `src/components/chatbot/ChatProductCard.tsx`, `src/components/chatbot/useChatbot.ts` - Sửa toàn bộ `/category/<slug>` tại `page.tsx:64..179` thành `/<slug>`; sửa `ChatProductCard.tsx:26` và `useChatbot.ts:197` trỏ đúng route `/<categorySlug>/<productSlug>` (fallback `/search?q=...` nếu thiếu `categorySlug`) - Tiêu chí: click link xem tất cả & chatbot không còn 404 - Depends on: T3
+- [x] T7: Verify tổng thể Plan 7 - Chạy `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` tại `fe_didongviet_nextjs/`; cập nhật `.agents/docs/CODEBASE_ATLAS.md`, `srs_sdd/srs_sdd_fe_shop.md`, `CHANGELOG.md` - Depends on: T4, T5, T6
 
 ## 4. Verification & Testing
 
@@ -60,3 +60,14 @@
 ## Changelog
 
 - 2026-12-06: Khởi tạo `plan7.md` chi tiết cho `Gemini 4 Hydrogen (Medium)`; cập nhật `pnpm` & danh sách nâng cấp an toàn.
+
+## Execution Log
+
+- **2026-12-06:** Hoàn tất T1–T7 trên `fe_didongviet_nextjs/`:
+  - T1: Xóa 123 file Admin/BFF Admin/stub rỗng; xử lý blocker B1 từ Independent Review (xóa link `/admin` khỏi `HeaderUserDropdown.tsx`).
+  - T2: Thay `react-icons` sang `lucide-react` / inline SVG, bỏ `<Label asChild>` bọc `<Link>` ở `header.tsx`.
+  - T3: Cập nhật `package.json`, tạo `pnpm-lock.yaml`, sửa `tsconfig.json`, `eslint.config.mjs` (`warn`), `.env.example`.
+  - T4: Triển khai `middleware.ts` (`lib/auth-guard.ts`), `api/auth/logout`, `POST /api/revalidate` (`lib/revalidate.ts`) cùng 8/8 Spec-locked Tests pass (`node --test`).
+  - T5: Sửa `google-login-callback.tsx` & `actions.ts` gửi raw `idToken`; bỏ `any` trong `features/auth/`.
+  - T6: Sửa link `/category/<slug>` ở `(shop)/page.tsx`, `ChatProductCard.tsx`, `useChatbot.ts`.
+  - T7: `pnpm test` (8/8 pass), `pnpm typecheck` (0 errors), `pnpm build` (pass, 42/42 static pages); `pnpm lint` trên toàn app còn 46 lỗi baseline thuộc phạm vi `(shop)` (Plan 8), các file Plan 7 đạt 0 lint errors; đã đồng bộ `CODEBASE_ATLAS.md`, `srs_sdd_fe_shop.md`, `SRS_SDD.md`, `CHANGELOG.md`.

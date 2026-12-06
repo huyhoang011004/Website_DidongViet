@@ -10,6 +10,7 @@ interface ProductCardProps {
         imageUrl: string;
         price: number;
         slug: string;
+        categorySlug?: string;
     };
 }
 
@@ -21,9 +22,13 @@ function formatVND(num: number) {
 }
 
 export default function ChatProductCard({ product }: ProductCardProps) {
+    const productHref = product.categorySlug
+        ? `/${product.categorySlug}/${product.slug}`
+        : `/search?q=${encodeURIComponent(product.name)}`;
+
     return (
         <Link
-            href={`/category/${product.slug}`}
+            href={productHref}
             className='flex items-center gap-2 bg-white rounded-lg border border-gray-200 p-2 hover:shadow-md transition-shadow'
         >
             {/* Ảnh sản phẩm */}

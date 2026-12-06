@@ -4,14 +4,7 @@ import {
   CUSTOMER_SERVICES,
 } from '@/constants';
 import Link from 'next/link';
-import {
-  FaFacebookF,
-  FaYoutube,
-  FaTiktok,
-  FaPhoneAlt,
-  FaEnvelope,
-  FaMapMarkerAlt,
-} from 'react-icons/fa';
+import { Mail, MapPin, Phone } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -27,15 +20,15 @@ export default function Footer() {
             </p>
             <ul className='space-y-3 text-sm text-gray-600'>
               <li className='flex items-center gap-2'>
-                <FaMapMarkerAlt className='text-primary' />
+                <MapPin size={14} className='text-primary shrink-0' />
                 <span>{CONTACT_INFO.address}</span>
               </li>
               <li className='flex items-center gap-2'>
-                <FaPhoneAlt className='text-primary' />
+                <Phone size={14} className='text-primary shrink-0' />
                 <span className='font-semibold'>{CONTACT_INFO.hotline}</span>
               </li>
               <li className='flex items-center gap-2'>
-                <FaEnvelope className='text-primary' />
+                <Mail size={14} className='text-primary shrink-0' />
                 <Link
                   href={`mailto:${CONTACT_INFO.email}`}
                   className='hover:text-primary'
@@ -94,7 +87,15 @@ export default function Footer() {
                 rel='noreferrer'
               >
                 <div className='flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 hover:border-primary hover:text-primary transition-colors'>
-                  <FaFacebookF size={16} />
+                  <svg
+                    viewBox='0 0 24 24'
+                    width='16'
+                    height='16'
+                    fill='currentColor'
+                    aria-hidden='true'
+                  >
+                    <path d='M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z' />
+                  </svg>
                 </div>
               </Link>
               <Link
@@ -104,7 +105,15 @@ export default function Footer() {
                 rel='noreferrer'
               >
                 <div className='flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 hover:border-primary hover:text-primary transition-colors'>
-                  <FaYoutube size={16} />
+                  <svg
+                    viewBox='0 0 24 24'
+                    width='16'
+                    height='16'
+                    fill='currentColor'
+                    aria-hidden='true'
+                  >
+                    <path d='M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z' />
+                  </svg>
                 </div>
               </Link>
               <Link
@@ -114,7 +123,15 @@ export default function Footer() {
                 rel='noreferrer'
               >
                 <div className='flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 hover:border-primary hover:text-primary transition-colors'>
-                  <FaTiktok size={16} />
+                  <svg
+                    viewBox='0 0 24 24'
+                    width='16'
+                    height='16'
+                    fill='currentColor'
+                    aria-hidden='true'
+                  >
+                    <path d='M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.87a8.16 8.16 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.3z' />
+                  </svg>
                 </div>
               </Link>
             </div>

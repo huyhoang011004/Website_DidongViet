@@ -10,7 +10,6 @@ import {
   RefreshCw,
   BookOpen,
 } from 'lucide-react';
-import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 
 import HeaderSearch from './HeaderSearch';
@@ -138,28 +137,24 @@ export default function Header() {
             </div>
 
             <div className='flex items-center gap-3'>
-              <Label
-                asChild
+              <Link
+                href='/track'
                 className='flex items-center gap-1 text-xs md:text-sm cursor-pointer'
               >
-                <Link href='/track' className='flex items-center gap-1'>
-                  <FileSearchCorner size={16} />
-                  <span className='hidden whitespace-nowrap md:inline'>
-                    Tra cứu đơn hàng
-                  </span>
-                </Link>
-              </Label>
-              <Label
-                asChild
+                <FileSearchCorner size={16} />
+                <span className='hidden whitespace-nowrap md:inline'>
+                  Tra cứu đơn hàng
+                </span>
+              </Link>
+              <Link
+                href='/contact'
                 className='flex items-center gap-1 text-xs md:text-sm cursor-pointer'
               >
-                <Link href='/contact' className='flex items-center gap-1'>
-                  <Phone size={16} />
-                  <span className='hidden whitespace-nowrap md:inline'>
-                    Liên hệ
-                  </span>
-                </Link>
-              </Label>
+                <Phone size={16} />
+                <span className='hidden whitespace-nowrap md:inline'>
+                  Liên hệ
+                </span>
+              </Link>
             </div>
           </div>
 
