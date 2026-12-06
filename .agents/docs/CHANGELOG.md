@@ -4,6 +4,27 @@
 
 ---
 
+## 2026-12-06 — Plan 3 (R1–R7): Xử lý phát hiện Review Plan 3
+- Sửa `processReviewVideo`/`processReviewImages` dùng file tạm tránh FFmpeg ghi đè chính nó và mở rộng `MediaService.validateMagicBytes` (WebM/AVI/HEIC).
+- Sửa `ProductAdminService.updateProduct` ghép variant theo `sku` và bọc cập nhật `Product` + `Inventory` trong MongoDB transaction.
+- Bảo vệ `GET /api/v1/blogs?showAll=true` với `OptionalJwtGuard` (`ADMIN`/`STAFF`), ép lọc `isActive: true` cho public, bổ sung kiểm tra `parentCategory`/`branchId`, khai báo `BASE_URL`, bổ sung unit test (25 suites / 142 tests) và đồng bộ docs (`CODEBASE_ATLAS.md`, `DATABASE_DICTIONARY.md`, `srs_sdd_be.md`).
+
+## 2026-12-06 — Plan 3: Migrate 10 Module Catalog, CMS & Fulfillment sang `be_didongviet_nestjs`
+- Di dời và hiện thực hóa 10 module sang `be_didongviet_nestjs`: Catalog (`Category`, `Product`, `FlashSale`), CMS (`Banner`, `Blog`, `Contact`, `Review`), Fulfillment (`Branch`, `GHN`, `Inventory & StockReceipt`).
+- Tích hợp `RevalidateService` (`CommonModule`) và helper tính giá discount.
+- Cấu hình Aggregation pipeline (`$lookup`/`$facet`), Mongoose transaction tạo Product+Inventory / StockReceipt / Cancel, kiểm tra order ownership và chống upload malware bằng magic-bytes fileFilter.
+- Cập nhật biến môi trường (`FE_SHOP_REVALIDATE_URL`, `REVALIDATE_SECRET`, `GHN_TOKEN`, `GHN_SHOP_ID`, `GHN_API_URL`).
+
+## 2026-12-06 — Plan 5 (Review Fixes R1–R5) & Plan 5 Core
+- Xử lý review Plan 5 (R1–R5): đồng bộ Accounts filter `all/active/deleted` & `VN_PHONE_REGEX`, chuẩn hóa ngày Voucher `Asia/Ho_Chi_Minh`, bọc `try/catch` chống unhandled rejection cho 9 modals, tách `VoucherHssvTiersField.tsx` (78 dòng), sửa layout `BlogTable` và đồng bộ docs; 15/15 Vitest tests pass.
+
+## 2026-12-06 — Plan 5: Khởi tạo `fe_didongviet_admin` (React 19 + Vite 8) & Auth SPA
+- Khởi tạo ứng dụng quản trị độc lập `fe_didongviet_admin/` với Vite 8, React 19, Tailwind CSS v4, shadcn/ui, TanStack Query, React Router 7 và Zod 4.
+- Xây dựng HTTP client (`src/lib/http-client.ts`) với cơ chế single-flight token refresh chống deadlock/race condition khi expired access token.
+- Xây dựng phân hệ xác thực quản trị (`src/features/auth/`: `LoginPage`, `useAdminAuthStore`, `ProtectedAdminRoute`) và Layout tiêu chuẩn (`AdminLayout`, `AdminHeader`, `AdminSidebar`, `sidebar-menu.config.ts`).
+- Hoàn thành 7 module CRUD admin cơ bản: `accounts`, `categories`, `branches`, `vouchers`, `blogs`, `contacts`, `student-verifications`.
+- Đảm bảo 14/14 Vitest tests pass.
+
 ## 2026-12-06 — Plan 2: Khởi tạo `be_didongviet_nestjs` & Domain Auth-User
 - Khởi tạo app backend mới `be_didongviet_nestjs/` (NestJS 12 + Mongoose 9.13).
 - Chuyển đổi và hiện thực hóa domain `auth-user` (`Account`, `Auth`, `StudentProfile`), các endpoint `/api/v1/auth/*`, `/api/v1/accounts/*`, `/api/v1/student-profile/*`.

@@ -51,6 +51,13 @@ export function getVnNow(baseDate: Date = new Date()): Date {
 }
 
 /**
+ * Lấy năm hiện tại theo múi giờ Asia/Ho_Chi_Minh, không phụ thuộc TZ của server.
+ */
+export function getVnYear(date: Date = new Date()): number {
+  return extractVnParts(date).year;
+}
+
+/**
  * Lấy giờ hiện tại theo múi giờ Asia/Ho_Chi_Minh (0-23), không phụ thuộc TZ của server.
  */
 export function getVnHour(date: Date = new Date()): number {

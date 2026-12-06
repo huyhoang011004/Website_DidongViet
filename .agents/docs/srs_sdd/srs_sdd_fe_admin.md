@@ -1,6 +1,6 @@
 # ĐẶC TẢ PHÂN HỆ ADMIN (`fe_didongviet_admin` — Tách từ Next.js)
 
-> Baseline: 2026-12-06 | Hiện trạng: `fe_didongviet_nextjs/src/app/admin/**` + `features/admin/**` | Đích: `fe_didongviet_admin` (React 19 + Vite + TypeScript + `shadcn/ui` + TanStack Query, Plan 5–6)
+> Baseline: 2026-12-06 | Hiện trạng: Đã hoàn thành khởi tạo `fe_didongviet_admin`, Auth SPA và 7 modules cơ bản ở Plan 5; 7 modules còn lại (`dashboard`, `analytics`, `products`, `inventory`, `orders`, `flashsales`, `banners`) thuộc Plan 6. | Đích: `fe_didongviet_admin` (React 19 + Vite + TypeScript + `shadcn/ui` + TanStack Query)
 
 ## 1. Phạm vi 14 Màn Hình Quản Trị
 1. **Tổng quan (`/`)**: KPI realtime, biểu đồ kênh/kho (Recharts), feed vận hành, top sản phẩm & chi nhánh (tách từ `app/admin/page.tsx` 394 dòng).

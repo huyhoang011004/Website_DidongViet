@@ -42,15 +42,29 @@ export class MediaService {
       const isWebp =
         buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
         buffer.subarray(8, 12).toString('ascii') === 'WEBP';
+      const isAvi =
+        buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+        buffer.subarray(8, 12).toString('ascii') === 'AVI ';
+      const isEbml =
+        buffer[0] === 0x1a &&
+        buffer[1] === 0x45 &&
+        buffer[2] === 0xdf &&
+        buffer[3] === 0xa3;
       const isFtyp = buffer.subarray(4, 8).toString('ascii') === 'ftyp';
       const majorBrand = buffer.subarray(8, 12).toString('ascii');
       const isAvif = isFtyp && (majorBrand === 'avif' || majorBrand === 'avis');
-      const isVideoMp4 = isFtyp && !isAvif;
+      const isHeic =
+        isFtyp &&
+        (majorBrand === 'heic' ||
+          majorBrand === 'heix' ||
+          majorBrand === 'hevc' ||
+          majorBrand === 'mif1');
+      const isVideoMp4OrMov = isFtyp && !isAvif && !isHeic;
 
-      if (allowedKinds.includes('image') && (isJpeg || isPng || isWebp || isAvif)) {
+      if (allowedKinds.includes('image') && (isJpeg || isPng || isWebp || isAvif || isHeic)) {
         return true;
       }
-      if (allowedKinds.includes('video') && isVideoMp4) {
+      if (allowedKinds.includes('video') && (isVideoMp4OrMov || isEbml || isAvi)) {
         return true;
       }
       return false;

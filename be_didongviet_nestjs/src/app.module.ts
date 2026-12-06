@@ -4,11 +4,15 @@ import { APP_GUARD } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
+import { CommonModule } from './common/common.module';
 import { GuardsModule } from './common/guards/guards.module';
 import { validateEnv } from './config/env.validation';
 import { AccountModule } from './modules/auth-user/account/account.module';
 import { AuthModule } from './modules/auth-user/auth/auth.module';
 import { StudentProfileModule } from './modules/auth-user/student-profile/student-profile.module';
+import { CatalogModule } from './modules/catalog/catalog.module';
+import { CmsModule } from './modules/cms/cms.module';
+import { FulfillmentModule } from './modules/fulfillment/fulfillment.module';
 
 @Module({
   imports: [
@@ -28,10 +32,14 @@ import { StudentProfileModule } from './modules/auth-user/student-profile/studen
         limit: 120,
       },
     ]),
+    CommonModule,
     GuardsModule,
     AccountModule,
     AuthModule,
     StudentProfileModule,
+    CatalogModule,
+    CmsModule,
+    FulfillmentModule,
   ],
   controllers: [AppController],
   providers: [

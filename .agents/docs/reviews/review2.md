@@ -64,3 +64,50 @@ Chạy trực tiếp trong `be_didongviet_nestjs/` tại commit `578d2f6`:
 
 - **Verdict:** **Request changes** (còn 5 phát hiện Major: R1–R5).
 - **Bước tiếp theo:** Chạy `/act` sửa dứt điểm các finding **R1–R5** (và cân nhắc xử lý luôn R6–R9), chạy lại bộ verify (`pnpm lint`, `pnpm typecheck`, `TZ=UTC pnpm test`, `pnpm build`) rồi `/review plan2` vòng 2 trước khi sang Plan 3.
+
+---
+
+## Round 2 - 2026-12-06
+
+> Base: `ffa0a02` (nhánh `dev`) | Reviewed: 2026-12-06 | Verdict: **Approve**
+
+### 1. Tóm tắt Round 2
+
+- Commit `ffa0a02` đã khắc phục triệt để toàn bộ **9 phát hiện (R1–R9)** từ Round 1, giữ sạch phạm vi Plan 2 (0 thay đổi tại `be_didongviet_expressjs/` và `fe_didongviet_nextjs/`).
+- Kiểm tra tĩnh toàn bộ 53 file `.ts` trong `be_didongviet_nestjs/src/`: 0 file $\ge$ 300 dòng (`auth.service.ts`: 294 dòng, `account.service.ts`: 274 dòng, `auth.service.spec.ts`: 261 dòng), 0 `any`/`@ts-ignore`/`@ts-expect-error`, 0 `@InjectModel` ngoài `*.repository.ts`, 0 `console.log`/`TODO`/`parseFloat`.
+- Toàn bộ lệnh kiểm chứng trong `be_didongviet_nestjs/` đều pass (`pnpm lint`, `pnpm typecheck`, `TZ=UTC pnpm test`: 9 suites, 49/49 tests, `pnpm build`). Không còn phát hiện Blocker hoặc Major.
+
+### 2. Kiểm chứng R1–R9 từ Round 1
+
+| ID | Trạng thái | Bằng chứng xác minh (`path:line`) |
+| :--- | :--- | :--- |
+| R1 | Đã xử lý | `student-profile.service.ts:90,161` dùng `$unset: { rejectedReason: 1 }` khi cập nhật và duyệt `VERIFIED`; kiểm chứng bởi `student-profile.service.spec.ts:137-155`. |
+| R2 | Đã xử lý | `student-profile.dto.ts:5,16-21` ràng buộc `STUDENT_CARD_PATH_REGEX = /^\/uploads\/verify\/[a-zA-Z0-9._-]+$/`; `student-profile.service.ts:74-76,81-83,139-155` chặn `PENDING_ID`/`PENDING_SCHOOL`, chặn sửa khi `VERIFIED`, kiểm tra trùng `(studentIdCard, schoolName)` qua `findDuplicateStudentCard`; test tại `student-profile.service.spec.ts:115-135,157-181`. |
+| R3 | Đã xử lý | `student-profile.repository.ts:60-65` và `student-profile.service.ts:164-174` truy vấn `vouchers` (`{ isHSSVOnly: true, isActive: true }`), trả `voucherCode` thật hoặc `null`; test tại `student-profile.service.spec.ts:87-113`. |
+| R4 | Đã xử lý | `admin-account.dto.ts:77-81` và `update-profile.dto.ts:37-45` dùng `transformAddressInput` + `address.util.ts:12-57` hỗ trợ cả `string` lẫn `AddressItemDto[]`; `account.service.ts:197-202` chặn khóa hoặc hạ quyền admin mặc định trong `updateAccountByAdmin`; test tại `account.service.spec.ts:143-158,179-198`. |
+| R5 | Đã xử lý | Bổ sung `app.controller.spec.ts` (HTTP smoke test `/api/v1` và `/api/v1/health`), `auth.google.spec.ts`, mở rộng `auth.service.spec.ts`, `guards.spec.ts` (`OptionalJwtGuard`), `account.service.spec.ts` và `student-profile.service.spec.ts` (9 suites, 49/49 tests). |
+| R6 | Đã xử lý | `duration.util.ts:11-26` parse `REFRESH_TOKEN_EXPIRES_IN` dùng chung tại `auth.service.ts:282-285` và `auth.controller.ts:149-152`; `email.service.ts:27,57` dùng `EMAIL_FROM_NAME`; gỡ `REFRESH_TOKEN_SECRET` dư thừa khỏi `.env.example` và `env.validation.ts`. |
+| R7 | Đã xử lý | `account.service.ts:103-110` xóa file mới khi `updateById` trả `null` và chỉ xóa avatar cũ sau khi update thành công; `softDeleteOwnProfile` (`:140`), `updateAccountByAdmin` (`:227`), `toggleSoftDeleteByAdmin` (`:254`), `hardDeleteByAdmin` (`:271`) thu hồi toàn bộ `Session`. |
+| R8 | Đã xử lý | `main.ts:32-37,54` bật `trust proxy` theo `TRUST_PROXY`/`NODE_ENV` và ném `ForbiddenException` khi sai CORS origin; `auth.controller.ts:90` gắn `@Throttle` cho `POST /auth/refresh`. |
+| R9 | Đã xử lý | `CODEBASE_ATLAS.md:11-13`, `DATABASE_DICTIONARY.md:13-15`, `SRS_SDD.md:25,102`, `srs_sdd/srs_sdd_be.md:3`, `CHANGELOG.md:10` đã cập nhật đúng đường dẫn NestJS và biến môi trường. |
+
+### 3. Phát hiện mới (Round 2)
+
+- Không có phát hiện Blocker, Major hoặc Minor mới cần chặn merge.
+- Lưu ý nhỏ (giữ nguyên làm ghi chú kỹ thuật, không chặn Approve): `student-profile.dto.ts:5` kiểm tra định dạng `/uploads/verify/<filename>` khi client gửi `studentCardImage` trong `POST /student-profile/update`; nên bảo đảm chỉ chấp nhận file do người dùng đó upload trong luồng hoàn thiện sản phẩm sau này. Các Open Questions 1–3 từ Round 1 giữ nguyên để xử lý theo lộ trình Plan 4 và kiểm thử tích hợp với MongoDB thật.
+
+### 4. Kết quả Verification (Round 2)
+
+Chạy trực tiếp trong `be_didongviet_nestjs/` tại commit `ffa0a02`:
+
+| Lệnh | Kết quả | Khớp với báo cáo Executor? |
+| :--- | :--- | :--- |
+| `pnpm lint` | Pass (exit 0) | Khớp |
+| `pnpm typecheck` | Pass (exit 0) | Khớp |
+| `TZ=UTC pnpm test` | Pass — 9 suites, 49/49 tests (17.713 s) | Khớp |
+| `pnpm build` | Pass (exit 0, `nest build`) | Khớp |
+
+### 5. Verdict & Bước tiếp theo
+
+- **Verdict:** **Approve** (0 Blocker, 0 Major, 0 Minor).
+- **Bước tiếp theo:** Plan 2 đạt tiêu chuẩn hoàn tất; có thể chuyển sang `/plan` hoặc `/act` cho **Plan 3** (chuyển đổi các module `catalog` / `cms` / `fulfillment`).
