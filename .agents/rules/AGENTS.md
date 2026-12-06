@@ -38,6 +38,7 @@ description: Quy ước an toàn cốt lõi, chiến lược 2 luồng, DoD và 
 | Khởi tạo / đồng bộ docs | `srs-sdd` / `docs-sync` | Quét code bằng `flash`, dựng/đồng bộ docs không bịa |
 | Vẽ sơ đồ hệ thống | `archify` | Sinh HTML/SVG tương tác tại `.agents/docs/architecture-interactive.html` |
 | UI/UX / shadcn / tạo feature | `ui-ux-pro-max`, `shadcn`, `create-*-*` | Design system, tokens chuẩn, NestJS/Next.js/React patterns |
+| Tác vụ nhỏ / boilerplate / UI / unit test lẻ | `auxiliary-cli` | Đẩy sang `opencode` / `kilocode` (1–3 file) để tiết kiệm quota |
 | Cô đọng ngữ cảnh / bàn giao | `compact` | Xuất State Card rồi dùng `/compact` gốc CLI |
 
 - **Rules chuyên sâu (tự nạp khi cần):** Bối cảnh dự án tại `.agents/rules/project-context.md`; điều phối Subagent, Scoped Context & Independent Review Gate tại `.agents/rules/orchestrator.md`; Stack Rules (`stack-*.md`) tự kích hoạt theo glob.

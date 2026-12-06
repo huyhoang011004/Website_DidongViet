@@ -25,6 +25,9 @@ Tài liệu dành riêng cho **Orchestrator (phiên chính)** khi phân rã vi�
 - **Fallback Native `invoke_subagent`** (khi chạy trong GUI/IDE không dùng `agy` CLI, hoặc tác vụ nhẹ):
   - `Model="flash_lite"` (`research`/`self`): nhánh nhẹ, tiết kiệm cho khảo sát repo, đọc docs, sync docs.
   - `Model="inherit"` | `"flash"` | `"pro"`: đều chạy **Gemini 4 Hydrogen** (`inherit` kế thừa mức suy luận hiện tại; `flash`/`pro` dùng cho nhánh song song hoặc phân tích sâu).
+- **Auxiliary CLI Offload (`opencode` / `kilocode` — Ưu tiên cho tác vụ nhỏ lẻ để tiết kiệm quota Antigravity):**
+  - Áp dụng cho: sửa UI nhỏ (CSS/Tailwind, icon, spacing, text), viết boilerplate (DTO, types/interfaces, mock data, CRUD đơn giản sau khi có plan/interface rõ), viết unit test hàm thuần/service ổn định, hoặc sửa lỗi lint/typecheck lẻ trên 1–3 file (xem `.agents/rules/auxiliary-cli.md` và `.agents/skills/auxiliary-cli/SKILL.md`).
+  - **Không** chạy song song CLI phụ và agent chính trên cùng 1 file; luôn kiểm tra `git diff -- <files>` ngay sau khi CLI phụ chạy xong. Nếu CLI phụ hết quota/rate limit thì fallback về `agy` / `invoke_subagent`.
 - **Quy tắc bắt buộc:** Ghi rõ model & tier trong ngoặc đơn `()` ở `Role` / `toolSummary` / báo cáo (ví dụ: `Docs Sync (Gemini 4 Hydrogen - Low)`, `Repo Scan (Gemini Flash Lite)`). Không truyền `--effort` khi gọi Claude. Khi nhiều worker ghi file song song, chỉ định danh sách file sở hữu tách biệt 100%.
 
 ## 3. Scoped Subagent Context (Tiết kiệm Token)
