@@ -1,6 +1,8 @@
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, Min } from 'class-validator';
 import { HssvVerificationStatus } from '../schemas/student-profile.schema';
+
+export const STUDENT_CARD_PATH_REGEX = /^\/uploads\/verify\/[a-zA-Z0-9._-]+$/;
 
 export class UpdateStudentProfileDto {
   @IsString()
@@ -12,6 +14,9 @@ export class UpdateStudentProfileDto {
   schoolName!: string;
 
   @IsString()
+  @Matches(STUDENT_CARD_PATH_REGEX, {
+    message: 'Đường dẫn ảnh thẻ sinh viên không hợp lệ',
+  })
   @IsOptional()
   studentCardImage?: string;
 }
@@ -44,10 +49,6 @@ export class VerifyStudentProfileDto {
   @IsString()
   @IsOptional()
   schoolName?: string;
-
-  @IsString()
-  @IsOptional()
-  citizenId?: string;
 
   @IsString()
   @IsOptional()

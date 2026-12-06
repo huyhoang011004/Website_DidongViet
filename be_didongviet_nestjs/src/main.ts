@@ -1,4 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { ForbiddenException, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
@@ -29,6 +29,13 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);
 
+  const trustProxy =
+    configService.get<string>('TRUST_PROXY') === 'true' ||
+    configService.get<string>('NODE_ENV') === 'production';
+  if (trustProxy) {
+    app.set('trust proxy', 1);
+  }
+
   app.setGlobalPrefix('api/v1');
 
   app.use(
@@ -44,7 +51,7 @@ async function bootstrap(): Promise<void> {
         callback(null, true);
         return;
       }
-      callback(new Error(`Origin ${origin} không nằm trong danh sách CORS cho phép`));
+      callback(new ForbiddenException(`Origin ${origin} không nằm trong danh sách CORS cho phép`));
     },
     credentials: true,
   });

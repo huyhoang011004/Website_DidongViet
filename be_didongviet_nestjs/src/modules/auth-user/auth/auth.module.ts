@@ -10,6 +10,6 @@ import { Session, SessionSchema } from './schemas/session.schema';
   imports: [MongooseModule.forFeature([{ name: Session.name, schema: SessionSchema }])],
   controllers: [AuthController],
   providers: [SessionRepository, AuthService, EmailService],
-  exports: [AuthService],
+  exports: [AuthService, SessionRepository],
 })
 export class AuthModule {}

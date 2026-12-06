@@ -19,14 +19,14 @@ export class EnvironmentVariables {
   PORT = 5000;
 
   @IsString()
+  @IsOptional()
+  TRUST_PROXY?: string;
+
+  @IsString()
   MONGODB_CONNECTION_STRING!: string;
 
   @IsString()
   ACCESS_TOKEN_SECRET!: string;
-
-  @IsString()
-  @IsOptional()
-  REFRESH_TOKEN_SECRET?: string;
 
   @IsString()
   @IsOptional()
@@ -67,6 +67,10 @@ export class EnvironmentVariables {
   @IsString()
   @IsOptional()
   GMAIL_APP_PASSWORD?: string;
+
+  @IsString()
+  @IsOptional()
+  EMAIL_FROM_NAME?: string;
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {

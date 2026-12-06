@@ -7,6 +7,7 @@
 ## 2026-12-06 — Plan 2: Khởi tạo `be_didongviet_nestjs` & Domain Auth-User
 - Khởi tạo app backend mới `be_didongviet_nestjs/` (NestJS 12 + Mongoose 9.13).
 - Chuyển đổi và hiện thực hóa domain `auth-user` (`Account`, `Auth`, `StudentProfile`), các endpoint `/api/v1/auth/*`, `/api/v1/accounts/*`, `/api/v1/student-profile/*`.
+- Hoàn thiện xử lý review Plan 2 (R1-R9: StudentProfile validation/$unset/voucher lookup, AdminUpdateAccountDto address transform, Session revocation, TTL & CORS hardening; 49/49 tests pass across 9 suites).
 - Cấu hình `BaseRepository`, `JwtAuthGuard`/`RolesGuard`, `MediaService` và các unit/integration test bảo mật OAuth/Session/Upload.
 
 ## 2026-12-06 — Plan 1: Chuẩn hóa `.agents/`, gỡ `.clinerules/` & Baseline Docs

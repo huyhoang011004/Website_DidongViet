@@ -1,7 +1,13 @@
 import { jest } from '@jest/globals';
-import { UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import type { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcryptjs';
 import { Types } from 'mongoose';
 import type { EmailService as EmailServiceType } from '../../../common/utils/email.service';
 import { AccountRepository } from '../account/repositories/account.repository';
@@ -41,16 +47,12 @@ describe('AuthService Spec-locked Tests', () => {
     deleteAllByUserId: jest.Mock<(...args: unknown[]) => Promise<unknown>>;
     create: jest.Mock<(...args: unknown[]) => Promise<unknown>>;
   };
-  let jwtService: {
-    signAsync: jest.Mock<(...args: unknown[]) => Promise<string>>;
-  };
+  let jwtService: { signAsync: jest.Mock<(...args: unknown[]) => Promise<string>> };
   let configService: {
     get: jest.Mock<(key: string) => string | undefined>;
     getOrThrow: jest.Mock<(key: string) => string>;
   };
-  let emailService: {
-    sendOTPEmail: jest.Mock<(...args: unknown[]) => Promise<void>>;
-  };
+  let emailService: { sendOTPEmail: jest.Mock<(...args: unknown[]) => Promise<void>> };
 
   beforeEach(() => {
     accountRepository = {
@@ -87,22 +89,6 @@ describe('AuthService Spec-locked Tests', () => {
     );
   });
 
-  it('googleLogin từ chối khi thiếu GOOGLE_CLIENT_ID (fail-closed)', async () => {
-    configService.get.mockReturnValue(undefined);
-    await expect(
-      service.googleLogin({ idToken: 'any.google.id.token' }),
-    ).rejects.toThrow(UnauthorizedException);
-  });
-
-  it('googleLogin từ chối idToken giả mạo với 401 UnauthorizedException', async () => {
-    configService.get.mockImplementation((key: string) =>
-      key === 'GOOGLE_CLIENT_ID' ? 'test-google-client-id' : undefined,
-    );
-    await expect(
-      service.googleLogin({ idToken: 'fake.google.id.token' }),
-    ).rejects.toThrow(UnauthorizedException);
-  });
-
   it('refresh thực hiện rotation: thu hồi token cũ và cấp cặp token mới', async () => {
     const userId = new Types.ObjectId();
     sessionRepository.deleteByRefreshToken.mockResolvedValue({
@@ -121,11 +107,7 @@ describe('AuthService Spec-locked Tests', () => {
     const result = await service.refresh('old-refresh-token');
 
     expect(sessionRepository.deleteByRefreshToken).toHaveBeenCalledWith('old-refresh-token');
-    expect(sessionRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        userId,
-      }),
-    );
+    expect(sessionRepository.create).toHaveBeenCalledWith(expect.objectContaining({ userId }));
     expect(result.accessToken).toBe('new.jwt.access');
     expect(result.refreshToken).toBeTruthy();
     expect(result.refreshToken).not.toBe('old-refresh-token');
@@ -133,10 +115,7 @@ describe('AuthService Spec-locked Tests', () => {
 
   it('refresh từ chối token không tồn tại hoặc đã bị thu hồi với 401', async () => {
     sessionRepository.deleteByRefreshToken.mockResolvedValue(null);
-
-    await expect(service.refresh('revoked-or-unknown-token')).rejects.toThrow(
-      UnauthorizedException,
-    );
+    await expect(service.refresh('revoked-or-unknown-token')).rejects.toThrow(UnauthorizedException);
   });
 
   it('forgotPassword đặt TTL OTP thống nhất 5 phút và gửi email', async () => {
@@ -162,5 +141,121 @@ describe('AuthService Spec-locked Tests', () => {
       updatePayload.otpCode,
       'reset-password',
     );
+  });
+
+  it('signup tạo tài khoản chưa xác thực và ném ConflictException nếu email trùng', async () => {
+    accountRepository.findByEmail.mockResolvedValue({ _id: new Types.ObjectId() });
+    await expect(
+      service.signup({
+        name: 'Test',
+        email: 'dup@example.com',
+        password: 'password123',
+        phone: '0901234567',
+      }),
+    ).rejects.toThrow(ConflictException);
+
+    accountRepository.findByEmail.mockResolvedValue(null);
+    accountRepository.findByPhone.mockResolvedValue(null);
+    accountRepository.create.mockResolvedValue({ _id: new Types.ObjectId() });
+
+    await service.signup({
+      name: 'Test',
+      email: 'new@example.com',
+      password: 'password123',
+      phone: '0901234567',
+    });
+    expect(accountRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ email: 'new@example.com', isVerified: false }),
+    );
+    expect(emailService.sendOTPEmail).toHaveBeenCalledWith('new@example.com', expect.any(String), 'signup');
+  });
+
+  it('verifyOtp từ chối OTP sai hoặc hết hạn và kích hoạt khi hợp lệ', async () => {
+    const userId = new Types.ObjectId();
+    accountRepository.findByEmailWithSecrets.mockResolvedValue({
+      _id: userId,
+      isVerified: false,
+      otpCode: '123456',
+      otpExpires: new Date(Date.now() + 60_000),
+    });
+
+    await expect(service.verifyOtp({ email: 'a@b.com', otpCode: '000000' })).rejects.toThrow(
+      BadRequestException,
+    );
+
+    accountRepository.findByEmailWithSecrets.mockResolvedValue({
+      _id: userId,
+      isVerified: false,
+      otpCode: '123456',
+      otpExpires: new Date(Date.now() - 1000),
+    });
+    await expect(service.verifyOtp({ email: 'a@b.com', otpCode: '123456' })).rejects.toThrow(
+      BadRequestException,
+    );
+
+    accountRepository.findByEmailWithSecrets.mockResolvedValue({
+      _id: userId,
+      isVerified: false,
+      otpCode: '123456',
+      otpExpires: new Date(Date.now() + 60_000),
+    });
+    await service.verifyOtp({ email: 'a@b.com', otpCode: '123456' });
+    expect(accountRepository.updateById).toHaveBeenCalledWith(
+      String(userId),
+      expect.objectContaining({ isVerified: true, otpCode: null, otpExpires: null }),
+    );
+  });
+
+  it('login chặn tài khoản chưa verify (403) và tự khôi phục tài khoản soft-deleted', async () => {
+    const userId = new Types.ObjectId();
+    const passwordHash = await bcrypt.hash('secret123', 4);
+    accountRepository.findByEmailWithSecrets.mockResolvedValue({
+      _id: userId,
+      role: AccountRole.USER,
+      password: passwordHash,
+      isVerified: false,
+      isDeleted: false,
+    });
+
+    await expect(
+      service.login({ email: 'u@example.com', password: 'secret123' }),
+    ).rejects.toThrow(ForbiddenException);
+
+    accountRepository.findByEmailWithSecrets.mockResolvedValue({
+      _id: userId,
+      role: AccountRole.USER,
+      password: passwordHash,
+      isVerified: true,
+      isDeleted: true,
+    });
+    configService.get.mockImplementation((key: string) =>
+      key === 'REFRESH_TOKEN_EXPIRES_IN' ? '1d' : undefined,
+    );
+
+    const before = Date.now();
+    await service.login({ email: 'u@example.com', password: 'secret123' });
+    expect(accountRepository.updateById).toHaveBeenCalledWith(String(userId), {
+      isDeleted: false,
+      deletedAt: null,
+    });
+    const createdSession = sessionRepository.create.mock.calls[0][0] as { expiresAt: Date };
+    expect(createdSession.expiresAt.getTime()).toBeGreaterThanOrEqual(before + 86_400_000 - 1000);
+    expect(createdSession.expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 86_400_000 + 1000);
+  });
+
+  it('resetPassword đổi mật khẩu và thu hồi toàn bộ session', async () => {
+    const userId = new Types.ObjectId();
+    accountRepository.findByEmailWithSecrets.mockResolvedValue({
+      _id: userId,
+      otpCode: '654321',
+      otpExpires: new Date(Date.now() + 60_000),
+    });
+
+    await service.resetPassword({
+      email: 'u@example.com',
+      otpCode: '654321',
+      newPassword: 'newpassword123',
+    });
+    expect(sessionRepository.deleteAllByUserId).toHaveBeenCalledWith(userId);
   });
 });

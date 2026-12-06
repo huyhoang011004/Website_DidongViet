@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { plainToInstance, Transform } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
@@ -8,6 +8,7 @@ import {
   Matches,
   ValidateNested,
 } from 'class-validator';
+import { parseAddressString } from '../../../../common/utils/address.util';
 
 export const VN_PHONE_REGEX = /^(0|\+84)(3|5|7|8|9)[0-9]{8}$/;
 
@@ -33,6 +34,16 @@ export class AddressItemDto {
   isDefault?: boolean;
 }
 
+export function transformAddressInput({ value }: { value: unknown }): unknown {
+  if (typeof value === 'string') {
+    return plainToInstance(AddressItemDto, parseAddressString(value));
+  }
+  if (Array.isArray(value)) {
+    return plainToInstance(AddressItemDto, value);
+  }
+  return value;
+}
+
 export class UpdateProfileDto {
   @IsString()
   @IsOptional()
@@ -44,9 +55,9 @@ export class UpdateProfileDto {
   phone?: string;
 
   @IsOptional()
-  @IsArray()
+  @Transform(transformAddressInput)
+  @IsArray({ message: 'Địa chỉ phải là danh sách hợp lệ' })
   @ValidateNested({ each: true })
-  @Type(() => AddressItemDto)
   address?: AddressItemDto[];
 
   @IsString()

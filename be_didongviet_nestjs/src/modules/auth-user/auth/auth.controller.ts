@@ -2,6 +2,7 @@ import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/
 import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import type { CookieOptions, Request, Response } from 'express';
+import { parseDurationMs } from '../../../common/utils/duration.util';
 import { AuthService } from './auth.service';
 import {
   ForgotPasswordDto,
@@ -14,7 +15,7 @@ import {
   VerifyOtpDto,
 } from './dto/auth.dto';
 
-const REFRESH_COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const DEFAULT_REFRESH_COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 @Controller('auth')
 export class AuthController {
@@ -86,6 +87,7 @@ export class AuthController {
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   async refresh(
     @Req() req: Request,
     @Body() dto: RefreshTokenDto,
@@ -104,6 +106,7 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   async logout(
     @Req() req: Request,
     @Body() dto: RefreshTokenDto,
@@ -143,11 +146,15 @@ export class AuthController {
 
   private getCookieOptions(): CookieOptions {
     const isProd = this.configService.get<string>('NODE_ENV') === 'production';
+    const maxAge = parseDurationMs(
+      this.configService.get<string>('REFRESH_TOKEN_EXPIRES_IN'),
+      DEFAULT_REFRESH_COOKIE_MAX_AGE_MS,
+    );
     return {
       httpOnly: true,
       secure: isProd,
       sameSite: isProd ? 'none' : 'lax',
-      maxAge: REFRESH_COOKIE_MAX_AGE_MS,
+      maxAge,
       path: '/',
     };
   }

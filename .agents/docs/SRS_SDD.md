@@ -22,7 +22,7 @@ graph TD
 ```
 
 - **Biến môi trường cần thiết (chỉ tên biến từ `.env.example`, không ghi giá trị):**
-  - Backend (`be_didongviet_expressjs/.env.example`): `PORT`, `NODE_ENV`, `BASE_URL`, `CLIENT_URL`, `MONGODB_CONNECTION_STRING`, `ACCESS_TOKEN_SECRET`, `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL`, `GMAIL_ADMIN`, `GMAIL_APP_PASSWORD`, `GHN_API_URL`, `GHN_TOKEN`, `GHN_SHOP_ID`, `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`, `MOMO_ENDPOINT`, `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_URL`. *(Đích NestJS bổ sung: `CLIENT_ORIGINS`, `GOOGLE_CLIENT_ID`, `FE_SHOP_REVALIDATE_URL`, `REVALIDATE_SECRET`)*.
+  - Backend (`be_didongviet_expressjs/.env.example`): `PORT`, `NODE_ENV`, `BASE_URL`, `CLIENT_URL`, `MONGODB_CONNECTION_STRING`, `ACCESS_TOKEN_SECRET`, `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL`, `GMAIL_ADMIN`, `GMAIL_APP_PASSWORD`, `GHN_API_URL`, `GHN_TOKEN`, `GHN_SHOP_ID`, `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`, `MOMO_ENDPOINT`, `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_URL`. *(Đích NestJS `be_didongviet_nestjs/.env.example` đã dùng: `CORS_ORIGINS`, `ADMIN_URL`, `ACCESS_TOKEN_EXPIRES_IN`, `REFRESH_TOKEN_EXPIRES_IN`, `GOOGLE_CLIENT_ID`, `GMAIL_USER`, `GMAIL_PASS`, `EMAIL_FROM_NAME`, `TRUST_PROXY`; dự kiến bổ sung ở Plan 3: `FE_SHOP_REVALIDATE_URL`, `REVALIDATE_SECRET`)*.
   - Frontend Storefront (`fe_didongviet_nextjs/.env.example`): `NEXT_PUBLIC_API_URL`, `NODE_ENV`, `OPENAI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. *(Đích bổ sung `REVALIDATE_SECRET`)*.
   - Frontend Admin (`fe_didongviet_admin/.env.example` — Planned): `VITE_API_URL`.
 
@@ -99,5 +99,6 @@ sequenceDiagram
 
 ## 5. DOCUMENT HISTORY
 
+- 2026-12-06 - Plan 2 (R1-R9) - Hoàn thiện xử lý review Plan 2 (StudentProfile validation/$unset/voucher lookup, AdminUpdateAccountDto address transform, Session revocation, TTL & CORS hardening).
 - 2026-12-06 - Plan 2 - Khởi tạo be_didongviet_nestjs (NestJS 12 + Mongoose 9.13) và chuyển đổi domain auth-user (Account, Auth, StudentProfile) kèm vá bảo mật OAuth/Session/Upload.
 - 2026-12-06 - Baseline: Chuẩn hóa `.agents/`, gỡ `.clinerules/`, dựng tài liệu baseline monorepo từ mã nguồn thực tế (`14987d0`).

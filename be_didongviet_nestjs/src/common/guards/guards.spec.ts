@@ -8,6 +8,7 @@ import { AccountRepository } from '../../modules/auth-user/account/repositories/
 import { Account, AccountRole } from '../../modules/auth-user/account/schemas/account.schema';
 
 import type { JwtAuthGuard as JwtAuthGuardType } from './jwt-auth.guard';
+import type { OptionalJwtGuard as OptionalJwtGuardType } from './optional-jwt.guard';
 import type { RolesGuard as RolesGuardType } from './roles.guard';
 
 jest.unstable_mockModule('@nestjs/config', () => ({
@@ -18,10 +19,12 @@ jest.unstable_mockModule('@nestjs/jwt', () => ({
 }));
 
 let JwtAuthGuardCtor: typeof JwtAuthGuardType;
+let OptionalJwtGuardCtor: typeof OptionalJwtGuardType;
 let RolesGuardCtor: typeof RolesGuardType;
 
 beforeAll(async () => {
   ({ JwtAuthGuard: JwtAuthGuardCtor } = await import('./jwt-auth.guard'));
+  ({ OptionalJwtGuard: OptionalJwtGuardCtor } = await import('./optional-jwt.guard'));
   ({ RolesGuard: RolesGuardCtor } = await import('./roles.guard'));
 });
 
@@ -130,6 +133,45 @@ describe('Guards Spec-locked Tests (JwtAuthGuard & RolesGuard)', () => {
       const ctx = createMockExecutionContext({}, { role: AccountRole.STAFF });
 
       expect(rolesGuard.canActivate(ctx)).toBe(true);
+    });
+  });
+
+  describe('OptionalJwtGuard', () => {
+    let optionalJwtGuard: OptionalJwtGuardType;
+
+    beforeEach(() => {
+      optionalJwtGuard = new OptionalJwtGuardCtor(
+        jwtService as unknown as JwtService,
+        configService as unknown as ConfigService,
+        accountRepository as unknown as AccountRepository,
+      );
+    });
+
+    it('cho qua với req.user = null khi không có Bearer token', async () => {
+      const ctx = createMockExecutionContext({});
+      await expect(optionalJwtGuard.canActivate(ctx)).resolves.toBe(true);
+      expect(ctx.switchToHttp().getRequest<{ user?: unknown }>().user).toBeNull();
+    });
+
+    it('gắn req.user khi token hợp lệ và account chưa bị xóa', async () => {
+      const id = new Types.ObjectId().toString();
+      const account = { _id: id, role: AccountRole.USER, isDeleted: false };
+      jwtService.verifyAsync.mockResolvedValue({ _id: id });
+      accountRepository.findById.mockResolvedValue(account);
+
+      const ctx = createMockExecutionContext({ authorization: 'Bearer valid.token' });
+      await expect(optionalJwtGuard.canActivate(ctx)).resolves.toBe(true);
+      expect(ctx.switchToHttp().getRequest<{ user?: unknown }>().user).toEqual(account);
+    });
+
+    it('đặt req.user = null khi user isDeleted: true hoặc token lỗi', async () => {
+      const id = new Types.ObjectId().toString();
+      jwtService.verifyAsync.mockResolvedValue({ _id: id });
+      accountRepository.findById.mockResolvedValue({ _id: id, isDeleted: true });
+
+      const ctx = createMockExecutionContext({ authorization: 'Bearer valid.token' });
+      await expect(optionalJwtGuard.canActivate(ctx)).resolves.toBe(true);
+      expect(ctx.switchToHttp().getRequest<{ user?: unknown }>().user).toBeNull();
     });
   });
 });

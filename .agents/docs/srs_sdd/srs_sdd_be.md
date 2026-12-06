@@ -1,6 +1,6 @@
 # ĐẶC TẢ PHÂN HỆ BACKEND (`be_didongviet_expressjs` $\rightarrow$ `be_didongviet_nestjs`)
 
-> Baseline: 2026-12-06 | Hiện trạng: Express 5 ESM (`be_didongviet_expressjs`) | Đích: NestJS TypeScript (`be_didongviet_nestjs`, Plan 2–4)
+> Baseline: 2026-12-06 | Hiện trạng: Express 5 ESM (`be_didongviet_expressjs`) | Đích: NestJS TypeScript (`be_didongviet_nestjs`, Plan 2–4 hoàn tất cốt lõi auth-user)
 
 ## 1. Cấu trúc & Cơ chế Hiện tại
 - Entry points: `server.js:1-16`, `src/app.js:1-51`, `src/config/db.js:1-13`, `src/routes/index.js:1-56`.

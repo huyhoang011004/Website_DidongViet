@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
@@ -15,7 +15,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { AccountRole } from '../schemas/account.schema';
-import { AddressItemDto, VN_PHONE_REGEX } from './update-profile.dto';
+import { AddressItemDto, transformAddressInput, VN_PHONE_REGEX } from './update-profile.dto';
 
 export class AdminGetUsersQueryDto {
   @IsEnum(['all', 'active', 'deleted'])
@@ -74,10 +74,10 @@ export class AdminUpdateAccountDto {
   @IsOptional()
   email?: string;
 
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => AddressItemDto)
   @IsOptional()
+  @Transform(transformAddressInput)
+  @IsArray({ message: 'Địa chỉ phải là danh sách hợp lệ' })
+  @ValidateNested({ each: true })
   address?: AddressItemDto[];
 
   @IsEnum(AccountRole, { message: 'Vai trò không hợp lệ' })

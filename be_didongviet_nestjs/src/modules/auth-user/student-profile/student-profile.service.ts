@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Types } from 'mongoose';
 import { MediaService } from '../../../common/utils/media.service';
 import {
@@ -64,15 +69,25 @@ export class StudentProfileService {
   }
 
   async updateProfile(userId: string, dto: UpdateStudentProfileDto): Promise<StudentProfile> {
+    const studentIdCard = dto.studentIdCard.trim();
+    const schoolName = dto.schoolName.trim();
+    if (studentIdCard === 'PENDING_ID' || schoolName === 'PENDING_SCHOOL') {
+      throw new BadRequestException('Vui lòng nhập MSSV và tên trường hợp lệ');
+    }
+
     const existing = await this.studentProfileRepository.findByUserId(userId);
 
     if (existing) {
+      if (existing.isHSSVVerified === HssvVerificationStatus.VERIFIED) {
+        throw new BadRequestException('Tài khoản HSSV đã được xác thực, không thể chỉnh sửa');
+      }
+
       const updated = await this.studentProfileRepository.updateById(String(existing._id), {
-        studentIdCard: dto.studentIdCard.trim(),
-        schoolName: dto.schoolName.trim(),
+        studentIdCard,
+        schoolName,
         ...(dto.studentCardImage ? { studentCardImage: dto.studentCardImage } : {}),
         isHSSVVerified: HssvVerificationStatus.PENDING,
-        rejectedReason: undefined,
+        $unset: { rejectedReason: 1 },
       });
       if (!updated) {
         throw new NotFoundException('Không tìm thấy hồ sơ HSSV');
@@ -86,8 +101,8 @@ export class StudentProfileService {
 
     return this.studentProfileRepository.create({
       userId: new Types.ObjectId(userId),
-      studentIdCard: dto.studentIdCard.trim(),
-      schoolName: dto.schoolName.trim(),
+      studentIdCard,
+      schoolName,
       studentCardImage: dto.studentCardImage,
       isHSSVVerified: HssvVerificationStatus.PENDING,
     });
@@ -118,21 +133,44 @@ export class StudentProfileService {
       };
     }
 
-    const updateData: Partial<StudentProfile> = {
+    const finalStudentIdCard = (dto.studentIdCard ?? profile.studentIdCard)?.trim();
+    const finalSchoolName = (dto.schoolName ?? profile.schoolName)?.trim();
+
+    if (
+      !finalStudentIdCard ||
+      !finalSchoolName ||
+      finalStudentIdCard === 'PENDING_ID' ||
+      finalSchoolName === 'PENDING_SCHOOL'
+    ) {
+      throw new BadRequestException('Cần bổ sung Tên trường và MSSV hợp lệ khi phê duyệt');
+    }
+
+    const duplicate = await this.studentProfileRepository.findDuplicateStudentCard(
+      finalStudentIdCard,
+      finalSchoolName,
+      id,
+    );
+    if (duplicate) {
+      throw new ConflictException('Mã số sinh viên tại trường này đã tồn tại trên hệ thống');
+    }
+
+    await this.studentProfileRepository.updateById(id, {
       isHSSVVerified: HssvVerificationStatus.VERIFIED,
-      rejectedReason: undefined,
-    };
-    if (dto.studentIdCard) updateData.studentIdCard = dto.studentIdCard.trim();
-    if (dto.schoolName) updateData.schoolName = dto.schoolName.trim();
+      studentIdCard: finalStudentIdCard,
+      schoolName: finalSchoolName,
+      $unset: { rejectedReason: 1 },
+    });
 
-    await this.studentProfileRepository.updateById(id, updateData);
+    const voucherCode = await this.studentProfileRepository.findActiveHssvVoucherCode();
+    const instruction = voucherCode
+      ? `Xác thực thành công! Hãy nhập mã voucher độc quyền: [ ${voucherCode} ] tại giỏ hàng để được giảm giá ưu đãi HSSV!`
+      : 'Tài khoản của bạn đã mở khóa đặc quyền HSSV.';
 
-    const voucherCode = `HSSV-${String(profile._id).slice(-6).toUpperCase()}`;
     return {
       success: true,
       message: 'Xác thực hồ sơ HSSV thành công',
       voucherCode,
-      instruction: 'Sử dụng mã ưu đãi HSSV khi thanh toán đơn hàng',
+      instruction,
     };
   }
 }

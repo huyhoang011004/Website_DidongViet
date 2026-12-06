@@ -13,6 +13,7 @@ export class EmailService {
   private readonly logger = new Logger(EmailService.name);
   private readonly transporter: Transporter | null;
   private readonly senderAddress: string | undefined;
+  private readonly senderName: string;
 
   constructor(private readonly configService: ConfigService) {
     const user =
@@ -23,6 +24,7 @@ export class EmailService {
       this.configService.get<string>('GMAIL_APP_PASSWORD');
 
     this.senderAddress = user;
+    this.senderName = this.configService.get<string>('EMAIL_FROM_NAME')?.trim() || 'Di Động Việt';
     this.transporter =
       user && pass
         ? nodemailer.createTransport({
@@ -52,7 +54,7 @@ export class EmailService {
         : 'Cảm ơn bạn đã đăng ký tài khoản tại hệ thống Di Động Việt.';
 
     await this.transporter.sendMail({
-      from: `"Di Động Việt" <${this.senderAddress}>`,
+      from: `"${this.senderName}" <${this.senderAddress}>`,
       to: toEmail,
       subject: title,
       html: `

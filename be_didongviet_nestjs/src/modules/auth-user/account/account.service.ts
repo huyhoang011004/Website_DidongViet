@@ -6,7 +6,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
+import { parseAddressString } from '../../../common/utils/address.util';
 import { MediaService } from '../../../common/utils/media.service';
+import { SessionRepository } from '../auth/repositories/session.repository';
 import { StudentProfileRepository } from '../student-profile/repositories/student-profile.repository';
 import {
   AdminCreateAccountDto,
@@ -14,23 +16,12 @@ import {
   AdminUpdateAccountDto,
 } from './dto/admin-account.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
-import { AddressItemDto, UpdateProfileDto } from './dto/update-profile.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { AccountRepository } from './repositories/account.repository';
-import { Account } from './schemas/account.schema';
+import { Account, AccountRole } from './schemas/account.schema';
 
-function parseAddressString(addressStr: string): AddressItemDto[] {
-  const parts = addressStr
-    .split(',')
-    .map((p) => p.trim())
-    .filter(Boolean);
-  if (parts.length < 4) {
-    return [];
-  }
-  const province = parts[parts.length - 1];
-  const district = parts[parts.length - 2];
-  const ward = parts[parts.length - 3];
-  const streetAddress = parts.slice(0, parts.length - 3).join(', ');
-  return [{ province, district, ward, streetAddress, isDefault: true }];
+function isDefaultAdmin(account: Pick<Account, 'email' | 'name'>): boolean {
+  return account.email === 'admin@gmail.com' || account.name === 'Admin';
 }
 
 @Injectable()
@@ -38,6 +29,7 @@ export class AccountService {
   constructor(
     private readonly accountRepository: AccountRepository,
     private readonly studentProfileRepository: StudentProfileRepository,
+    private readonly sessionRepository: SessionRepository,
     private readonly mediaService: MediaService,
   ) {}
 
@@ -108,13 +100,15 @@ export class AccountService {
       { select: '-password -otpCode' },
     );
 
+    if (!updated) {
+      await this.mediaService.deleteFileIfExists(file.path);
+      throw new NotFoundException('Không tìm thấy tài khoản');
+    }
+
     if (currentUser.avatar && currentUser.avatar.startsWith('/uploads/')) {
       await this.mediaService.deleteFileIfExists(currentUser.avatar);
     }
 
-    if (!updated) {
-      throw new NotFoundException('Không tìm thấy tài khoản');
-    }
     return updated;
   }
 
@@ -141,7 +135,10 @@ export class AccountService {
     if (!updated) {
       throw new NotFoundException('Không tìm thấy tài khoản');
     }
-    await this.studentProfileRepository.resetHssvStatusByUserId(userId);
+    await Promise.all([
+      this.studentProfileRepository.resetHssvStatusByUserId(userId),
+      this.sessionRepository.deleteAllByUserId(userId),
+    ]);
   }
 
   async getAllUsersForAdmin(query: AdminGetUsersQueryDto) {
@@ -197,6 +194,13 @@ export class AccountService {
       throw new NotFoundException('Không tìm thấy người dùng');
     }
 
+    if (
+      isDefaultAdmin(existing) &&
+      (dto.isDeleted === true || (dto.role !== undefined && dto.role !== AccountRole.ADMIN))
+    ) {
+      throw new ForbiddenException('Không thể khóa hoặc hạ quyền tài khoản quản trị viên mặc định');
+    }
+
     const updateData: Partial<Account> = {};
     if (dto.name !== undefined) updateData.name = dto.name.trim();
     if (dto.phone !== undefined) updateData.phone = dto.phone.trim();
@@ -219,6 +223,9 @@ export class AccountService {
     if (!updated) {
       throw new NotFoundException('Không tìm thấy người dùng');
     }
+    if (dto.isDeleted === true) {
+      await this.sessionRepository.deleteAllByUserId(id);
+    }
     return updated;
   }
 
@@ -227,7 +234,7 @@ export class AccountService {
     if (!target) {
       throw new NotFoundException('Không tìm thấy người dùng');
     }
-    if (target.email === 'admin@gmail.com' || target.name === 'Admin') {
+    if (isDefaultAdmin(target)) {
       throw new ForbiddenException('Không thể khóa tài khoản quản trị viên mặc định');
     }
 
@@ -243,6 +250,9 @@ export class AccountService {
     if (!updated) {
       throw new NotFoundException('Không tìm thấy người dùng');
     }
+    if (nextDeleted) {
+      await this.sessionRepository.deleteAllByUserId(id);
+    }
     return { user: updated, isDeleted: nextDeleted };
   }
 
@@ -251,11 +261,14 @@ export class AccountService {
     if (!target) {
       throw new NotFoundException('Không tìm thấy người dùng');
     }
-    if (target.email === 'admin@gmail.com' || target.name === 'Admin') {
+    if (isDefaultAdmin(target)) {
       throw new ForbiddenException('Không thể xóa tài khoản quản trị viên mặc định');
     }
 
     await this.accountRepository.deleteById(id);
-    await this.studentProfileRepository.deleteByUserId(id);
+    await Promise.all([
+      this.studentProfileRepository.deleteByUserId(id),
+      this.sessionRepository.deleteAllByUserId(id),
+    ]);
   }
 }

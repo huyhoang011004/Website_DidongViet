@@ -44,6 +44,26 @@ export class StudentProfileRepository extends BaseRepository<StudentProfile> {
     );
   }
 
+  async findDuplicateStudentCard(
+    studentIdCard: string,
+    schoolName: string,
+    excludeId: string | Types.ObjectId,
+  ): Promise<StudentProfile | null> {
+    const objectId = typeof excludeId === 'string' ? new Types.ObjectId(excludeId) : excludeId;
+    return this.findOne({
+      studentIdCard: studentIdCard.trim(),
+      schoolName: schoolName.trim(),
+      _id: { $ne: objectId },
+    });
+  }
+
+  async findActiveHssvVoucherCode(): Promise<string | null> {
+    const voucher = await this.model.db
+      .collection<{ code?: unknown }>('vouchers')
+      .findOne({ isHSSVOnly: true, isActive: true }, { projection: { code: 1 } });
+    return typeof voucher?.code === 'string' ? voucher.code : null;
+  }
+
   async deleteByUserId(userId: string | Types.ObjectId): Promise<void> {
     const objectId = typeof userId === 'string' ? new Types.ObjectId(userId) : userId;
     await this.deleteMany({ userId: objectId });

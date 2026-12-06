@@ -11,6 +11,7 @@ import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import { OAuth2Client } from 'google-auth-library';
 import { Types } from 'mongoose';
+import { parseDurationMs } from '../../../common/utils/duration.util';
 import { EmailService, OTP_TTL_MINUTES } from '../../../common/utils/email.service';
 import { AccountRepository } from '../account/repositories/account.repository';
 import { Account, AccountRole } from '../account/schemas/account.schema';
@@ -25,7 +26,7 @@ import {
 } from './dto/auth.dto';
 import { SessionRepository } from './repositories/session.repository';
 
-const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const DEFAULT_REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface TokenPair {
   accessToken: string;
@@ -278,10 +279,14 @@ export class AuthService {
     );
 
     const refreshToken = crypto.randomBytes(48).toString('hex');
+    const refreshTtlMs = parseDurationMs(
+      this.configService.get<string>('REFRESH_TOKEN_EXPIRES_IN'),
+      DEFAULT_REFRESH_TTL_MS,
+    );
     await this.sessionRepository.create({
       userId: new Types.ObjectId(String(user._id)),
       refreshToken,
-      expiresAt: new Date(Date.now() + REFRESH_TTL_MS),
+      expiresAt: new Date(Date.now() + refreshTtlMs),
     });
 
     return { accessToken, refreshToken };
