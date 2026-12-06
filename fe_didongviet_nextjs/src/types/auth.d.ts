@@ -1,3 +1,6 @@
+import type { Product } from './product';
+import type { Order } from './order';
+
 export interface Address {
   _id?: string;
   province: string;
@@ -15,11 +18,12 @@ export interface User {
   password?: string;
   phone?: string;
   googleId?: string;
-  address?: any;
+  avatar?: string;
+  address?: Address | Address[] | string;
   role: 'user' | 'admin' | 'staff' | string;
   membershipLevel?: 'Tiêu chuẩn' | 'Bạc' | 'Vàng' | 'Kim cương' | string;
-  wishlist?: string[] | any[];
-  orderHistory?: string[] | any[];
+  wishlist?: Array<string | Product>;
+  orderHistory?: Array<string | Order>;
   isVerified?: boolean;
   otpCode?: string | null;
   otpExpires?: string | Date | null;

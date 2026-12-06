@@ -1,10 +1,20 @@
 import Link from 'next/link';
 import { fallbackBrands, fallbackHotSeries } from '@/constants/category-menu';
+import type { Category, Product } from '@/types/product';
+
+export interface SidebarMenuItem {
+  name: string;
+  slug: string;
+  dbSlug?: string;
+  brandFilter?: string;
+  isStatic?: boolean;
+  link?: string;
+}
 
 interface CategoriesMegaMenuProps {
-  activeMenu: any;
-  categories: any[];
-  allProducts: any[];
+  activeMenu: SidebarMenuItem | null;
+  categories: Category[];
+  allProducts: Product[];
 }
 
 export function CategoriesMegaMenu({
@@ -15,8 +25,8 @@ export function CategoriesMegaMenu({
   if (!activeMenu || activeMenu.isStatic) return null;
 
   // Helper lấy thương hiệu
-  const getBrands = (item: any) => {
-    const cat = categories.find((c: any) => c.slug === item.dbSlug);
+  const getBrands = (item: SidebarMenuItem) => {
+    const cat = categories.find((c) => c.slug === item.dbSlug);
     if (cat?.brands && cat.brands.length > 0) {
       return cat.brands;
     }
@@ -24,11 +34,11 @@ export function CategoriesMegaMenu({
   };
 
   // Helper lấy dòng sản phẩm HOT
-  const getHotSeries = (item: any) => {
-    const cat = categories.find((c: any) => c.slug === item.dbSlug);
+  const getHotSeries = (item: SidebarMenuItem) => {
+    const cat = categories.find((c) => c.slug === item.dbSlug);
     let series: string[] = [];
     if (cat?.children && cat.children.length > 0) {
-      series = cat.children.map((child: any) => child.name);
+      series = cat.children.map((child) => child.name);
     }
     if (series.length < 3) {
       series = fallbackHotSeries[item.dbSlug || ''] || [];
@@ -37,24 +47,25 @@ export function CategoriesMegaMenu({
   };
 
   // Helper lấy sản phẩm giá sốc
-  const getShockProducts = (item: any) => {
+  const getShockProducts = (item: SidebarMenuItem): Product[] => {
     if (item.isStatic) return [];
 
-    let matched = [];
+    let matched: Product[] = [];
 
     if (item.brandFilter) {
+      const targetBrand = item.brandFilter.toLowerCase();
       matched = allProducts.filter(
-        (p: any) => p.brand?.toLowerCase() === item.brandFilter.toLowerCase(),
+        (p) => p.brand?.toLowerCase() === targetBrand,
       );
     } else if (item.slug === 'trade-in') {
-      matched = allProducts.filter((p: any) => p.tradeInBonus > 0);
+      matched = allProducts.filter((p) => (p.tradeInBonus ?? 0) > 0);
     } else {
-      const cat = categories.find((c: any) => c.slug === item.dbSlug);
+      const cat = categories.find((c) => c.slug === item.dbSlug);
 
-      const getSubCategorySlugs = (category: any): string[] => {
-        let slugs = [category.slug];
+      const getSubCategorySlugs = (category: Category): string[] => {
+        let slugs = category.slug ? [category.slug] : [];
         if (category.children && category.children.length > 0) {
-          category.children.forEach((child: any) => {
+          category.children.forEach((child) => {
             slugs = [...slugs, ...getSubCategorySlugs(child)];
           });
         }
@@ -63,7 +74,7 @@ export function CategoriesMegaMenu({
 
       const allowedSlugs = cat ? getSubCategorySlugs(cat) : [item.dbSlug || ''];
 
-      matched = allProducts.filter((p: any) => {
+      matched = allProducts.filter((p) => {
         if (!p.category) return false;
         const pCatSlug =
           typeof p.category === 'object' ? p.category.slug : null;
@@ -75,7 +86,7 @@ export function CategoriesMegaMenu({
         }
         if (cat && pCatId === cat._id) return true;
         if (cat?.children) {
-          return cat.children.some((child: any) => child._id === pCatId);
+          return cat.children.some((child) => child._id === pCatId);
         }
         return false;
       });
@@ -141,7 +152,7 @@ export function CategoriesMegaMenu({
             Sản phẩm giá sốc
           </span>
           <div className='space-y-3'>
-            {getShockProducts(activeMenu).map((p: any) => {
+            {getShockProducts(activeMenu).map((p) => {
               const image =
                 p.images?.[0]?.url ||
                 p.variants?.[0]?.variantImage ||
@@ -164,7 +175,7 @@ export function CategoriesMegaMenu({
                       {p.name}
                     </span>
                     <span className='text-xs font-extrabold text-didongviet-red mt-0.5'>
-                      {formatPrice(price)}
+                      {formatPrice(Number(price))}
                     </span>
                   </div>
                 </Link>

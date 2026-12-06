@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
+import type { Category } from '@/types/product';
 import Link from 'next/link';
 import {
   Phone,
@@ -36,7 +37,7 @@ export default function Header() {
     () => true,
     () => false,
   );
-  const [categories, setCategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
 
   // States to control dropdowns externally so we can close them on scroll
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);

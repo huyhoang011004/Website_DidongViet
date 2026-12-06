@@ -102,6 +102,8 @@ export default function ProfileInfoPage() {
     newIsDefault,
     setNewIsDefault,
     addressActionLoading,
+    deleteConfirmIdx,
+    setDeleteConfirmIdx,
     oldPassword,
     setOldPassword,
     newPassword,
@@ -119,6 +121,7 @@ export default function ProfileInfoPage() {
     handleSaveProfile,
     handleAddAddress,
     handleDeleteAddress,
+    confirmDeleteAddress,
     handleSetDefaultAddress,
     handleChangePassword,
   } = useInfo();
@@ -226,8 +229,11 @@ export default function ProfileInfoPage() {
           newIsDefault={newIsDefault}
           setNewIsDefault={setNewIsDefault}
           addressActionLoading={addressActionLoading}
+          deleteConfirmIdx={deleteConfirmIdx}
+          setDeleteConfirmIdx={setDeleteConfirmIdx}
           onAddAddress={handleAddAddress}
           onDeleteAddress={handleDeleteAddress}
+          onConfirmDeleteAddress={confirmDeleteAddress}
           onSetDefaultAddress={handleSetDefaultAddress}
           provinces={VIETNAM_PROVINCES}
         />

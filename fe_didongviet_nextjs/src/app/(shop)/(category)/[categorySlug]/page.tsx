@@ -1,124 +1,79 @@
-'use client';
+import { Suspense } from 'react';
+import type { Metadata } from 'next';
+import CategoryClient from '@/features/categories/components/CategoryClient';
+import {
+  getCategoryBrands,
+  getCategoryBySlug,
+  getCategoryProducts,
+} from '@/features/categories/services/category.service';
+import type { Category } from '@/types/product';
 
-import { useParams } from 'next/navigation';
-import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
-import { useCategory } from '@/features/categories/hooks/useCategory';
-import BrandFilters from '@/features/categories/components/BrandFilters';
-import SortBar from '@/features/categories/components/SortBar';
-import ProductGrid from '@/features/categories/components/ProductGrid';
-import SeoContent from '@/features/categories/components/SeoContent';
-import FaqSection from '@/features/categories/components/FaqSection';
+interface CategoryPageProps {
+  params: Promise<{ categorySlug: string }>;
+}
 
-export default function CategoryProductsPage() {
-  const params = useParams();
-  const slug = params.categorySlug as string;
+function formatFallbackCategoryName(slug: string): string {
+  return slug
+    .split('-')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
 
-  const {
-    category,
-    products,
-    loading,
-    loadingMore,
-    brandFilter,
-    priceSort,
-    currentPage,
-    totalPages,
-    totalProducts,
-    availableBrands,
-    showFullSeo,
-    setShowFullSeo,
-    openFaqIndex,
-    limitPerPage,
-    handleBrandChange,
-    handleSortChange,
-    loadMoreProducts,
-    toggleFaq,
-    currentSeo,
-  } = useCategory(slug);
+export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
+  const { categorySlug } = await params;
+  const category = await getCategoryBySlug(categorySlug);
+  const name = category?.name || formatFallbackCategoryName(categorySlug);
 
-  if (loading && currentPage === 1) {
-    return (
-      <div className='min-h-screen bg-slate-50 flex flex-col items-center justify-center p-8'>
-        <div className='relative flex items-center justify-center'>
-          <div className='h-12 w-12 animate-spin rounded-full border-3 border-didongviet-red border-t-transparent' />
-          <div className='absolute text-[9px] font-bold text-didongviet-red uppercase tracking-wider animate-pulse'>
-            DĐV
-          </div>
-        </div>
-        <p className='mt-3 text-xs font-medium text-slate-500 animate-pulse'>
-          Đang tải sản phẩm danh mục...
-        </p>
-      </div>
-    );
-  }
+  return {
+    title: `${name} chính hãng, giá tốt | Di Động Việt`,
+    description:
+      category?.description ||
+      `Mua ${name} chính hãng tại Di Động Việt với giá tốt nhất, hỗ trợ trả góp 0% và thu cũ đổi mới.`,
+  };
+}
+
+async function CategoryServerContent({ slug }: { slug: string }) {
+  const [fetchedCategory, productsRes, availableBrands] = await Promise.all([
+    getCategoryBySlug(slug),
+    getCategoryProducts({ slug, page: 1, limit: 10, brand: 'all', sort: 'newest' }),
+    getCategoryBrands(slug),
+  ]);
+
+  const fallbackName = formatFallbackCategoryName(slug);
+  const category: Category = fetchedCategory ?? {
+    _id: slug,
+    name: fallbackName,
+    slug,
+    description: `Khám phá các dòng sản phẩm ${fallbackName} chính hãng chất lượng cao.`,
+  };
 
   return (
-    <div className='min-h-screen bg-slate-50 font-sans text-slate-700 pb-16'>
-      {/* ─── BREADCRUMB ─── */}
-      <nav className='bg-white border-b border-slate-100 py-2.5 shadow-xs'>
-        <div className='max-w-[1400px] mx-auto px-[30px] flex items-center gap-1.5 text-[10px] text-gray-400 font-semibold'>
-          <Link href='/' className='hover:text-didongviet-red transition-colors'>
-            Trang chủ
-          </Link>
-          <ChevronRight size={10} />
-          <span className='text-slate-800 font-bold'>
-            {category?.name || 'Danh mục'}
-          </span>
+    <CategoryClient
+      slug={slug}
+      initialData={{
+        category,
+        products: productsRes.products,
+        totalProducts: productsRes.total,
+        totalPages: productsRes.totalPages,
+        availableBrands,
+      }}
+    />
+  );
+}
+
+export default async function CategoryProductsPage({ params }: CategoryPageProps) {
+  const { categorySlug } = await params;
+
+  return (
+    <Suspense
+      fallback={
+        <div className='min-h-screen bg-slate-50 flex flex-col items-center justify-center p-8'>
+          <div className='h-12 w-12 animate-spin rounded-full border-3 border-didongviet-red border-t-transparent' />
+          <p className='mt-3 text-xs font-medium text-slate-500'>Đang tải sản phẩm danh mục...</p>
         </div>
-      </nav>
-
-      {/* ─── LAYOUT CHÍNH (FULL WIDTH, KHÔNG CÓ SIDEBAR) ─── */}
-      <div className='max-w-[1400px] mx-auto px-[30px] py-6 space-y-6'>
-        {/* ─── TIÊU ĐỀ LỚN SEO ─── */}
-        <div className='space-y-1.5'>
-          <h1 className='text-sm sm:text-base md:text-lg font-black text-slate-800 uppercase tracking-tight'>
-            {currentSeo.seoTitle}
-          </h1>
-          <div className='h-0.5 w-16 bg-didongviet-red rounded-full' />
-        </div>
-
-        {/* ─── DẢI NÚT LỌC THƯƠNG HIỆU NẰM NGANG ─── */}
-        {availableBrands.length > 0 && (
-          <BrandFilters
-            slug={slug}
-            brandFilter={brandFilter}
-            availableBrands={availableBrands}
-            onBrandChange={handleBrandChange}
-          />
-        )}
-
-        {/* ─── THANH SẮP XẾP SẢN PHẨM ─── */}
-        <SortBar
-          priceSort={priceSort}
-          totalProducts={totalProducts}
-          onSortChange={handleSortChange}
-        />
-
-        {/* ─── LƯỚI SẢN PHẨM (5 CỘT TRÊN DESKTOP) ─── */}
-        <ProductGrid
-          products={products}
-          totalProducts={totalProducts}
-          currentPage={currentPage}
-          totalPages={totalPages}
-          loadingMore={loadingMore}
-          limitPerPage={limitPerPage}
-          onLoadMore={loadMoreProducts}
-        />
-
-        {/* ─── KHỐI NỘI DUNG CHÍNH (TOC) & BÀI VIẾT SEO ─── */}
-        <SeoContent
-          currentSeo={currentSeo}
-          showFullSeo={showFullSeo}
-          onToggleSeo={() => setShowFullSeo(!showFullSeo)}
-        />
-
-        {/* ─── KHỐI CÂU HỎI THƯỜNG GẶP (FAQ ACCORDION) ─── */}
-        <FaqSection
-          faqs={currentSeo.faqs}
-          openFaqIndex={openFaqIndex}
-          onToggleFaq={toggleFaq}
-        />
-      </div>
-    </div>
+      }
+    >
+      <CategoryServerContent slug={categorySlug} />
+    </Suspense>
   );
 }

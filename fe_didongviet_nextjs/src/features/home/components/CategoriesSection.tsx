@@ -13,11 +13,13 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { sidebarMenuItems } from '@/constants/category-menu';
-import { CategoriesMegaMenu } from './CategoriesMegaMenu';
+import { CategoriesMegaMenu, type SidebarMenuItem } from './CategoriesMegaMenu';
+import type { Banner } from '@/types/common';
+import type { Category, Product } from '@/types/product';
 
 interface HeroSectionProps {
-  categories?: any[];
-  allProducts?: any[];
+  categories?: Category[];
+  allProducts?: Product[];
 }
 
 
@@ -28,12 +30,12 @@ export default function HeroSection({
 }: HeroSectionProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [currentRightSlide, setCurrentRightSlide] = useState(0);
-  const [activeMenu, setActiveMenu] = useState<any | null>(null);
+  const [activeMenu, setActiveMenu] = useState<SidebarMenuItem | null>(null);
 
 
 
-  const [banners, setBanners] = useState<any[]>([]);
-  const [rightBanners, setRightBanners] = useState<any[]>([]);
+  const [banners, setBanners] = useState<Banner[]>([]);
+  const [rightBanners, setRightBanners] = useState<Banner[]>([]);
 
   useEffect(() => {
     async function loadBanners() {
@@ -136,7 +138,7 @@ export default function HeroSection({
             {banners.map((b, idx) => (
               <Link
                 key={b._id || b.id || idx}
-                href={b.link}
+                href={b.link || '#'}
                 className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${idx === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'}`}
               >
                 <img

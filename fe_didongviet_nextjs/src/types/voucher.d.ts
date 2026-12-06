@@ -12,7 +12,9 @@ export interface Voucher {
   discountType: 'fixed' | 'percentage' | 'hssv_tiered' | string;
   discountValue?: number;
   maxDiscount?: number;
+  maxDiscountAmount?: number;
   minOrderAmount?: number;
+  minOrderValue?: number;
   isHSSVOnly?: boolean;
   hssvTiers?: HSSVTier[];
   startDate: string;

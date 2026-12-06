@@ -1,9 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import type { Banner } from '@/types/common';
+
+interface GalleryImage {
+  url: string;
+  caption?: string;
+  link?: string;
+}
 
 export default function CustomerGallery() {
-  const [images, setImages] = useState<any[]>([
+  const [images, setImages] = useState<GalleryImage[]>([
     {
       url: 'https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=400&q=80',
       caption: 'Nghệ sĩ tin dùng sản phẩm chính hãng',
@@ -31,7 +38,7 @@ export default function CustomerGallery() {
       const { fetchShopBanners } = await import('@/features/home/actions/shop-actions');
       const res = await fetchShopBanners('customer_gallery');
       if (res?.data?.length > 0) {
-        setImages(res.data.map((b: any) => ({
+        setImages(res.data.map((b: Banner) => ({
           url: b.imageUrl,
           caption: b.title,
           link: b.link

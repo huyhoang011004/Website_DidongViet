@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { getOrderById, submitReturnRequest } from '@/features/orders/actions/return-actions';
+import type { Order } from '@/types/order';
 
 export function useReturn(orderId: string) {
   const router = useRouter();
-  const [order, setOrder] = useState<any | null>(null);
+  const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [reason, setReason] = useState('');
   const [selectedReason, setSelectedReason] = useState('Sản phẩm bị lỗi kỹ thuật');
@@ -67,8 +68,9 @@ export function useReturn(orderId: string) {
         setAlert({ type: 'error', message: res.message || 'Lỗi khi gửi yêu cầu' });
         setSubmitting(false);
       }
-    } catch (err: any) {
-      setAlert({ type: 'error', message: err.message || 'Lỗi hệ thống khi gửi yêu cầu' });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Lỗi hệ thống khi gửi yêu cầu';
+      setAlert({ type: 'error', message });
       setSubmitting(false);
     }
   };

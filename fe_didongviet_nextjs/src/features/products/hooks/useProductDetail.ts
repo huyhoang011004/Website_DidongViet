@@ -1,7 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { fetchProductDetail, fetchBranches, fetchRelatedProducts, fetchCurrentFlashSale } from '@/features/products/actions/product-detail-actions';
+import {
+  fetchProductDetail,
+  fetchBranches,
+  fetchRelatedProducts,
+  fetchCurrentFlashSale,
+} from '@/features/products/actions/product-detail-actions';
 import { useCartStore } from '@/features/cart/hooks/useCartStore';
+import type { FlashSaleProductItem } from '@/types/common';
+import type { Branch, Category, Product, ProductVariant } from '@/types/product';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
@@ -11,34 +18,54 @@ function getImageUrl(url: string | undefined | null): string {
   return `${API_BASE}${url}`;
 }
 
-export function useProductDetail(id: string) {
+export interface ProductDetailAlert {
+  type: 'success' | 'error';
+  message: string;
+}
+
+export interface ProductDetailInitialData {
+  product?: Product | null;
+  branches?: Branch[];
+  relatedProducts?: Product[];
+}
+
+export function useProductDetail(id: string, initialData?: ProductDetailInitialData) {
   const router = useRouter();
-  const [product, setProduct] = useState<any | null>(null);
-  const [relatedProducts, setRelatedProducts] = useState<any[]>([]);
-  const [branches, setBranches] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialProduct = initialData?.product ?? null;
+  const initialThumb = initialProduct
+    ? initialProduct.images?.find((img) => img.isThumbnail)?.url ||
+      initialProduct.images?.[0]?.url ||
+      initialProduct.imageUrl ||
+      ''
+    : '';
+
+  const [product, setProduct] = useState<Product | null>(initialProduct);
+  const [relatedProducts, setRelatedProducts] = useState<Product[]>(initialData?.relatedProducts ?? []);
+  const [branches, setBranches] = useState<Branch[]>(initialData?.branches ?? []);
+  const [loading, setLoading] = useState(!initialProduct);
+  const hasInitial = useRef(Boolean(initialProduct));
 
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
-  const [activeImage, setActiveImage] = useState('');
+  const [activeImage, setActiveImage] = useState(initialThumb ? getImageUrl(initialThumb) : '');
   const [isLiked, setIsLiked] = useState(false);
   const [isDescExpanded, setIsDescExpanded] = useState(false);
   const [cartQty, setCartQty] = useState(1);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [isBuyingNow, setIsBuyingNow] = useState(false);
-  const [alert, setAlert] = useState<{
-    type: 'success' | 'error';
-    message: string;
-  } | null>(null);
+  const [alert, setAlert] = useState<ProductDetailAlert | null>(null);
 
   useEffect(() => {
-    if (alert) {
-      const timer = setTimeout(() => setAlert(null), 4000);
-      return () => clearTimeout(timer);
-    }
+    if (!alert) return;
+    const timer = setTimeout(() => setAlert(null), 4000);
+    return () => clearTimeout(timer);
   }, [alert]);
 
   useEffect(() => {
     if (!id) return;
+    if (hasInitial.current) {
+      hasInitial.current = false;
+      return;
+    }
 
     async function loadData() {
       try {
@@ -49,31 +76,26 @@ export function useProductDetail(id: string) {
           fetchCurrentFlashSale(),
         ]);
 
-        if (productRes && productRes.success) {
-          const prod = productRes.data;
-          
-          // Kiểm tra xem sản phẩm có nằm trong Flash Sale đang diễn ra không
-          if (flashSaleRes && flashSaleRes.success && flashSaleRes.data && flashSaleRes.data.products) {
-            const fsProduct = flashSaleRes.data.products.find((p: any) => 
-              (p.product?._id || p.product) === prod._id
-            );
-            if (fsProduct && fsProduct.flashSalePrice) {
-              // Ghi đè salePrice của tất cả các variant (hoặc variant đang active) bằng giá flash sale
-              if (prod.variants && prod.variants.length > 0) {
-                prod.variants = prod.variants.map((v: any) => ({
-                  ...v,
-                  salePrice: fsProduct.flashSalePrice,
-                }));
-              } else {
-                prod.salePrice = fsProduct.flashSalePrice;
-              }
+        if (productRes && productRes.success && productRes.data) {
+          const prod: Product = productRes.data;
+
+          if (flashSaleRes?.success && flashSaleRes.data?.products) {
+            const fsProduct = (flashSaleRes.data.products as FlashSaleProductItem[]).find((p) => {
+              const pId = typeof p.product === 'object' && p.product !== null ? p.product._id : p.product;
+              return pId === prod._id;
+            });
+            if (fsProduct?.flashSalePrice && prod.variants && prod.variants.length > 0) {
+              prod.variants = prod.variants.map((v: ProductVariant) => ({
+                ...v,
+                salePrice: fsProduct.flashSalePrice,
+              }));
             }
           }
 
           setProduct(prod);
 
           const rawThumb =
-            prod.images?.find((img: any) => img.isThumbnail)?.url ||
+            prod.images?.find((img) => img.isThumbnail)?.url ||
             prod.images?.[0]?.url ||
             prod.imageUrl ||
             '';
@@ -108,44 +130,41 @@ export function useProductDetail(id: string) {
     try {
       const rawThumb =
         activeVariant.variantImage ||
-        product.images?.find((img: any) => img.isThumbnail)?.url ||
+        product.images?.find((img) => img.isThumbnail)?.url ||
         product.images?.[0]?.url ||
         product.imageUrl ||
         '/placeholder-product.png';
 
+      const catSlug =
+        typeof product.category === 'object' && product.category !== null
+          ? (product.category as Category).slug || 'dien-thoai'
+          : 'dien-thoai';
+
       const newItem = {
         product: product._id,
-        variant: activeVariant._id,
+        variant: activeVariant._id || activeVariant.id || '',
         name: product.name,
-        imageUrl: rawThumb.startsWith('http')
-          ? rawThumb
-          : `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${rawThumb}`,
+        imageUrl: rawThumb.startsWith('http') ? rawThumb : `${API_BASE}${rawThumb}`,
         quantity: cartQty,
-        price: activeVariant.price,
-        salePrice: activeVariant.salePrice || activeVariant.price,
+        price: Number(activeVariant.price),
+        salePrice: Number(activeVariant.salePrice ?? activeVariant.price),
         selectedColor: activeVariant.color,
-        selectedStorage: activeVariant.ram && activeVariant.rom
-          ? `${activeVariant.ram}/${activeVariant.rom}`
-          : activeVariant.storage || '',
+        selectedStorage:
+          activeVariant.ram && activeVariant.rom
+            ? `${activeVariant.ram}/${activeVariant.rom}`
+            : activeVariant.storage || '',
         slug: product.slug,
-        categorySlug: product.category?.slug || 'dien-thoai',
+        categorySlug: catSlug,
       };
 
       const success = await useCartStore.getState().addItem(newItem);
       if (success) {
-        setAlert({
-          type: 'success',
-          message: `Đã thêm ${cartQty} sản phẩm vào giỏ hàng!`,
-        });
+        setAlert({ type: 'success', message: `Đã thêm ${cartQty} sản phẩm vào giỏ hàng!` });
         return true;
-      } else {
-        setAlert({
-          type: 'error',
-          message: 'Không thể thêm vào giỏ hàng',
-        });
-        return false;
       }
-    } catch (error) {
+      setAlert({ type: 'error', message: 'Không thể thêm vào giỏ hàng' });
+      return false;
+    } catch {
       setAlert({ type: 'error', message: 'Lỗi kết nối khi thêm vào giỏ hàng' });
       return false;
     } finally {
@@ -161,8 +180,10 @@ export function useProductDetail(id: string) {
 
     setIsBuyingNow(true);
     try {
-      router.push(`/checkout?buyNow=true&productId=${product._id}&variantId=${activeVariant._id}&qty=${cartQty}`);
-    } catch (error) {
+      router.push(
+        `/checkout?buyNow=true&productId=${product._id}&variantId=${activeVariant._id}&qty=${cartQty}`,
+      );
+    } catch {
       setAlert({ type: 'error', message: 'Lỗi kết nối khi tiến hành mua ngay' });
     } finally {
       setIsBuyingNow(false);

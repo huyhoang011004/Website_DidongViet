@@ -4,6 +4,7 @@ import React from 'react';
 import { MapPin } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { VIETNAM_PROVINCES } from './checkout-utils';
+import type { User } from '@/types/auth';
 
 interface CheckoutAddressFormProps {
   fullName: string;
@@ -18,7 +19,7 @@ interface CheckoutAddressFormProps {
   setWard: (value: string) => void;
   streetAddress: string;
   setStreetAddress: (value: string) => void;
-  profile: any;
+  profile: User | null;
   setShowAddressModal: (value: boolean) => void;
 }
 

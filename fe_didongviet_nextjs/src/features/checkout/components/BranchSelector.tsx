@@ -2,12 +2,13 @@
 
 import React from 'react';
 import { ShoppingBag } from 'lucide-react';
+import type { Branch } from '@/types/product';
 
 interface BranchSelectorProps {
-  branches: any[];
+  branches: Branch[];
   selectedBranchId: string;
   setSelectedBranchId: (value: string) => void;
-  selectedBranch: any;
+  selectedBranch: Branch | undefined;
 }
 
 export default function BranchSelector({

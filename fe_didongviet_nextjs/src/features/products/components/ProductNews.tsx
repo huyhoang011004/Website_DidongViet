@@ -4,9 +4,10 @@ import Link from 'next/link';
 import { Clock, Eye } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { fetchProductNews } from '@/features/products/actions/product-detail-actions';
+import type { Product } from '@/types/product';
 
 interface ProductNewsProps {
-    product: any;
+    product: Product;
 }
 
 interface NewsArticle {

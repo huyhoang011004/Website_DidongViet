@@ -12,7 +12,7 @@ export async function PUT(request: NextRequest) {
     });
     const data = await response.json();
     return NextResponse.json(data, { status: response.status });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error in PUT /api/auth/change-password:', error);
     return NextResponse.json({ success: false, message: 'Lỗi hệ thống.' }, { status: 500 });
   }

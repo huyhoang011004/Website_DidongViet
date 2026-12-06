@@ -3,38 +3,42 @@
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import type { Category, Product } from '@/types/product';
 
 interface ProductBreadcrumbProps {
-  product: any;
+  product: Product;
 }
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000') + '/api/v1';
 
 export default function ProductBreadcrumb({ product }: ProductBreadcrumbProps) {
-  const [categoryInfo, setCategoryInfo] = useState<any | null>(null);
+  const [categoryInfo, setCategoryInfo] = useState<Category | null>(null);
+  const productCat = typeof product.category === 'object' && product.category !== null ? product.category : null;
 
   useEffect(() => {
     async function loadCategory() {
       try {
-        const slug = product?.category?.slug;
+        const slug = productCat?.slug;
         if (!slug) return setCategoryInfo(null);
 
         const res = await fetch(`${API_URL}/categories/slug/${slug}`);
         if (!res.ok) return setCategoryInfo(null);
         const data = await res.json();
         if (data && data.success) setCategoryInfo(data.data);
-      } catch (err) {
-        // ignore
+      } catch {
         setCategoryInfo(null);
       }
     }
 
     loadCategory();
-  }, [product?.category?.slug]);
+  }, [productCat?.slug]);
 
-  const parent = categoryInfo?.parentCategory || null;
-  const categoryName = categoryInfo?.name || product?.category?.name;
-  const categorySlug = categoryInfo?.slug || product?.category?.slug;
+  const parent =
+    categoryInfo?.parentCategory && typeof categoryInfo.parentCategory === 'object'
+      ? categoryInfo.parentCategory
+      : null;
+  const categoryName = categoryInfo?.name || productCat?.name;
+  const categorySlug = categoryInfo?.slug || productCat?.slug;
 
   return (
     <nav className='bg-white border-b border-slate-100 py-2.5 shadow-xs'>

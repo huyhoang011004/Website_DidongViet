@@ -5,6 +5,12 @@ import { Ticket, Percent, Clock, AlertCircle, Check, Copy, ArrowRight } from 'lu
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { fetchVouchers } from '@/features/cart/actions/cart-actions';
+import type { Voucher } from '@/types/voucher';
+
+type VoucherItem = Partial<Voucher> & {
+  title?: string;
+  amount?: number;
+};
 
 const formatVND = (num: number) => {
   return new Intl.NumberFormat('vi-VN', {
@@ -14,7 +20,7 @@ const formatVND = (num: number) => {
 };
 
 export default function ProfileVouchersPage() {
-  const [vouchers, setVouchers] = useState<any[]>([]);
+  const [vouchers, setVouchers] = useState<VoucherItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
@@ -83,7 +89,7 @@ export default function ProfileVouchersPage() {
         </div>
       ) : (
         <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-          {vouchers.map((v: any, idx: number) => {
+          {vouchers.map((v: VoucherItem, idx: number) => {
             const isPercent = v.discountType === 'percentage';
             const valueStr = isPercent
               ? `Giảm ${v.discountValue}%`
@@ -126,9 +132,9 @@ export default function ProfileVouchersPage() {
                         <Clock size={9} />
                         Hạn dùng: HSD gần nhất
                       </span>
-                      {v.minOrderAmount > 0 && (
+                      {(v.minOrderAmount ?? 0) > 0 && (
                         <span className='w-fit bg-slate-50 text-slate-500 px-1 py-0.2 rounded border border-slate-100'>
-                          Đơn tối thiểu: {formatVND(v.minOrderAmount)}
+                          Đơn tối thiểu: {formatVND(v.minOrderAmount ?? 0)}
                         </span>
                       )}
                     </div>
@@ -137,15 +143,15 @@ export default function ProfileVouchersPage() {
                   {/* Nút hành động */}
                   <div className='flex flex-col items-end gap-1.5 shrink-0 pl-1.5 self-center'>
                     <button
-                      onClick={() => handleCopyCode(v.code)}
+                      onClick={() => handleCopyCode(v.code || '')}
                       className={`text-[9px] font-black px-2.5 py-1.5 rounded-lg border cursor-pointer select-none transition-all duration-150 flex items-center gap-1
-                        ${copiedCode === v.code
+                        ${copiedCode === (v.code || '')
                           ? 'border-emerald-100 bg-emerald-50 text-emerald-600 font-extrabold'
                           : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-600 active:scale-95'
                         }
                       `}
                     >
-                      {copiedCode === v.code ? (
+                      {copiedCode === (v.code || '') ? (
                         <>
                           <Check size={10} className='stroke-[3]' />
                           <span>Đã sao chép</span>

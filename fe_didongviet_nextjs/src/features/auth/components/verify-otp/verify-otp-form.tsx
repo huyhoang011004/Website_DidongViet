@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import {
   useActionState,
   useEffect,
@@ -259,12 +261,12 @@ export function VerifyOtpForm({
                 </div>
 
                 <FieldDescription className='text-center mt-6'>
-                  <a
+                  <Link
                     href='/login'
                     className='text-sm underline-offset-4 hover:underline hover:text-didongviet-red'
                   >
                     Quay lại Đăng nhập
-                  </a>
+                  </Link>
                 </FieldDescription>
               </FieldGroup>
             </form>

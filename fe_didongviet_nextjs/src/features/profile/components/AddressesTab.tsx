@@ -2,9 +2,18 @@ import React from 'react';
 import { Map, Plus, MapPin, Home, Trash2, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import type { Address, User } from '@/types/auth';
 
 interface AddressesTabProps {
-  user: any;
+  user: User;
   showAddAddressForm: boolean;
   setShowAddAddressForm: (val: boolean) => void;
   newProvince: string;
@@ -18,8 +27,11 @@ interface AddressesTabProps {
   newIsDefault: boolean;
   setNewIsDefault: (val: boolean) => void;
   addressActionLoading: boolean;
+  deleteConfirmIdx: number | null;
+  setDeleteConfirmIdx: (idx: number | null) => void;
   onAddAddress: (e: React.FormEvent) => void;
   onDeleteAddress: (idx: number) => void;
+  onConfirmDeleteAddress: () => void;
   onSetDefaultAddress: (idx: number) => void;
   provinces: Array<{ name: string; region: string }>;
 }
@@ -39,11 +51,15 @@ export default function AddressesTab({
   newIsDefault,
   setNewIsDefault,
   addressActionLoading,
+  deleteConfirmIdx,
+  setDeleteConfirmIdx,
   onAddAddress,
   onDeleteAddress,
+  onConfirmDeleteAddress,
   onSetDefaultAddress,
   provinces,
 }: AddressesTabProps) {
+  const addressList: Address[] = Array.isArray(user.address) ? user.address : [];
   return (
     <div className='space-y-4 animate-in fade-in duration-200 text-left'>
       <div className='bg-white rounded-xl border border-slate-100 shadow-xs p-5'>
@@ -160,7 +176,7 @@ export default function AddressesTab({
         )}
 
         {/* DANH SÁCH ĐỊA CHỈ */}
-        {(!user.address || user.address.length === 0) ? (
+        {addressList.length === 0 ? (
           <div className='text-center py-8 bg-slate-50/50 border border-dashed border-slate-200 rounded-xl'>
             <MapPin size={24} className='mx-auto text-slate-300 mb-2' />
             <p className='text-[10px] font-semibold text-slate-400'>
@@ -172,7 +188,7 @@ export default function AddressesTab({
           </div>
         ) : (
           <div className='space-y-3.5'>
-            {user.address.map((addr: any, idx: number) => (
+            {addressList.map((addr: Address, idx: number) => (
               <div
                 key={addr._id || idx}
                 className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border transition-all duration-200
@@ -222,6 +238,25 @@ export default function AddressesTab({
           </div>
         )}
       </div>
+
+      <Dialog open={deleteConfirmIdx !== null} onOpenChange={(open) => { if (!open) setDeleteConfirmIdx(null); }}>
+        <DialogContent className='sm:max-w-[380px]'>
+          <DialogHeader>
+            <DialogTitle className='text-sm font-black text-slate-800'>Xác nhận xóa địa chỉ</DialogTitle>
+            <DialogDescription className='text-xs text-slate-500'>
+              Bạn có chắc chắn muốn xóa địa chỉ này khỏi sổ địa chỉ?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className='gap-2 sm:gap-2'>
+            <Button type='button' variant='outline' onClick={() => setDeleteConfirmIdx(null)} disabled={addressActionLoading} className='text-xs h-8 rounded-lg cursor-pointer'>
+              Hủy
+            </Button>
+            <Button type='button' onClick={onConfirmDeleteAddress} disabled={addressActionLoading} className='bg-didongviet-red hover:bg-red-700 text-white text-xs h-8 rounded-lg border-none cursor-pointer'>
+              {addressActionLoading ? 'Đang xóa...' : 'Xác nhận xóa'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

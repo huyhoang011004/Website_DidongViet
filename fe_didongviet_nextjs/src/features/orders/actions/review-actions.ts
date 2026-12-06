@@ -1,15 +1,17 @@
 import { getMyOrders } from './orders-actions';
+import type { Order } from '@/types/order';
 
 export async function getOrderById(orderId: string) {
   try {
     const data = await getMyOrders();
     if (data.success && Array.isArray(data.data)) {
-      const order = data.data.find((o: any) => o._id === orderId);
+      const order = data.data.find((o: Order) => o._id === orderId);
       if (order) return { success: true, data: order };
     }
     return { success: false, message: 'Không tìm thấy đơn hàng' };
-  } catch (err: any) {
-    return { success: false, message: err.message || 'Không thể lấy thông tin đơn hàng' };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Không thể lấy thông tin đơn hàng';
+    return { success: false, message };
   }
 }
 

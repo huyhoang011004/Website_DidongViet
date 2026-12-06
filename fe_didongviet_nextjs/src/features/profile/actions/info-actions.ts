@@ -1,4 +1,6 @@
-export async function updateProfile(payload: { name: string; phone: string; address: any[]; avatar?: string }) {
+import type { Address } from '@/types/auth';
+
+export async function updateProfile(payload: { name: string; phone: string; address: Address[]; avatar?: string }) {
   const res = await fetch('/api/auth/me', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },

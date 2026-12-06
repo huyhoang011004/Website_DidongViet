@@ -2,6 +2,7 @@
 
 import { useParams } from 'next/navigation';
 import { useReturn } from '@/features/orders/hooks/useReturn';
+import type { OrderItem } from '@/types/order';
 import ReturnForm from '@/features/orders/components/return/ReturnForm';
 import { ClipboardList, AlertCircle, CheckCircle } from 'lucide-react';
 
@@ -82,7 +83,7 @@ export default function ReturnOrderPage() {
       <div className='bg-slate-50 rounded-xl p-4 border border-slate-100 space-y-3.5 text-left'>
         <h4 className='text-xs font-black text-slate-800 uppercase'>Sản phẩm yêu cầu trả hàng:</h4>
         <div className='divide-y divide-slate-150'>
-          {order.orderItems?.map((item: any, idx: number) => (
+          {order.orderItems?.map((item: OrderItem, idx: number) => (
             <div key={idx} className='flex gap-3 py-2.5 first:pt-0 last:pb-0 items-center'>
               <div className='h-10 w-10 rounded-lg border border-slate-200 bg-white p-1 flex items-center justify-center shrink-0'>
                 <img src={item.image} alt={item.name} className='h-full w-full object-contain' />

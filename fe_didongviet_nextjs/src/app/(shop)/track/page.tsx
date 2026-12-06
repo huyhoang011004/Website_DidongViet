@@ -2,6 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import type { Order } from '@/types/order';
+
+interface TrackOrderResult extends Partial<Order> {
+  orderId?: string;
+  status?: string;
+}
 import {
   FileSearch,
   ChevronRight,
@@ -30,7 +36,7 @@ export default function TrackingPage() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<any | null>(null);
+  const [result, setResult] = useState<TrackOrderResult | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -4,6 +4,7 @@ import React, { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronRight, ShoppingBag, Star } from 'lucide-react';
+import type { Category, Product } from '@/types/product';
  
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000') + '/api/v1';
  
@@ -18,7 +19,7 @@ function SearchContent() {
   const searchParams = useSearchParams();
   const query = searchParams.get('q') || '';
  
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
  
   useEffect(() => {
@@ -68,7 +69,7 @@ function SearchContent() {
         <div className='bg-white rounded-xl p-4 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs'>
           <div className='space-y-1'>
             <h1 className='text-sm sm:text-base font-black text-slate-800 uppercase tracking-tight'>
-              Kết quả tìm kiếm cho: "{query}"
+              Kết quả tìm kiếm cho: &quot;{query}&quot;
             </h1>
             <p className='text-xs text-slate-400 font-semibold'>
               Tìm thấy {products.length} sản phẩm phù hợp
@@ -98,7 +99,7 @@ function SearchContent() {
                 Không tìm thấy sản phẩm nào
               </h3>
               <p className='text-xs text-slate-400 font-semibold max-w-[280px] mx-auto leading-relaxed'>
-                Rất tiếc, chúng tôi không tìm thấy kết quả phù hợp với từ khóa "{query}". Vui lòng thử lại với từ khóa khác.
+                Rất tiếc, chúng tôi không tìm thấy kết quả phù hợp với từ khóa &quot;{query}&quot;. Vui lòng thử lại với từ khóa khác.
               </p>
             </div>
             <button
@@ -113,12 +114,16 @@ function SearchContent() {
           <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4'>
             {products.map((p) => {
               const variants = p.variants || [];
-              const activeVariant = variants[0] || {};
+              const activeVariant = variants[0];
               
               // Tính toán giá cả
-              const minPrice = p.price || 0;
-              const originalPrice = activeVariant.price || minPrice;
-              const salePrice = activeVariant.salePrice || originalPrice;
+              const minPrice = p.priceRange?.min || 0;
+              const originalPrice = Number(activeVariant?.price ?? minPrice);
+              const salePrice = Number(activeVariant?.salePrice ?? originalPrice);
+              const catSlug =
+                typeof p.category === 'object' && p.category !== null
+                  ? (p.category as Category).slug || 'dien-thoai'
+                  : 'dien-thoai';
               
               const percentOff = originalPrice > salePrice 
                 ? Math.round(((originalPrice - salePrice) / originalPrice) * 100) 
@@ -130,7 +135,7 @@ function SearchContent() {
               return (
                 <Link
                   key={p._id}
-                  href={`/${p.category?.slug || 'dien-thoai'}/${p.slug}`}
+                  href={`/${catSlug}/${p.slug}`}
                   className='bg-white border border-slate-100 rounded-xl p-3 flex flex-col justify-between space-y-3 hover:shadow-md hover:border-slate-200 transition-all group relative overflow-hidden'
                 >
                   {/* BADGES */}
@@ -176,7 +181,7 @@ function SearchContent() {
                   {/* HÌNH ẢNH */}
                   <div className='h-32 w-full rounded-lg bg-slate-50 overflow-hidden flex items-center justify-center p-2 group-hover:scale-105 transition-transform relative'>
                     <img
-                      src={p.thumbnail || '/placeholder-product.png'}
+                      src={p.imageUrl || p.images?.[0]?.url || '/placeholder-product.png'}
                       alt={p.name}
                       className='h-full w-full object-contain'
                       referrerPolicy='no-referrer'

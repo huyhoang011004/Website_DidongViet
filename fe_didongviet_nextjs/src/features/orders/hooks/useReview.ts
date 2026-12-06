@@ -1,10 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { getOrderById, submitProductReview, getReviewsByOrderId } from '@/features/orders/actions/review-actions';
+import type { Order, OrderItem } from '@/types/order';
+import type { Review } from '@/types/product';
+
+type ReviewWithVideo = Review & { video?: string };
 
 export function useReview(orderId: string) {
   const router = useRouter();
-  const [order, setOrder] = useState<any | null>(null);
+  const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [comments, setComments] = useState<Record<string, string>>({});
@@ -40,7 +44,7 @@ export function useReview(orderId: string) {
         }
 
         // Tải các đánh giá cũ nếu có
-        let existingReviews: any[] = [];
+        let existingReviews: ReviewWithVideo[] = [];
         try {
           const revRes = await getReviewsByOrderId(orderId);
           if (revRes.success && Array.isArray(revRes.data)) {
@@ -56,11 +60,11 @@ export function useReview(orderId: string) {
         const initialImagePreviews: Record<string, string[]> = {};
         const initialVideoPreviews: Record<string, string | undefined> = {};
 
-        res.data.orderItems?.forEach((item: any) => {
+        res.data.orderItems?.forEach((item: OrderItem) => {
           const productId = typeof item.product === 'object' && item.product ? item.product._id : item.product;
 
           const matchedReview = existingReviews.find((r) => r.product === productId);
-          initialRatings[productId] = matchedReview ? matchedReview.rating : 5; // Mặc định 5 sao hoặc số sao cũ
+          initialRatings[productId] = matchedReview?.rating ?? 5; // Mặc định 5 sao hoặc số sao cũ
           initialComments[productId] = matchedReview ? matchedReview.content : ''; // Bình luận cũ hoặc rỗng
           initialImagePreviews[productId] = matchedReview && matchedReview.images ? matchedReview.images : [];
           initialVideoPreviews[productId] = matchedReview && matchedReview.video ? matchedReview.video : undefined;
@@ -188,7 +192,7 @@ export function useReview(orderId: string) {
     setSubmitting(true);
     try {
       // Gửi đánh giá cho từng sản phẩm trong đơn hàng
-      const reviewPromises = order.orderItems.map((item: any) => {
+      const reviewPromises = order.orderItems.map((item: OrderItem) => {
         const productId = typeof item.product === 'object' && item.product ? item.product._id : item.product;
         const rating = ratings[productId] || 5;
         const content = comments[productId]?.trim() || 'Sản phẩm tuyệt vời!';
@@ -215,8 +219,9 @@ export function useReview(orderId: string) {
           router.replace('/profile/orders');
         }, 1500);
       }
-    } catch (err: any) {
-      setAlert({ type: 'error', message: err.message || 'Lỗi hệ thống khi gửi đánh giá' });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Lỗi hệ thống khi gửi đánh giá';
+      setAlert({ type: 'error', message });
     } finally {
       setSubmitting(false);
     }

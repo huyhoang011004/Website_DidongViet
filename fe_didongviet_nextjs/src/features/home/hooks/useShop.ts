@@ -18,14 +18,17 @@ import {
   filterAudioProducts,
   filterApplianceProducts,
 } from '@/features/products/utils/product-filters';
+import type { Blog } from '@/types/blog';
+import type { FlashSale, FlashSaleProductItem } from '@/types/common';
+import type { Category, Product } from '@/types/product';
 
 export function useShop() {
-  const [categories, setCategories] = useState<any[]>([]);
-  const [tradeInProducts, setTradeInProducts] = useState<any[]>([]);
-  const [flashSaleProducts, setFlashSaleProducts] = useState<any[]>([]);
-  const [flashSaleCampaign, setFlashSaleCampaign] = useState<any>(null);
-  const [allProducts, setAllProducts] = useState<any[]>([]);
-  const [blogs, setBlogs] = useState<any[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [tradeInProducts, setTradeInProducts] = useState<Product[]>([]);
+  const [flashSaleProducts, setFlashSaleProducts] = useState<FlashSaleProductItem[]>([]);
+  const [flashSaleCampaign, setFlashSaleCampaign] = useState<FlashSale | null>(null);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Tải dữ liệu từ backend
@@ -66,7 +69,7 @@ export function useShop() {
             productsRes?.products ||
             productsRes?.data ||
             []
-          ).filter((p: any) => p.tradeInBonus > 0);
+          ).filter((p: Product) => (p.tradeInBonus ?? 0) > 0);
           setTradeInProducts(fallbackTrade);
         }
 
@@ -96,7 +99,7 @@ export function useShop() {
   const applianceProducts = filterApplianceProducts(allProducts);
 
   // Hàm helper lấy dự phòng (fallback) để test nếu db chưa đủ sản phẩm lọc
-  const getFallbackList = (list: any[]) => {
+  const getFallbackList = (list: Product[]) => {
     return list.length > 0 ? list : allProducts.slice(0, 5);
   };
 

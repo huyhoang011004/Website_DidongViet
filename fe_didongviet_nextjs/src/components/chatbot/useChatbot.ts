@@ -1,6 +1,11 @@
 'use client';
 
 import { useState, useCallback, useRef, useEffect } from 'react';
+import type { Category, Product } from '@/types/product';
+
+interface ChatbotProductApiItem extends Product {
+  categorySlug?: string;
+}
 
 export interface ChatbotMessage {
     id: string;
@@ -106,19 +111,25 @@ export function useChatbot() {
                 slugs.map(async (slug) => {
                     const res = await fetch(`${(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000')}/api/v1/products/${slug}`);
                     const json = await res.json();
-                    return json.success ? json.data : json.product || null;
+                    return (json.success ? json.data : json.product || null) as ChatbotProductApiItem | null;
                 })
             );
             return results
-                .filter((p): p is any => p !== null)
-                .map((p: any) => ({
-                    _id: p._id,
-                    name: p.name || '',
-                    imageUrl: p.imageUrl || p.images?.[0]?.url || '',
-                    price: p.priceRange?.min || p.variants?.[0]?.salePrice || p.variants?.[0]?.price || 0,
-                    slug: p.slug || p._id,
-                    categorySlug: p.category?.slug || p.categorySlug || undefined,
-                }));
+                .filter((p): p is ChatbotProductApiItem => p !== null)
+                .map((p) => {
+                    const catSlug =
+                        typeof p.category === 'object' && p.category !== null
+                            ? (p.category as Category).slug
+                            : p.categorySlug;
+                    return {
+                        _id: p._id,
+                        name: p.name || '',
+                        imageUrl: p.imageUrl || p.images?.[0]?.url || '',
+                        price: Number(p.priceRange?.min || p.variants?.[0]?.salePrice || p.variants?.[0]?.price || 0),
+                        slug: p.slug || p._id,
+                        categorySlug: catSlug || undefined,
+                    };
+                });
         } catch {
             return [];
         }

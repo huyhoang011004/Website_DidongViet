@@ -13,9 +13,10 @@ import {
   DropdownMenuSubContent,
 } from '@/components/ui/dropdown-menu';
 import { useHoverDelay } from '@/hooks/useHoverDelay';
+import type { Category } from '@/types/product';
 
 interface HeaderCategoriesDropdownProps {
-  categories: any[];
+  categories: Category[];
   isExternalDropdownOpen?: boolean;
   onExternalDropdownChange?: (open: boolean) => void;
 }
@@ -63,7 +64,7 @@ export function HeaderCategoriesDropdown({
           sideOffset={6}
           className='w-64 bg-white text-slate-800 border border-slate-200 rounded-xl shadow-xl p-1 z-50 overflow-visible'
         >
-          {categories.map((cat: any) => (
+          {categories.map((cat) => (
             <div key={cat._id}>
               {cat.children && cat.children.length > 0 ? (
                 <DropdownMenuSub>
@@ -84,7 +85,7 @@ export function HeaderCategoriesDropdown({
                   </DropdownMenuSubTrigger>
 
                   <DropdownMenuSubContent className='w-56 bg-white text-slate-800 border border-slate-200 rounded-xl shadow-xl p-1 z-50 ml-1'>
-                    {cat.children.map((child: any) => (
+                    {cat.children.map((child) => (
                       <DropdownMenuItem key={child._id} asChild>
                         <Link
                           href={`/${child.slug}`}

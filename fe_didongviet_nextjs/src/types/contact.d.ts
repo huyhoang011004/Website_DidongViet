@@ -10,7 +10,7 @@ export interface Contact {
   message: string;
   status: 'Chưa xử lý' | 'Đang xử lý' | 'Đã xử lý' | 'Đã hủy' | string;
   notes?: string;
-  processedBy?: any;
+  processedBy?: string | User;
   createdAt?: string;
   updatedAt?: string;
 }

@@ -5,9 +5,9 @@ export interface OrderItem {
   _id?: string;
   name: string;
   qty: number;
-  userId?: any;
-  items: Array<{
-    productId: any;
+  userId?: string | User;
+  items?: Array<{
+    productId: string | Product;
   }>;
   image: string;
   price: number;
@@ -42,8 +42,11 @@ export interface Order {
   paymentMethod: 'COD' | 'VNPAY' | 'Trả góp 0%' | string;
   paymentResult?: PaymentResult;
   itemsPrice: number;
-  discountDMember?: number | any;
-  tradeInBonus?: number | any;
+  discountDMember?: number;
+  tradeInBonus?: number;
+  voucherCode?: string;
+  voucherDiscount?: number;
+  branchId?: string;
   shippingPrice: number;
   totalPrice: number;
   isPaid: boolean;

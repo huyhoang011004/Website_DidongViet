@@ -1,9 +1,10 @@
 import React from 'react';
 import { Star, ArrowLeft, Image as ImageIcon, Video, Trash2, Plus } from 'lucide-react';
 import Link from 'next/link';
+import type { Order, OrderItem } from '@/types/order';
 
 interface ReviewFormProps {
-  order: any;
+  order: Order;
   ratings: Record<string, number>;
   comments: Record<string, string>;
   imagePreviews: Record<string, string[]>;
@@ -48,7 +49,7 @@ export default function ReviewForm({
   return (
     <form onSubmit={onSubmit} className='space-y-6 text-left'>
       <div className='space-y-5'>
-        {order.orderItems?.map((item: any, idx: number) => {
+        {order.orderItems?.map((item: OrderItem, idx: number) => {
           const productId = typeof item.product === 'object' && item.product ? item.product._id : item.product;
           const currentRating = ratings[productId] || 5;
           const currentComment = comments[productId] || '';

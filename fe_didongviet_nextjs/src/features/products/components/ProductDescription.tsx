@@ -2,9 +2,10 @@
 
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
+import type { Product } from '@/types/product';
 
 interface ProductDescriptionProps {
-  product: any;
+  product: Product;
   isDescExpanded: boolean;
   setIsDescExpanded: (expanded: boolean) => void;
 }
@@ -27,14 +28,16 @@ export default function ProductDescription({
 
       {/* Tabs */}
       <div className='flex gap-2 border-b border-slate-100 overflow-x-auto'>
-        {[
-          { id: 'overview', label: 'Tổng quan' },
-          { id: 'details', label: 'Chi tiết' },
-          { id: 'benefits', label: 'Ưu điểm' },
-        ].map((tab) => (
+        {(
+          [
+            { id: 'overview', label: 'Tổng quan' },
+            { id: 'details', label: 'Chi tiết' },
+            { id: 'benefits', label: 'Ưu điểm' },
+          ] as const
+        ).map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id)}
             className={`text-xs font-bold px-3 py-2 whitespace-nowrap transition-colors border-b-2 -mb-0.5 ${activeTab === tab.id
                 ? 'border-didongviet-red text-didongviet-red'
                 : 'border-transparent text-slate-500 hover:text-slate-700'
@@ -71,7 +74,10 @@ Sở hữu cấu hình đỉnh cao, camera độ phân giải sắc nét, pin du
               <strong>Bảo hành:</strong> {product.warrantyPeriod || '12 tháng'}
             </p>
             <p>
-              <strong>Danh mục:</strong> {product.category?.name || 'Sản phẩm'}
+              <strong>Danh mục:</strong>{' '}
+              {typeof product.category === 'object' && product.category !== null
+                ? product.category.name
+                : 'Sản phẩm'}
             </p>
             {product.variants && product.variants.length > 0 && (
               <>
@@ -79,7 +85,7 @@ Sở hữu cấu hình đỉnh cao, camera độ phân giải sắc nét, pin du
                   <strong>Các phiên bản:</strong>
                 </p>
                 <ul className='ml-4 space-y-1'>
-                  {product.variants.slice(0, 3).map((v: any, idx: number) => (
+                  {product.variants.slice(0, 3).map((v, idx) => (
                     <li key={idx}>
                       • {v.color} - {v.ram ? `${v.ram}GB RAM` : ''}{' '}
                       {v.rom ? `${v.rom}GB Storage` : ''}

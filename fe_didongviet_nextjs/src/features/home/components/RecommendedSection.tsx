@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { ArrowRight, Star, ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+import type { Category, Product } from '@/types/product';
+
 interface RecommendedSectionProps {
-  loading: boolean;
-  allProducts: any[];
+  loading?: boolean;
+  allProducts: Product[];
 }
 
 // Chuẩn hóa định dạng hiển thị tiền tệ VNĐ
@@ -62,17 +64,21 @@ export default function RecommendedSection({
         <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3'>
           {allProducts.map((p) => {
             const minPrice = p.priceRange?.min || 0;
-            const activeVariant = p.variants?.[0] || {};
-            const originalPrice = activeVariant?.price || minPrice;
-            const salePrice = activeVariant?.salePrice || originalPrice;
-            const percentOff = Math.round(
-              ((originalPrice - salePrice) / originalPrice) * 100,
-            );
+            const activeVariant = p.variants?.[0];
+            const originalPrice = Number(activeVariant?.price ?? minPrice);
+            const salePrice = Number(activeVariant?.salePrice ?? originalPrice);
+            const percentOff = originalPrice > 0
+              ? Math.round(((originalPrice - salePrice) / originalPrice) * 100)
+              : 0;
+            const catSlug =
+              typeof p.category === 'object' && p.category !== null
+                ? (p.category as Category).slug || 'dien-thoai'
+                : 'dien-thoai';
 
             return (
               <Link
                 key={p._id}
-                href={`/${p.category?.slug || 'dien-thoai'}/${p.slug}`}
+                href={`/${catSlug}/${p.slug}`}
                 className='bg-white border border-slate-100 rounded-xl p-3 flex flex-col justify-between space-y-3 hover:shadow-md hover:border-slate-200 transition-all group relative overflow-hidden'
               >
                 {percentOff > 0 && (

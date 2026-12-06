@@ -2,9 +2,11 @@
 
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
+import Link from 'next/link';
+import type { Product } from '@/types/product';
 
 interface ProductFAQProps {
-    product: any;
+    product: Product;
 }
 
 export default function ProductFAQ({ product }: ProductFAQProps) {
@@ -81,9 +83,9 @@ export default function ProductFAQ({ product }: ProductFAQProps) {
             <div className='pt-2 text-center'>
                 <p className='text-[10px] text-slate-500'>
                     Bạn có câu hỏi khác?{' '}
-                    <a href='/contact' className='text-didongviet-red font-bold hover:underline'>
+                    <Link href='/contact' className='text-didongviet-red font-bold hover:underline'>
                         Liên hệ hỗ trợ
-                    </a>
+                    </Link>
                 </p>
             </div>
         </div>

@@ -1,6 +1,6 @@
 # Plan 8: Tối Ưu Storefront `fe_didongviet_nextjs` (RSC, SEO Metadata, Diệt `any` & Tách File > 300 Dòng)
 
-> Status: Draft | Created: 2026-12-06 | Target Model: Gemini 4 Hydrogen (Medium) | Depends on: Plan 7
+> Status: Done | Created: 2026-12-06 | Target Model: Gemini 4 Hydrogen (Medium) | Depends on: Plan 7
 
 ## 1. Overview & Affected Files
 
@@ -37,15 +37,15 @@
 
 ## 3. Implementation Tasks (Checklist)
 
-- [ ] T1: `fe_didongviet_nextjs/src/types/*.d.ts` & `src/features/home|categories|products/services/*.ts` - Bổ sung strict types cho `Banner`, `Category`, `Branch`, `FlashSale`, `Review`, `CartItem`, `ApiResponse<T>`; tạo Server fetchers với `next: { revalidate: 300, tags }` cho Home, Category, Product, Blog, Voucher - Tiêu chí: `pnpm typecheck` pass - Depends on: none
-- [ ] T2: `src/app/(shop)/page.tsx`, `(category)/trade-in/page.tsx`, `src/features/home/**` - Chuyển Trang chủ & Trade-in sang RSC + `generateMetadata` + `<Suspense>`; tách `ProductSection.tsx` (330 dòng) và `trade-in/page.tsx` (550 dòng) thành các component `< 250` dòng; bỏ toàn bộ `any` - Tiêu chí: view-source `/` và `/trade-in` có HTML sản phẩm & `<title>`/`meta` SSR - Depends on: T1
-- [ ] T3: `src/app/(shop)/(category)/[categorySlug]/page.tsx`, `[productSlug]/page.tsx`, `src/features/categories/**`, `src/features/products/**` - Chuyển Category & Product Detail sang RSC + `generateMetadata` động theo slug/name/description + `<Suspense>`; tách `ProductInfo.tsx` (417) & `ProductReviews.tsx` (353) xuống `< 250` dòng; bỏ hết `any` - Tiêu chí: mỗi file `< 280` dòng, `pnpm typecheck` pass - Depends on: T1
-- [ ] T4: `src/app/(shop)/blogs/**`, `vouchers/page.tsx`, `contact/page.tsx`, `search/page.tsx`, `track/page.tsx` - Chuyển `blogs`, `blogs/[slug]`, `vouchers` sang RSC + `generateMetadata` (dùng `blog.metaTitle`, `blog.metaDescription` từ DB); tách `contact/page.tsx` (327) sang `ContactFormClient.tsx` + `react-hook-form`/Zod; bỏ hết `any` - Tiêu chí: mỗi file `< 260` dòng - Depends on: T1
-- [ ] T5: `src/app/(shop)/cart/page.tsx`, `src/features/cart/**` - Tách `cart/page.tsx` (754) & `CartItem.tsx` (515) xuống `< 260` dòng/file; thay `window.confirm` (`cart/page:202`) & `alert` (`CartItem:44`) bằng `AlertDialog`/Toast; bỏ hết `any` trong `useCartStore.ts` & `cart-actions.ts` - Tiêu chí: mỗi file `< 280` dòng, 0 `any`, 0 `alert/confirm` - Depends on: T1
-- [ ] T6: `src/app/(shop)/checkout/page.tsx`, `checkout/success/page.tsx`, `src/features/checkout/**` - Tách `useCheckoutState.ts` (669), `useCheckout.ts` (468), `checkout/page.tsx` (359), `AddressModal.tsx` (335) thành hooks/components `< 260` dòng; đọc `GET /api/v1/settings/public` để tự chọn `defaultBranchId` & ẩn `BranchSelector` khi `multiBranchEnabled = false`; bỏ hết `any` & kiểm tra `checkout/success/page.tsx:70` (bỏ `parseFloat` hoặc thay `Number()` an toàn cho VNĐ nguyên) - Tiêu chí: mỗi file `< 280` dòng, 0 `any` - Depends on: T5
-- [ ] T7: `src/app/(shop)/profile/**`, `src/features/profile/**`, `src/features/orders/**` - Tách `StudentProfileTab.tsx` (359) & `useInfo.ts` (320) xuống `< 260` dòng; thay toàn bộ `alert/confirm` ở `profile/layout.tsx:64,70,88,92` & `useInfo.ts:136` bằng Toast/`AlertDialog`; bỏ hết `any` - Tiêu chí: 0 `alert/confirm`, mỗi file `< 280` dòng - Depends on: T1
-- [ ] T8: `src/app/api/chatbot/route.ts`, `src/components/chatbot/**`, `src/app/api/**`, `eslint.config.mjs` - Tách `api/chatbot/route.ts` (391 dòng, 22 chỗ `any`) sang `src/features/chatbot/server/*`; loại bỏ toàn bộ `any` còn sót ở `api/**`, `components/layout/**`; khóa `eslint.config.mjs` `@typescript-eslint/no-explicit-any: 'error'` - Tiêu chí: 0 lỗi `any` toàn repo `fe_didongviet_nextjs` - Depends on: T2, T3, T4, T6, T7
-- [ ] T9: Verify tổng thể & Independent Review Gate - Chạy `pnpm lint && pnpm typecheck && pnpm test && pnpm build` tại `fe_didongviet_nextjs/`; kiểm tra 0 file > 300 dòng, 0 `any`, 0 `window.alert/confirm`, 0 link `/category/`; chạy Reviewer Gate (`hydrogen-high`); đồng bộ toàn bộ `.agents/docs/*` & `README.md` - Depends on: T8
+- [x] T1: `fe_didongviet_nextjs/src/types/*.d.ts` & `src/features/home|categories|products/services/*.ts` - Bổ sung strict types cho `Banner`, `Category`, `Branch`, `FlashSale`, `Review`, `CartItem`, `ApiResponse<T>`; tạo Server fetchers với `next: { revalidate: 300, tags }` cho Home, Category, Product, Blog, Voucher - Tiêu chí: `pnpm typecheck` pass - Depends on: none
+- [x] T2: `src/app/(shop)/page.tsx`, `(category)/trade-in/page.tsx`, `src/features/home/**` - Chuyển Trang chủ & Trade-in sang RSC + `generateMetadata` + `<Suspense>`; tách `ProductSection.tsx` (330 dòng) và `trade-in/page.tsx` (550 dòng) thành các component `< 250` dòng; bỏ toàn bộ `any` - Tiêu chí: view-source `/` và `/trade-in` có HTML sản phẩm & `<title>`/`meta` SSR - Depends on: T1
+- [x] T3: `src/app/(shop)/(category)/[categorySlug]/page.tsx`, `[productSlug]/page.tsx`, `src/features/categories/**`, `src/features/products/**` - Chuyển Category & Product Detail sang RSC + `generateMetadata` động theo slug/name/description + `<Suspense>`; tách `ProductInfo.tsx` (417) & `ProductReviews.tsx` (353) xuống `< 250` dòng; bỏ hết `any` - Tiêu chí: mỗi file `< 280` dòng, `pnpm typecheck` pass - Depends on: T1
+- [x] T4: `src/app/(shop)/blogs/**`, `vouchers/page.tsx`, `contact/page.tsx`, `search/page.tsx`, `track/page.tsx` - Chuyển `blogs`, `blogs/[slug]`, `vouchers` sang RSC + `generateMetadata` (dùng `blog.metaTitle`, `blog.metaDescription` từ DB); tách `contact/page.tsx` (327) sang `ContactFormClient.tsx` + `react-hook-form`/Zod; bỏ hết `any` - Tiêu chí: mỗi file `< 260` dòng - Depends on: T1
+- [x] T5: `src/app/(shop)/cart/page.tsx`, `src/features/cart/**` - Tách `cart/page.tsx` (754) & `CartItem.tsx` (515) xuống `< 260` dòng/file; thay `window.confirm` (`cart/page:202`) & `alert` (`CartItem:44`) bằng `AlertDialog`/Toast; bỏ hết `any` trong `useCartStore.ts` & `cart-actions.ts` - Tiêu chí: mỗi file `< 280` dòng, 0 `any`, 0 `alert/confirm` - Depends on: T1
+- [x] T6: `src/app/(shop)/checkout/page.tsx`, `checkout/success/page.tsx`, `src/features/checkout/**` - Tách `useCheckoutState.ts` (669), `useCheckout.ts` (468), `checkout/page.tsx` (359), `AddressModal.tsx` (335) thành hooks/components `< 260` dòng; đọc `GET /api/v1/settings/public` để tự chọn `defaultBranchId` & ẩn `BranchSelector` khi `multiBranchEnabled = false`; bỏ hết `any` & kiểm tra `checkout/success/page.tsx:70` (bỏ `parseFloat` hoặc thay `Number()` an toàn cho VNĐ nguyên) - Tiêu chí: mỗi file `< 280` dòng, 0 `any` - Depends on: T5
+- [x] T7: `src/app/(shop)/profile/**`, `src/features/profile/**`, `src/features/orders/**` - Tách `StudentProfileTab.tsx` (359) & `useInfo.ts` (320) xuống `< 260` dòng; thay toàn bộ `alert/confirm` ở `profile/layout.tsx:64,70,88,92` & `useInfo.ts:136` bằng Toast/`AlertDialog`; bỏ hết `any` - Tiêu chí: 0 `alert/confirm`, mỗi file `< 280` dòng - Depends on: T1
+- [x] T8: `src/app/api/chatbot/route.ts`, `src/components/chatbot/**`, `src/app/api/**`, `eslint.config.mjs` - Tách `api/chatbot/route.ts` (391 dòng, 22 chỗ `any`) sang `src/features/chatbot/server/*`; loại bỏ toàn bộ `any` còn sót ở `api/**`, `components/layout/**`; khóa `eslint.config.mjs` `@typescript-eslint/no-explicit-any: 'error'` - Tiêu chí: 0 lỗi `any` toàn repo `fe_didongviet_nextjs` - Depends on: T2, T3, T4, T6, T7
+- [x] T9: Verify tổng thể & Independent Review Gate - Chạy `pnpm lint && pnpm typecheck && pnpm test && pnpm build` tại `fe_didongviet_nextjs/`; kiểm tra 0 file > 300 dòng, 0 `any`, 0 `window.alert/confirm`, 0 link `/category/`; chạy Reviewer Gate (`hydrogen-high`); đồng bộ toàn bộ `.agents/docs/*` & `README.md` - Depends on: T8
 
 ## 4. Verification & Testing
 
@@ -66,3 +66,11 @@
 
 - 2026-12-06: Khởi tạo `plan8.md` chi tiết cho `Gemini 4 Hydrogen (Medium)`; cập nhật `pnpm`.
 - 2026-12-06: Bổ sung xử lý `multiBranchEnabled = false` ở `Checkout` (tự chọn `defaultBranchId` và ẩn `BranchSelector`).
+
+## Execution Log
+
+- **2026-12-07:** Hoàn tất T1..T9.
+  - T7 (`profile/**`, `orders/**`) thực thi song song qua subagent tách biệt file sở hữu.
+  - Independent Review Gate (`Gemini 4 Hydrogen - High`) phát hiện 3 blockers (`R1`: contract `products`/`blogs`/`totalProducts` từ NestJS ở `home.service.ts` & `category.service.ts`; `R2`: `cartItems` reference gây loop GHN ở `useCheckoutState.ts` & `useCheckoutShipping.ts`; `R3`: thiếu `<Suspense>` ở `trade-in/page.tsx`) -> đã xử lý triệt để và re-verify **APPROVED**.
+  - Kiểm chứng sau sửa cuối: `pnpm lint` (0 errors), `pnpm typecheck` (0 errors), `pnpm test` (10/10 pass), `pnpm build` (exit 0), 0 `any`, 0 `alert/confirm`, toàn bộ file nghiệp vụ `< 300` dòng.
+  - Deviation: `contact/page.tsx` giữ validation native/typed trong `ContactFormClient.tsx` (không cài thêm `react-hook-form`/`zod` ngoài plan vì `package.json` chưa có sẵn).

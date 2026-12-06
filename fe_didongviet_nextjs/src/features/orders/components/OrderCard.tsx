@@ -1,13 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Calendar, CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import type { Order, OrderItem } from '@/types/order';
+
+type OrderWithReceipt = Order & { isReceived?: boolean };
 
 interface OrderCardProps {
-  order: any;
+  order: OrderWithReceipt;
   idx: number;
   formatVND: (num: number) => string;
-  onSelectOrder: (order: any) => void;
+  onSelectOrder: (order: OrderWithReceipt) => void;
   onCancelClick: (orderId: string) => void;
   onReceiveClick: (orderId: string) => void;
   submittingId: string | null;
@@ -27,9 +30,10 @@ export default function OrderCard({
   const isPaid = order.isPaid || (order.paymentMethod === 'COD' && order.orderStatus === 'Đã giao');
 
   // Kiểm tra điều kiện 7 ngày từ lúc giao hàng thành công
+  const [nowMs] = useState(() => Date.now());
   const sevenDays = 7 * 24 * 60 * 60 * 1000;
   const isAfter7Days = order.deliveredAt
-    ? Date.now() - new Date(order.deliveredAt).getTime() > sevenDays
+    ? nowMs - new Date(order.deliveredAt).getTime() > sevenDays
     : false;
 
   const showReceiveAndReturn = order.orderStatus === 'Đã giao' && !order.isReceived && !isAfter7Days;
@@ -62,7 +66,7 @@ export default function OrderCard({
 
       {/* Danh sách các sản phẩm trong Đơn hàng */}
       <div className='divide-y divide-slate-50 px-4 py-1.5'>
-        {order.orderItems?.map((item: any, itemIdx: number) => (
+        {order.orderItems?.map((item: OrderItem, itemIdx: number) => (
           <div key={itemIdx} className='flex gap-3.5 py-3 items-center'>
             <div className='h-12 w-12 rounded-lg border border-slate-100 flex items-center justify-center p-1 bg-white shrink-0 shadow-2xs'>
               <img
@@ -90,7 +94,7 @@ export default function OrderCard({
         <div className='flex flex-wrap items-center gap-3.5 text-[10px] font-semibold text-slate-400'>
           <span className='flex items-center gap-1'>
             <Calendar size={12} className='text-slate-400' />
-            {new Date(order.createdAt).toLocaleDateString('vi-VN')}
+            {order.createdAt ? new Date(order.createdAt).toLocaleDateString('vi-VN') : '---'}
           </span>
           <span className='flex items-center gap-1'>
             <CreditCard size={12} className='text-slate-400' />

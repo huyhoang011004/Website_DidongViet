@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react';
 import { getMyOrders, cancelOrder, confirmOrderReceived, getReviewsByOrderId } from '@/features/orders/actions/orders-actions';
+import type { Order } from '@/types/order';
+
+type OrderWithReceipt = Order & { isReceived?: boolean };
 
 export const normalizeOrderStatus = (status?: string) => {
   const statusMap: Record<string, string> = {
@@ -12,13 +15,13 @@ export const normalizeOrderStatus = (status?: string) => {
   return statusMap[status || ''] || status || 'Chờ xác nhận';
 };
 
-export const normalizeOrder = (order: any) => ({
+export const normalizeOrder = (order: OrderWithReceipt): OrderWithReceipt => ({
   ...order,
   orderStatus: normalizeOrderStatus(order.orderStatus),
 });
 
 export function useOrders() {
-  const [orders, setOrders] = useState<any[]>([]);
+  const [orders, setOrders] = useState<OrderWithReceipt[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('all');
   const [submittingId, setSubmittingId] = useState<string | null>(null);
@@ -26,7 +29,7 @@ export function useOrders() {
   
   const [cancelConfirmId, setCancelConfirmId] = useState<string | null>(null);
   const [receiveConfirmId, setReceiveConfirmId] = useState<string | null>(null);
-  const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<OrderWithReceipt | null>(null);
   const [reviewedOrderIds, setReviewedOrderIds] = useState<Set<string>>(new Set());
 
   const fetchOrders = async () => {
@@ -38,11 +41,11 @@ export function useOrders() {
         setOrders(normalizedOrders);
 
         // Check which orders have reviews (only for delivered orders)
-        const deliveredOrders = normalizedOrders.filter((o: any) => o.orderStatus === 'Đã giao');
+        const deliveredOrders = normalizedOrders.filter((o: OrderWithReceipt) => o.orderStatus === 'Đã giao');
         const reviewedIds = new Set<string>();
 
         await Promise.all(
-          deliveredOrders.map(async (order: any) => {
+          deliveredOrders.map(async (order: OrderWithReceipt) => {
             try {
               const reviewsRes = await getReviewsByOrderId(order._id);
               if (reviewsRes.success && Array.isArray(reviewsRes.data) && reviewsRes.data.length > 0) {
@@ -56,16 +59,17 @@ export function useOrders() {
 
         setReviewedOrderIds(reviewedIds);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Lỗi khi tải đơn hàng:', err);
-      setAlert({ type: 'error', message: err.message || 'Lỗi khi tải danh sách đơn hàng' });
+      const message = err instanceof Error ? err.message : 'Lỗi khi tải danh sách đơn hàng';
+      setAlert({ type: 'error', message });
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchOrders();
+    void Promise.resolve().then(() => fetchOrders());
   }, []);
 
   useEffect(() => {
@@ -86,8 +90,9 @@ export function useOrders() {
       } else {
         setAlert({ type: 'error', message: data.message || 'Không thể hủy đơn hàng này.' });
       }
-    } catch (err: any) {
-      setAlert({ type: 'error', message: err.message || 'Lỗi kết nối khi gửi yêu cầu hủy đơn.' });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Lỗi kết nối khi gửi yêu cầu hủy đơn.';
+      setAlert({ type: 'error', message });
     } finally {
       setSubmittingId(null);
     }
@@ -104,8 +109,9 @@ export function useOrders() {
       } else {
         setAlert({ type: 'error', message: data.message || 'Không thể xác nhận nhận đơn hàng.' });
       }
-    } catch (err: any) {
-      setAlert({ type: 'error', message: err.message || 'Lỗi kết nối khi xác nhận nhận hàng.' });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Lỗi kết nối khi xác nhận nhận hàng.';
+      setAlert({ type: 'error', message });
     } finally {
       setSubmittingId(null);
     }

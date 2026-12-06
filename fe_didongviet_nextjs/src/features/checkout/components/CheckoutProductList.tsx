@@ -2,12 +2,14 @@
 
 import React, { useState } from 'react';
 import { Package, HelpCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import type { CartItem } from '@/features/cart/hooks/useCartStore';
+import type { Branch, Product } from '@/types/product';
 
 interface CheckoutProductListProps {
-  cartItems: any[];
+  cartItems: CartItem[];
   formatVND: (num: number) => string;
-  branches: any[];
-  productDetails: Record<string, any>;
+  branches: Branch[];
+  productDetails: Record<string, Product>;
   selectedBranchId: string;
 }
 
@@ -38,12 +40,11 @@ export default function CheckoutProductList({
           // Lấy thông tin chi tiết sản phẩm để kiểm tra tồn kho
           const productDetail = productDetails[item.product];
           const variant =
-            productDetail?.variants?.find((v: any) => v._id === item.variant) ||
+            productDetail?.variants?.find((v) => v._id === item.variant) ||
             productDetail?.variants?.[0];
 
-          // Kiểm tra tồn kho tại chi nhánh hiện tại đang chọn
           const selectedBranchInv = variant?.inventory?.find(
-            (inv: any) => (inv.branch?._id || inv.branch) === selectedBranchId,
+            (inv) => (typeof inv.branch === 'object' && inv.branch !== null ? inv.branch._id : inv.branch) === selectedBranchId,
           );
           const selectedBranchStock = selectedBranchInv
             ? selectedBranchInv.stock
@@ -167,9 +168,10 @@ export default function CheckoutProductList({
                         ) : (
                           branches.map((b) => {
                             const bInv = variant?.inventory?.find(
-                              (invItem: any) =>
-                                (invItem.branch?._id || invItem.branch) ===
-                                b._id,
+                              (invItem) =>
+                                (typeof invItem.branch === 'object' && invItem.branch !== null
+                                  ? invItem.branch._id
+                                  : invItem.branch) === b._id,
                             );
                             const bStock = bInv ? bInv.stock : 0;
                             const isCurrent = b._id === selectedBranchId;

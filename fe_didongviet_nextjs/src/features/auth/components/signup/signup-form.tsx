@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -153,7 +155,7 @@ export function SignupForm({
               </Field>
 
               <FieldDescription className='text-center'>
-                Bạn đã có tài khoản? <a href='/login'>Đăng nhập</a>
+                Bạn đã có tài khoản? <Link href='/login'>Đăng nhập</Link>
               </FieldDescription>
             </FieldGroup>
           </form>

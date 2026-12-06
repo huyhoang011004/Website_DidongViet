@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import type { Banner } from '@/types/common';
 
 // 1. BANNER NGANG DÀI
 export function HorizontalBanner() {
-  const [banner, setBanner] = useState<any>(null);
+  const [banner, setBanner] = useState<Banner | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -49,7 +50,7 @@ export function HorizontalBanner() {
 
 // 2. LƯỚI 4 BANNER ĐỨNG ĐẶC QUYỀN
 export function GridBanners() {
-  const [apiBanners, setApiBanners] = useState<any[]>([]);
+  const [apiBanners, setApiBanners] = useState<Banner[]>([]);
 
   useEffect(() => {
     async function load() {
@@ -146,9 +147,16 @@ export function GridBanners() {
   );
 }
 
+interface PartnerItem {
+  name: string;
+  imageUrl?: string;
+  link?: string;
+  colorClass: string;
+}
+
 // 3. LOGO ĐỐI TÁC THƯƠNG HIỆU LIÊN KẾT
 export function PartnerLogos() {
-  const [partners, setPartners] = useState<any[]>([
+  const [partners, setPartners] = useState<PartnerItem[]>([
     {
       name: 'Apple',
       colorClass:
@@ -201,8 +209,8 @@ export function PartnerLogos() {
       const { fetchShopBanners } = await import('@/features/home/actions/shop-actions');
       const res = await fetchShopBanners('partner_logos');
       if (res?.data?.length > 0) {
-        setPartners(res.data.map((b: any) => ({
-          name: b.title,
+        setPartners(res.data.map((b: Banner) => ({
+          name: b.title || '',
           imageUrl: b.imageUrl,
           link: b.link,
           colorClass: 'bg-white border-slate-100 hover:shadow-sm'

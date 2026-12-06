@@ -1,7 +1,9 @@
 'use client';
 
+import type { Product } from '@/types/product';
+
 interface ProductSpecsProps {
-  product: any;
+  product: Product;
 }
 
 export default function ProductSpecs({ product }: ProductSpecsProps) {
@@ -24,13 +26,16 @@ export default function ProductSpecs({ product }: ProductSpecsProps) {
               },
               {
                 label: 'Ngành hàng',
-                value: product.category?.name || 'Sản phẩm',
+                value:
+                  typeof product.category === 'object' && product.category !== null
+                    ? product.category.name
+                    : 'Sản phẩm',
               },
               {
                 label: 'Màu sắc',
                 value: product.variants
                   ? Array.from(
-                      new Set(product.variants.map((v: any) => v.color)),
+                      new Set(product.variants.map((v) => v.color)),
                     ).join(', ')
                   : 'N/A',
               },
@@ -38,7 +43,7 @@ export default function ProductSpecs({ product }: ProductSpecsProps) {
                 label: 'RAM',
                 value: product.variants
                   ? Array.from(
-                      new Set(product.variants.map((v: any) => v.ram)),
+                      new Set(product.variants.map((v) => v.ram)),
                     ).join(', ')
                   : 'N/A',
               },
@@ -46,7 +51,7 @@ export default function ProductSpecs({ product }: ProductSpecsProps) {
                 label: 'ROM',
                 value: product.variants
                   ? Array.from(
-                      new Set(product.variants.map((v: any) => v.rom)),
+                      new Set(product.variants.map((v) => v.rom)),
                     ).join(', ')
                   : 'N/A',
               },

@@ -3,6 +3,9 @@
 import { useEffect, useState, createContext, useContext } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
+import toast from 'react-hot-toast';
+import type { User as UserType } from '@/types/auth';
+import type { StudentProfile } from '@/types/student';
 import {
   User,
   ShoppingBag,
@@ -17,7 +20,17 @@ import {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
-export const ProfileContext = createContext<any>(null);
+export interface ProfileContextValue {
+  user: UserType | null;
+  setUser: React.Dispatch<React.SetStateAction<UserType | null>>;
+  studentProfile: StudentProfile | null;
+}
+
+export const ProfileContext = createContext<ProfileContextValue>({
+  user: null,
+  setUser: () => {},
+  studentProfile: null,
+});
 
 export default function ProfileLayout({
   children,
@@ -27,32 +40,35 @@ export default function ProfileLayout({
   const router = useRouter();
   const pathname = usePathname();
 
-  const [user, setUser] = useState<any>(null);
-  const [studentProfile, setStudentProfile] = useState<any>(null);
+  const [user, setUser] = useState<UserType | null>(null);
+  const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [avatarUploading, setAvatarUploading] = useState(false);
 
-  const loadProfile = async () => {
-    try {
-      const res = await fetch('/api/auth/me');
-      if (res.status === 401) {
-        router.push('/login');
-        return;
-      }
-      const data = await res.json();
-      if (data.success && data.data) {
-        setUser(data.data.user);
-        setStudentProfile(data.data.studentProfile);
-      }
-    } catch (error) {
-      console.error('Failed to load profile:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadProfile();
+    let cancelled = false;
+    async function loadProfile() {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.status === 401) {
+          router.push('/login');
+          return;
+        }
+        const data = await res.json();
+        if (!cancelled && data.success && data.data) {
+          setUser(data.data.user);
+          setStudentProfile(data.data.studentProfile);
+        }
+      } catch (error) {
+        console.error('Failed to load profile:', error);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    void loadProfile();
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -61,13 +77,13 @@ export default function ProfileLayout({
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      alert('Vui lòng chọn file ảnh hợp lệ');
+      toast.error('Vui lòng chọn file ảnh hợp lệ');
       return;
     }
 
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      alert('Kích thước ảnh tối đa 5MB');
+      toast.error('Kích thước ảnh tối đa 5MB');
       return;
     }
 
@@ -85,11 +101,11 @@ export default function ProfileLayout({
       if (data.success && data.data) {
         setUser(data.data);
       } else {
-        alert(data.message || 'Có lỗi khi upload ảnh');
+        toast.error(data.message || 'Có lỗi khi upload ảnh');
       }
     } catch (error) {
       console.error('Avatar upload error:', error);
-      alert('Lỗi kết nối máy chủ');
+      toast.error('Lỗi kết nối máy chủ');
     } finally {
       setAvatarUploading(false);
     }
@@ -193,7 +209,7 @@ export default function ProfileLayout({
                 </div>
                 <p className='text-[9px] text-slate-400 font-semibold'>
                   Tham gia từ:{' '}
-                  {new Date(user.createdAt).toLocaleDateString('vi-VN')}
+                  {user.createdAt ? new Date(user.createdAt).toLocaleDateString('vi-VN') : '---'}
                 </p>
               </div>
             </div>

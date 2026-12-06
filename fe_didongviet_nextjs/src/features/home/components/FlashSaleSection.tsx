@@ -4,10 +4,13 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Zap, ShoppingBag, Star } from 'lucide-react';
 
+import type { FlashSale, FlashSaleProductItem } from '@/types/common';
+import type { Category, Product } from '@/types/product';
+
 interface FlashSaleSectionProps {
-  loading: boolean;
-  flashSaleCampaign: any;
-  flashSaleProducts: any[];
+  loading?: boolean;
+  flashSaleCampaign: FlashSale | null;
+  flashSaleProducts: FlashSaleProductItem[];
 }
 
 // Chuẩn hóa định dạng hiển thị tiền tệ VNĐ
@@ -133,25 +136,29 @@ export default function FlashSaleSection({
         ) : (
           <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 relative z-10'>
             {flashSaleProducts.map((item) => {
-              const p = item.product;
-              if (!p) return null;
+              if (!item.product || typeof item.product === 'string') return null;
+              const p: Product = item.product;
+              const catSlug =
+                typeof p.category === 'object' && p.category !== null
+                  ? (p.category as Category).slug || 'dien-thoai'
+                  : 'dien-thoai';
 
               const minPrice = p.priceRange?.min || 0;
-              const activeVariant = p.variants?.[0] || {};
-              const originalPrice = activeVariant?.price || minPrice;
-              const salePrice = item.flashSalePrice || originalPrice;
-              const percentOff = Math.round(
-                ((originalPrice - salePrice) / originalPrice) * 100,
-              );
+              const activeVariant = p.variants?.[0];
+              const originalPrice = Number(activeVariant?.price ?? minPrice);
+              const salePrice = Number(item.flashSalePrice || originalPrice);
+              const percentOff = originalPrice > 0
+                ? Math.round(((originalPrice - salePrice) / originalPrice) * 100)
+                : 0;
 
-              const soldCount = item.soldCount || 0;
-              const totalStock = item.flashSaleStock || 10;
+              const soldCount = item.soldCount ?? item.sold ?? 0;
+              const totalStock = item.flashSaleStock ?? item.quantity ?? 10;
               const percentSold = Math.min(Math.round((soldCount / totalStock) * 100), 100);
 
               return (
                 <Link
                   key={p._id}
-                  href={`/${p.category?.slug || 'dien-thoai'}/${p.slug}`}
+                  href={`/${catSlug}/${p.slug}`}
                   className='bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-800 rounded-xl p-3 flex flex-col justify-between space-y-3 hover:shadow-xl hover:-translate-y-0.5 transition-all group relative overflow-hidden'
                 >
                   {percentOff > 0 && (

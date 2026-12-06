@@ -2,9 +2,19 @@
 
 import React from 'react';
 import { X, MapPin, CreditCard, ShoppingBag, DollarSign, Calendar, Truck, Store } from 'lucide-react';
+import type { Order, OrderItem } from '@/types/order';
+
+type OrderDetailData = Order & {
+  discountVoucher?: number;
+  isReceived?: boolean;
+  receivedAt?: string | Date;
+  returnCode?: string;
+  returnReason?: string;
+  returnStatus?: string;
+};
 
 interface OrderDetailModalProps {
-  order: any | null;
+  order: OrderDetailData | null;
   onClose: () => void;
   formatVND: (num: number) => string;
 }
@@ -18,7 +28,7 @@ const ORDER_STATUS_STYLE: Record<string, string> = {
   'Trả hàng/Hoàn tiền': 'bg-orange-50 text-orange-600 border-orange-200 dark:bg-orange-950/20 dark:text-orange-400 dark:border-orange-900',
 };
 
-const formatDate = (dateStr: string) => {
+const formatDate = (dateStr?: string | Date) => {
   if (!dateStr) return 'Chưa cập nhật';
   return new Date(dateStr).toLocaleString('vi-VN', {
     year: 'numeric', month: '2-digit', day: '2-digit',
@@ -121,7 +131,7 @@ export default function OrderDetailModal({ order, onClose, formatVND }: OrderDet
               Sản phẩm mua ({order.orderItems?.length ?? 0})
             </h4>
             <div className='divide-y divide-slate-100 dark:divide-slate-800 border border-slate-100 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-950/20 shadow-2xs'>
-              {order.orderItems?.map((item: any, itemIdx: number) => (
+              {order.orderItems?.map((item: OrderItem, itemIdx: number) => (
                 <div key={itemIdx} className='flex gap-3.5 p-3.5 items-center hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-colors'>
                   <div className='h-12 w-12 rounded-lg border border-slate-100 dark:border-slate-800 flex items-center justify-center p-1 bg-white shrink-0 shadow-3xs'>
                     <img src={item.image && (item.image.startsWith('http') ? item.image : `http://localhost:5000${item.image}`) || '/placeholder-product.png'} alt={item.name} className='h-full w-full object-contain' referrerPolicy='no-referrer' />
@@ -158,22 +168,22 @@ export default function OrderDetailModal({ order, onClose, formatVND }: OrderDet
                 <span>Phí vận chuyển:</span>
                 <span className='font-mono'>{order.shippingPrice > 0 ? `+${formatVND(order.shippingPrice)}` : formatVND(0)}</span>
               </div>
-              {order.discountDMember > 0 && (
+              {(order.discountDMember ?? 0) > 0 && (
                 <div className='flex justify-between text-green-600 dark:text-green-400'>
                   <span>Voucher giảm giá (DMember):</span>
-                  <span className='font-mono'>-{formatVND(order.discountDMember)}</span>
+                  <span className='font-mono'>-{formatVND(order.discountDMember ?? 0)}</span>
                 </div>
               )}
-              {order.discountVoucher > 0 && (
+              {(order.discountVoucher ?? 0) > 0 && (
                 <div className='flex justify-between text-green-600 dark:text-green-400'>
                   <span>Mã giảm giá (Voucher):</span>
-                  <span className='font-mono'>-{formatVND(order.discountVoucher)}</span>
+                  <span className='font-mono'>-{formatVND(order.discountVoucher ?? 0)}</span>
                 </div>
               )}
-              {order.tradeInBonus > 0 && (
+              {(order.tradeInBonus ?? 0) > 0 && (
                 <div className='flex justify-between text-blue-600 dark:text-blue-400'>
                   <span>Trợ giá Thu cũ đổi mới:</span>
-                  <span className='font-mono'>-{formatVND(order.tradeInBonus)}</span>
+                  <span className='font-mono'>-{formatVND(order.tradeInBonus ?? 0)}</span>
                 </div>
               )}
               <div className='flex justify-between border-t border-slate-200 dark:border-slate-700 pt-2.5 font-black text-sm'>

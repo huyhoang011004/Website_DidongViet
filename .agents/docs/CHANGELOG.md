@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-07] - Plan 8: Tối ưu Storefront `fe_didongviet_nextjs` (RSC, SEO, Diệt `any` & Tách File > 300 Dòng)
+- **Strict Types & Server Services (`T1`):** Chuẩn hóa interfaces tại `src/types/` (`common.d.ts`, `product.d.ts`, `order.d.ts`, `auth.d.ts`, `contact.d.ts`, `voucher.d.ts`), dựng `src/lib/server-fetch.ts` và các RSC services (`home.service.ts`, `category.service.ts`, `product.service.ts`, `blog.service.ts`, `voucher.service.ts`) với `next: { revalidate, tags }` tương thích `POST /api/revalidate`.
+- **Public RSC & SEO (`T2`, `T3`, `T4`):** Chuyển `app/(shop)/page.tsx`, `(category)/trade-in/page.tsx`, `[categorySlug]/page.tsx`, `[productSlug]/page.tsx`, `blogs/page.tsx`, `blogs/[slug]/page.tsx`, `vouchers/page.tsx`, `contact/page.tsx` sang Server Components + `metadata`/`generateMetadata` + `<Suspense>`, đẩy tương tác xuống `*Client.tsx`; tách `ProductSection.tsx`, `trade-in/page.tsx`, `ProductInfo.tsx`, `ProductReviews.tsx`, `contact/page.tsx` xuống `< 250` dòng.
+- **Cart, Checkout, Profile & Orders (`T5`, `T6`, `T7`):** Tách `cart/page.tsx`, `CartItem.tsx`, `useCheckoutState.ts`, `checkout/page.tsx`, `AddressModal.tsx`, `StudentProfileTab.tsx`, `useInfo.ts` (gỡ `useCheckout.ts` dead code); thay toàn bộ `window.alert/confirm` bằng `toast` + `Dialog`; hỗ trợ `GET /api/v1/settings/public` tự chọn `defaultBranchId` & ẩn `BranchSelector` khi `multiBranchEnabled = false`; bỏ `parseFloat` tại `checkout/success/page.tsx:70`.
+- **Chatbot & Lint Lock (`T8`):** Tách `app/api/chatbot/route.ts` sang `src/features/chatbot/server/*`; loại bỏ toàn bộ `any` toàn `fe_didongviet_nextjs` và khóa `'@typescript-eslint/no-explicit-any': 'error'` trong `eslint.config.mjs`.
+- **Verify & Independent Review Gate (`T9`):** `pnpm lint` (0 errors), `pnpm typecheck` (0 errors), `pnpm test` (10/10 pass), `pnpm build` (exit 0); toàn bộ file nghiệp vụ `< 300` dòng (chỉ `components/ui/sidebar.tsx` của shadcn); Independent Reviewer (`Gemini 4 Hydrogen - High`) trả về **`APPROVED`** sau khi xử lý 3 blockers (`R1`–`R3`).
+
 ## [2026-12-07] - Fix Review 7 (R1–R5) trên `fe_didongviet_nextjs`
 - Bảo mật `POST /api/revalidate` (`src/app/api/revalidate/route.ts`, `src/lib/revalidate.ts`): kiểm tra `x-revalidate-secret` bằng `crypto.timingSafeEqual` trước khi parse JSON body và bắt buộc `paths` bắt đầu bằng `/` (kèm 2 test hồi quy, **10/10 tests pass**).
 - Sửa 4 lỗi `react-hooks/set-state-in-effect` trên các file Plan 7 (`header.tsx`, `HeaderSearch.tsx`, `useChatbot.ts`) bằng `useSyncExternalStore` / `requestAnimationFrame` / event handler `toggleChat` (đạt 0 lỗi lint trên toàn bộ file Plan 7; còn 38 lỗi baseline ở `(shop)` chuyển sang Plan 8).

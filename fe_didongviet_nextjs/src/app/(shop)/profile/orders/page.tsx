@@ -1,6 +1,7 @@
 'use client';
 
 import { useOrders } from '@/features/orders/hooks/useOrders';
+import type { Order } from '@/types/order';
 import OrderTabs from '@/features/orders/components/OrderTabs';
 import OrderCard from '@/features/orders/components/OrderCard';
 import OrderDetailModal from '@/features/orders/components/OrderDetailModal';
@@ -184,7 +185,7 @@ export default function ProfileOrdersPage() {
         </div>
       ) : (
         <div className='space-y-4'>
-          {filteredOrders.map((order: any, idx: number) => (
+          {filteredOrders.map((order: Order, idx: number) => (
             <OrderCard
               key={order._id || idx}
               order={order}

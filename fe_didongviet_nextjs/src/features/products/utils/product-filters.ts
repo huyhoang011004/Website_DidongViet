@@ -1,8 +1,21 @@
-export const filterIphoneProducts = (products: any[]) => {
+import type { Category, Product } from '@/types/product';
+
+function getCategoryMeta(product: Product): { name: string; slug: string } {
+  if (typeof product.category === 'object' && product.category !== null) {
+    const cat = product.category as Category;
+    return {
+      name: cat.name?.toLowerCase() ?? '',
+      slug: cat.slug?.toLowerCase() ?? '',
+    };
+  }
+  return { name: '', slug: '' };
+}
+
+export const filterIphoneProducts = (products: Product[]): Product[] => {
   return products.filter((p) => p.name.toLowerCase().includes('iphone'));
 };
 
-export const filterSamsungProducts = (products: any[]) => {
+export const filterSamsungProducts = (products: Product[]): Product[] => {
   return products.filter((p) => {
     const isSamsung = p.brand?.toLowerCase() === 'samsung';
     const name = p.name?.toLowerCase() || '';
@@ -11,11 +24,10 @@ export const filterSamsungProducts = (products: any[]) => {
   });
 };
 
-export const filterOppoXiaomiProducts = (products: any[]) => {
+export const filterOppoXiaomiProducts = (products: Product[]): Product[] => {
   return products.filter((p) => {
     const brand = p.brand?.toLowerCase() || '';
-    const catName = p.category?.name?.toLowerCase() || '';
-    const catSlug = p.category?.slug?.toLowerCase() || '';
+    const { name: catName, slug: catSlug } = getCategoryMeta(p);
     const name = p.name?.toLowerCase() || '';
 
     const isTargetBrand =
@@ -27,7 +39,6 @@ export const filterOppoXiaomiProducts = (products: any[]) => {
 
     if (!isTargetBrand) return false;
 
-    // Loại bỏ toàn bộ các sản phẩm không phải điện thoại
     const isExcluded =
       name.includes('robot') ||
       name.includes('lọc không khí') ||
@@ -58,10 +69,9 @@ export const filterOppoXiaomiProducts = (products: any[]) => {
   });
 };
 
-export const filterIpadTabletProducts = (products: any[]) => {
+export const filterIpadTabletProducts = (products: Product[]): Product[] => {
   return products.filter((p) => {
-    const catName = p.category?.name?.toLowerCase() || '';
-    const catSlug = p.category?.slug?.toLowerCase() || '';
+    const { name: catName, slug: catSlug } = getCategoryMeta(p);
     const name = p.name?.toLowerCase() || '';
     return (
       catName.includes('tablet') ||
@@ -74,10 +84,9 @@ export const filterIpadTabletProducts = (products: any[]) => {
   });
 };
 
-export const filterMacbookLaptopProducts = (products: any[]) => {
+export const filterMacbookLaptopProducts = (products: Product[]): Product[] => {
   return products.filter((p) => {
-    const catName = p.category?.name?.toLowerCase() || '';
-    const catSlug = p.category?.slug?.toLowerCase() || '';
+    const { name: catName, slug: catSlug } = getCategoryMeta(p);
     const name = p.name?.toLowerCase() || '';
     return (
       (catName.includes('laptop') ||
@@ -92,13 +101,13 @@ export const filterMacbookLaptopProducts = (products: any[]) => {
   });
 };
 
-export const filterUsedProducts = (products: any[]) => {
+export const filterUsedProducts = (products: Product[]): Product[] => {
   return products.filter((p) => {
     const cond = p.condition?.toLowerCase() || '';
     const name = p.name?.toLowerCase() || '';
-    const catName = p.category?.name?.toLowerCase() || '';
-    const catSlug = p.category?.slug?.toLowerCase() || '';
+    const { name: catName, slug: catSlug } = getCategoryMeta(p);
     return (
+      Boolean(p.isUsed) ||
       cond === 'cũ' ||
       cond === 'likenew' ||
       name.includes('cũ') ||
@@ -108,10 +117,9 @@ export const filterUsedProducts = (products: any[]) => {
   });
 };
 
-export const filterSmartwatchProducts = (products: any[]) => {
+export const filterSmartwatchProducts = (products: Product[]): Product[] => {
   return products.filter((p) => {
-    const catName = p.category?.name?.toLowerCase() || '';
-    const catSlug = p.category?.slug?.toLowerCase() || '';
+    const { name: catName, slug: catSlug } = getCategoryMeta(p);
     return (
       catName.includes('watch') ||
       catSlug.includes('smartwatch') ||
@@ -122,10 +130,9 @@ export const filterSmartwatchProducts = (products: any[]) => {
   });
 };
 
-export const filterAccessoryProducts = (products: any[]) => {
+export const filterAccessoryProducts = (products: Product[]): Product[] => {
   return products.filter((p) => {
-    const catName = p.category?.name?.toLowerCase() || '';
-    const catSlug = p.category?.slug?.toLowerCase() || '';
+    const { name: catName, slug: catSlug } = getCategoryMeta(p);
     return (
       catName.includes('phụ kiện') ||
       catSlug.includes('phu-kien') ||
@@ -136,10 +143,9 @@ export const filterAccessoryProducts = (products: any[]) => {
   });
 };
 
-export const filterAudioProducts = (products: any[]) => {
+export const filterAudioProducts = (products: Product[]): Product[] => {
   return products.filter((p) => {
-    const catName = p.category?.name?.toLowerCase() || '';
-    const catSlug = p.category?.slug?.toLowerCase() || '';
+    const { name: catName, slug: catSlug } = getCategoryMeta(p);
     return (
       catName.includes('tai nghe') ||
       catName.includes('loa') ||
@@ -150,10 +156,9 @@ export const filterAudioProducts = (products: any[]) => {
   });
 };
 
-export const filterApplianceProducts = (products: any[]) => {
+export const filterApplianceProducts = (products: Product[]): Product[] => {
   return products.filter((p) => {
-    const catName = p.category?.name?.toLowerCase() || '';
-    const catSlug = p.category?.slug?.toLowerCase() || '';
+    const { name: catName, slug: catSlug } = getCategoryMeta(p);
     return (
       catName.includes('gia dụng') ||
       catSlug.includes('gia-dung') ||

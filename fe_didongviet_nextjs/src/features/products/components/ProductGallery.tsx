@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { ShieldCheck, RotateCw, Truck, BadgeCheck, Play } from 'lucide-react';
+import type { Product } from '@/types/product';
 
 interface ProductGalleryProps {
-  product: any;
+  product: Product;
   activeImage: string;
   setActiveImage: (url: string) => void;
   isLiked: boolean;
@@ -91,7 +92,7 @@ export default function ProductGallery({
         },
       ]
       : []),
-    ...allImages.map((img: any) => ({
+    ...allImages.map((img) => ({
       type: 'image' as const,
       url: getImageUrl(img.url),
       alt: img.alt || product.name,

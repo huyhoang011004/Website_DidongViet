@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Order } from '@/types/order';
 
 interface Tab {
   key: string;
@@ -9,7 +10,7 @@ interface OrderTabsProps {
   tabs: Tab[];
   activeTab: string;
   setActiveTab: (key: string) => void;
-  getFilteredOrders: (key: string) => any[];
+  getFilteredOrders: (key: string) => Order[];
 }
 
 export default function OrderTabs({ tabs, activeTab, setActiveTab, getFilteredOrders }: OrderTabsProps) {

@@ -3,15 +3,17 @@ import { ShieldCheck, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { resolveImageUrl } from '@/lib/utils';
+import type { User } from '@/types/auth';
+import type { StudentProfile } from '@/types/student';
 
 interface ProfileTabProps {
-  user: any;
+  user: User;
   editName: string;
   setEditName: (val: string) => void;
   editPhone: string;
   setEditPhone: (val: string) => void;
   saving: boolean;
-  studentProfile: any;
+  studentProfile: StudentProfile | null;
   onSave: () => void;
   onCancel: () => void;
 }

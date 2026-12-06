@@ -3,6 +3,21 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Loader2, Ticket, Percent, Clock, AlertCircle, Check, HelpCircle } from 'lucide-react';
+import type { VoucherLike } from '@/features/cart/actions/cart-actions';
+
+export interface ApplicableVoucherItem extends VoucherLike {
+  _value?: number | null;
+}
+
+interface VoucherListProps {
+  applicableVouchers: ApplicableVoucherItem[];
+  vouchers: VoucherLike[];
+  bestVoucherCode: string | null;
+  appliedVoucher: VoucherLike | null;
+  onApplyVoucher: (v: VoucherLike) => void;
+  onManualApply: (code: string) => void;
+  loading: boolean;
+}
 
 export default function VoucherList({
   applicableVouchers,
@@ -12,7 +27,7 @@ export default function VoucherList({
   onApplyVoucher,
   onManualApply,
   loading,
-}: any) {
+}: VoucherListProps) {
   const [manual, setManual] = useState('');
 
   const formatVND = (num: number) => {
@@ -24,7 +39,7 @@ export default function VoucherList({
 
   // Lọc các mã không khả dụng
   const nonApplicableVouchers = vouchers.filter(
-    (v: any) => !applicableVouchers.find((av: any) => av.code === v.code)
+    (v) => !applicableVouchers.find((av) => av.code === v.code),
   );
 
   return (
@@ -65,7 +80,7 @@ export default function VoucherList({
 
         {applicableVouchers.length > 0 ? (
           <div className='space-y-2.5 pr-1'>
-            {applicableVouchers.map((v: any) => {
+            {applicableVouchers.map((v) => {
               const isApplied = appliedVoucher && appliedVoucher.code === v.code;
               const isBest = v.code === bestVoucherCode;
 
@@ -129,7 +144,7 @@ export default function VoucherList({
                       </div>
 
                       <div className='text-[10px] text-slate-500 font-semibold leading-snug line-clamp-1'>
-                        {v.title || v.description || `Giảm ngay ${formatVND(v._value)}`}
+                        {v.title || v.description || `Giảm ngay ${formatVND(v._value ?? 0)}`}
                       </div>
 
                       {/* Thông tin hạn dùng & số lượt còn lại */}
@@ -140,11 +155,11 @@ export default function VoucherList({
                         </span>
                         <span className='flex items-center gap-0.5 shrink-0'>
                           <Ticket size={9} />
-                          Còn {typeof v.remainingUserUsage === 'number' ? v.remainingUserUsage : (v.maxUsagePerUser - (v.userUsageCount || 0))}/{v.maxUsagePerUser} lượt
+                          Còn {typeof v.remainingUserUsage === 'number' ? v.remainingUserUsage : ((v.maxUsagePerUser ?? 1) - (v.userUsageCount || 0))}/{v.maxUsagePerUser ?? 1} lượt
                         </span>
-                        {v.minOrderAmount > 0 && (
+                        {(v.minOrderAmount ?? 0) > 0 && (
                           <span className='shrink-0 bg-slate-50 text-slate-500 px-1 py-0.2 rounded border border-slate-100'>
-                            Đơn tối thiểu: {formatVND(v.minOrderAmount)}
+                            Đơn tối thiểu: {formatVND(v.minOrderAmount ?? 0)}
                           </span>
                         )}
                       </div>
@@ -153,12 +168,12 @@ export default function VoucherList({
                     {/* Khối giá trị giảm & nút áp dụng */}
                     <div className='text-right flex flex-col items-end gap-1.5 shrink-0 pl-2'>
                       <div className='text-xs font-black text-didongviet-red font-mono shrink-0'>
-                        -{formatVND(v._value)}
+                        -{formatVND(v._value ?? 0)}
                       </div>
 
                       <button
                         onClick={() => onApplyVoucher(v)}
-                        disabled={isApplied}
+                        disabled={Boolean(isApplied)}
                         className={`text-[9px] font-black px-2.5 py-1 rounded-full border cursor-pointer select-none transition-all duration-150
                           ${isApplied
                             ? 'border-emerald-100 bg-emerald-50 text-emerald-600 cursor-default font-extrabold'
@@ -191,7 +206,7 @@ export default function VoucherList({
           </div>
 
           <div className='space-y-2 pr-1'>
-            {nonApplicableVouchers.slice(0, 3).map((v: any) => (
+            {nonApplicableVouchers.slice(0, 3).map((v) => (
               <div
                 key={v.code}
                 className='relative flex bg-slate-50/50 border border-slate-100/60 rounded-xl overflow-hidden opacity-60'
@@ -214,9 +229,9 @@ export default function VoucherList({
                     <div className='text-[9px] text-slate-400 font-medium line-clamp-1'>
                       {v.title || v.description || 'Chưa đủ điều kiện áp dụng'}
                     </div>
-                    {v.minOrderAmount > 0 && (
+                    {(v.minOrderAmount ?? 0) > 0 && (
                       <div className='text-[8px] text-red-500/80 font-bold'>
-                        Đơn tối thiểu: {formatVND(v.minOrderAmount)}
+                        Đơn tối thiểu: {formatVND(v.minOrderAmount ?? 0)}
                       </div>
                     )}
                   </div>

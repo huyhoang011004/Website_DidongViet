@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { RotateCw, ArrowRight, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+import type { Category, Product } from '@/types/product';
+
 interface TradeInSectionProps {
-  loading: boolean;
-  tradeInProducts: any[];
+  loading?: boolean;
+  tradeInProducts: Product[];
 }
 
 // Chuẩn hóa định dạng hiển thị tiền tệ VNĐ
@@ -77,19 +79,24 @@ export default function TradeInSection({
           >
             {tradeInProducts.map((p) => {
               const minPrice = p.priceRange?.min || 0;
-              const activeVariant = p.variants?.[0] || {};
-              const originalPrice = activeVariant?.price || minPrice;
-              const salePrice = activeVariant?.salePrice || originalPrice;
+              const activeVariant = p.variants?.[0];
+              const originalPrice = Number(activeVariant?.price ?? minPrice);
+              const salePrice = Number(activeVariant?.salePrice ?? originalPrice);
+              const catSlug =
+                typeof p.category === 'object' && p.category !== null
+                  ? (p.category as Category).slug || 'dien-thoai'
+                  : 'dien-thoai';
+              const bonus = p.tradeInBonus ?? 0;
 
               return (
                 <Link
                   key={p._id}
-                  href={`/${p.category?.slug || 'dien-thoai'}/${p.slug}`}
+                  href={`/${catSlug}/${p.slug}`}
                   className='min-w-[160px] sm:min-w-[190px] max-w-[200px] flex-shrink-0 snap-start bg-white border border-blue-100 rounded-xl p-3 flex flex-col justify-between space-y-3 hover:border-blue-400 hover:shadow-md transition-all group relative overflow-hidden'
                 >
-                  {p.tradeInBonus > 0 && (
+                  {bonus > 0 && (
                     <span className='absolute top-2 left-2 z-10 px-1.5 py-0.5 bg-blue-600 text-white text-[9px] font-black rounded-md shadow uppercase'>
-                      +{formatVND(p.tradeInBonus)}
+                      +{formatVND(bonus)}
                     </span>
                   )}
 

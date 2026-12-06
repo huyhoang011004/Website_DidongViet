@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useActionState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -155,13 +157,13 @@ export function ResetPasswordForm({
               </Field>
 
               <FieldDescription className='text-center mt-4'>
-                <a
+                <Link
                   href='/login'
                   className='inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline hover:text-didongviet-red transition-all'
                 >
                   <ArrowLeft size={14} />
                   <span>Quay lại Đăng nhập</span>
-                </a>
+                </Link>
               </FieldDescription>
             </FieldGroup>
           </form>

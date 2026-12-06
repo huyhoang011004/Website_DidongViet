@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { Calendar, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+import type { Blog } from '@/types/blog';
+
 interface BlogSectionProps {
-  loading: boolean;
-  blogs: any[];
+  loading?: boolean;
+  blogs: Blog[];
 }
 
 export default function BlogSection({
@@ -76,7 +78,7 @@ export default function BlogSection({
                   <span className='text-[9px] text-gray-400 font-bold uppercase flex items-center gap-1'>
                     <Calendar size={9} />
                     <span>
-                      {new Date(b.createdAt).toLocaleDateString('vi-VN')}
+                      {b.createdAt ? new Date(b.createdAt).toLocaleDateString('vi-VN') : ''}
                     </span>
                   </span>
                   <span className='font-black text-slate-800 text-xs sm:text-sm group-hover:text-purple-600 block line-clamp-2 leading-snug'>

@@ -1,3 +1,5 @@
+import type { User } from './auth';
+
 export interface Branch {
   _id: string;
   id?: string;
@@ -5,6 +7,7 @@ export interface Branch {
   address: string;
   phone: string;
   managerName?: string;
+  ghnDistrictId?: number;
   isActive?: boolean;
   location?: {
     type: 'Point';
@@ -21,6 +24,7 @@ export interface Category {
   slug?: string;
   parentCategory?: string | Category | null;
   ancestors?: Array<string | Category>;
+  children?: Category[];
   image?: string;
   description?: string;
   brands?: string[];
@@ -43,6 +47,7 @@ export interface ProductVariant {
     stock: number;
   }>;
   sku?: string;
+  storage?: string;
   variantImage?: string | null;
 }
 
@@ -58,14 +63,17 @@ export interface Product {
     _id?: string;
   }>;
   video?: string | null;
-  category: string | any;
+  category: string | Category;
   brand: string;
   description?: string;
   ratingsAverage?: number;
   ratingsCount?: number;
   slug?: string;
+  specifications?: Record<string, string | number | boolean | null | undefined>;
   variants?: ProductVariant[];
   isUsed?: boolean;
+  condition?: string;
+  warrantyPeriod?: string;
   discountDMember?: number;
   tradeInBonus?: number;
   isActive?: boolean;
@@ -81,7 +89,7 @@ export interface Review {
   _id: string;
   id?: string;
   product: string | Product;
-  user: string | any; // Có thể import User từ auth.d.ts
+  user: string | User;
   parentId?: string | Review | null;
   rating?: number;
   content: string;

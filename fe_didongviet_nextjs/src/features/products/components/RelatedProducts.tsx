@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Star, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useState, useRef } from 'react';
 import { fetchRelatedProducts } from '@/features/products/actions/product-detail-actions';
+import type { Category, Product } from '@/types/product';
 
 interface RelatedProductsProps {
   productId: string;
@@ -19,7 +20,7 @@ const formatVND = (num: number) => {
 };
 
 export default function RelatedProducts({ productId, title, isUsed }: RelatedProductsProps) {
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
@@ -35,7 +36,7 @@ export default function RelatedProducts({ productId, title, isUsed }: RelatedPro
         const res = await fetchRelatedProducts(productId, 10, isUsed, []);
         if (res && res.success && res.data) {
           setProducts(res.data);
-          const ids = res.data.map((p: any) => p._id);
+          const ids = res.data.map((p: Product) => p._id);
           setExcludeIds(ids);
           if (res.data.length < 10) {
             setHasMore(false);
@@ -60,7 +61,7 @@ export default function RelatedProducts({ productId, title, isUsed }: RelatedPro
       const res = await fetchRelatedProducts(productId, 5, isUsed, excludeIds);
       if (res && res.success && res.data && res.data.length > 0) {
         setProducts((prev) => [...prev, ...res.data]);
-        const newIds = res.data.map((p: any) => p._id);
+        const newIds = res.data.map((p: Product) => p._id);
         setExcludeIds((prev) => [...prev, ...newIds]);
         if (res.data.length < 5) {
           setHasMore(false);
@@ -149,12 +150,16 @@ export default function RelatedProducts({ productId, title, isUsed }: RelatedPro
       >
         {products.map((p) => {
           const minPrice = p.priceRange?.min || 0;
-          const activeVariant = p.variants?.[0] || {};
-          const originalPrice = activeVariant?.price || minPrice;
-          const salePrice = activeVariant?.salePrice || originalPrice;
-          const percentOff = Math.round(
-            ((originalPrice - salePrice) / originalPrice) * 100,
-          );
+          const activeVariant = p.variants?.[0];
+          const originalPrice = Number(activeVariant?.price ?? minPrice);
+          const salePrice = Number(activeVariant?.salePrice ?? originalPrice);
+          const percentOff = originalPrice > 0
+            ? Math.round(((originalPrice - salePrice) / originalPrice) * 100)
+            : 0;
+          const catSlug =
+            typeof p.category === 'object' && p.category !== null
+              ? (p.category as Category).slug || 'dien-thoai'
+              : 'dien-thoai';
 
           return (
             <div
@@ -189,7 +194,7 @@ export default function RelatedProducts({ productId, title, isUsed }: RelatedPro
                     )}
                   </div>
                   <Link
-                    href={`/${p.category?.slug || 'dien-thoai'}/${p.slug}`}
+                    href={`/${catSlug}/${p.slug}`}
                     className='font-bold text-slate-800 text-[11px] sm:text-xs hover:text-didongviet-red block truncate leading-snug'
                   >
                     {p.name}

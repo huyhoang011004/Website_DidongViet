@@ -67,8 +67,8 @@ function SuccessContent() {
     (paymentMethod === "MOMO" && (momoResultCode === "0" || momoResultCode === ""));
 
   const formatVND = (numStr: string) => {
-    const num = parseFloat(numStr);
-    if (isNaN(num)) return "";
+    const num = Math.round(Number(numStr));
+    if (!Number.isFinite(num)) return "";
     return new Intl.NumberFormat("vi-VN", {
       style: "currency",
       currency: "VND",

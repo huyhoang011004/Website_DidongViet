@@ -13,7 +13,7 @@ export async function POST(
 
     const { productId } = await params;
 
-    let body: any;
+    let body: BodyInit;
     if (isMultipart) {
       body = await request.formData();
     } else {
