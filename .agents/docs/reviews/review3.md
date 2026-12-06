@@ -63,3 +63,50 @@ Chạy trực tiếp trong `be_didongviet_nestjs/` tại commit `605c96b`:
 
 - **Verdict:** **Request changes** (còn 5 phát hiện Major: R1–R5).
 - **Bước tiếp theo:** Chạy `/act` xử lý dứt điểm **R1–R5** (và cân nhắc **R6–R7**), chạy lại đầy đủ bộ verify (`pnpm lint`, `pnpm typecheck`, `pnpm test`, `TZ=UTC pnpm test ...`, `pnpm build`), sau đó chạy `/review plan3` Round 2 để chốt **Approve**.
+
+---
+
+## Round 2 - 2026-12-06
+
+> Reviewed commit: `2b40910` (nhánh `dev`) | Verdict: **Approve**
+
+### 1. Tóm tắt Round 2
+
+- Commit `2b40910` đã xử lý đầy đủ toàn bộ **5 phát hiện Major (R1–R5)** và **2 phát hiện Minor (R6–R7)** từ Round 1, không phát sinh thay đổi ngoài phạm vi `be_didongviet_nestjs/` và `.agents/docs/`.
+- Kiểm chứng lại trên `be_didongviet_nestjs/`: `pnpm lint`, `pnpm typecheck`, `pnpm test` (tăng từ 23 suites / 124 tests lên **25 suites / 142 tests**, pass dưới cả `TZ=UTC`) và `pnpm build` đều pass; 0 `any` trong logic nghiệp vụ, 0 `@InjectModel` ngoài `*.repository.ts`, 0 `console.log`/`TODO`/`parseFloat`/`getHours`/`setHours`, mọi file đều `< 300` dòng (`maxFileLines: 300`).
+- Chỉ còn **2 ghi chú Minor** không chặn release (R8: `CODEBASE_ATLAS.md:26` còn ghi dư `blog.admin.controller.ts`; R9: `product-admin.service.ts` dài 288 dòng và nhánh fallback FFmpeg ở `media.service.ts:180` giữ nguyên byte container gốc khi đổi đuôi `.mp4`).
+
+### 2. Kiểm tra khắc phục R1–R7
+
+| ID | Trạng thái | Bằng chứng xác minh tại `2b40910` |
+| :--- | :--- | :--- |
+| R1 | Đã xử lý | `review-media.util.ts:36-101` nén ảnh/video qua file tạm `${baseName}.tmp.jpg`/`.tmp.mp4` trước khi xóa gốc và `rename`; `media.service.ts:45-70` nhận diện WebM/MKV (EBML), AVI (`RIFF...AVI `) và HEIC (`ftypheic`/`heix`/`hevc`/`mif1`), tách khỏi `isVideoMp4OrMov`. Có unit test tại `review-upload.config.spec.ts:55-110`. |
+| R2 | Đã xử lý | `product-admin.service.ts:168-174` ghép `oldVariant` theo `sku` (`oldVariantBySku.get(v.sku)`); `product-admin.service.ts:188-235` bọc `updateOne`, `upsertInventoryStock` và `deleteInventoriesByProduct` trong `session.withTransaction(...)` và chỉ xóa ảnh cũ sau khi commit. Có test tại `product.admin.service.spec.ts:158-227`. |
+| R3 | Đã xử lý | `blog.controller.ts:34-41` gắn `@UseGuards(OptionalJwtGuard)`; `blog.service.ts:37-47,84-88` và `blog.repository.ts:30` chỉ bỏ lọc `status=PUBLISHED` & `isActive=true` khi `showAll === 'true'` kèm role `ADMIN`/`STAFF`, đồng thời ép `isActive: true` ở `getRelatedBlogs` và `findPublishedBySlugAndIncrementViews`. Có test tại `blog.service.spec.ts:107-153`. |
+| R4 | Đã xử lý | Bổ sung `product-image.service.spec.ts` (159 dòng), mở rộng `product.admin.service.spec.ts` (`updateProduct`, `toggleActive`), `product.service.spec.ts` (`getProductsByCategory`, `getProductBySku`), `review-upload.config.spec.ts`, `inventory-receipt.service.spec.ts` và `inventory.service.spec.ts` (`getProductsByBranch`, `updateProductStock`, `updateLowStockThreshold`, `401/403` guard). |
+| R5 | Đã xử lý | `CODEBASE_ATLAS.md:14-28`, `DATABASE_DICTIONARY.md:16-28`, `srs_sdd/srs_sdd_be.md:3`, `SRS_SDD.md:102` và `CHANGELOG.md:7-10` đã cập nhật đúng tên service/schema mới và trạng thái Plan 3 (còn 1 lỗi typo nhỏ ở R8). |
+| R6 | Đã xử lý | `category.service.ts:62` ném `NotFoundException` nếu `parentCategory` không tồn tại; `inventory-query.service.ts:171-180` và `inventory-receipt.service.ts:48-57` kiểm tra tồn tại `branch`; `stock-receipt.repository.ts:18` dùng `getVnYear()` (`vn-date.helper.ts:56-58`); `inventory-receipt.service.ts:44-100` retry tối đa 3 lần khi gặp lỗi `11000`. |
+| R7 | Đã xử lý | Khai báo `BASE_URL` optional tại `env.validation.ts:21-23` và `.env.example:3`; tách `inventory.service.spec.ts` (272 dòng) và `inventory-receipt.service.spec.ts` (242 dòng) đều `< 300` dòng. |
+
+### 3. Phát hiện mới (Round 2)
+
+| ID | Mức độ | Vị trí (`path:line`) | Vấn đề | Hướng xử lý |
+| :--- | :--- | :--- | :--- | :--- |
+| R8 | Minor | `.agents/docs/CODEBASE_ATLAS.md:26` | Dòng `Blog` liệt kê `blog.controller.ts, blog.admin.controller.ts`, nhưng thực tế trong `be_didongviet_nestjs/src/modules/cms/blog/` (và cả Express) chỉ có `blog.controller.ts`. | Xóa `blog.admin.controller.ts` khỏi cột Controllers ở lần đồng bộ docs tiếp theo. |
+| R9 | Minor | `be_didongviet_nestjs/src/modules/catalog/product/product-admin.service.ts` (288 dòng), `be_didongviet_nestjs/src/common/utils/media.service.ts:178-182` | `product-admin.service.ts` đạt 288 dòng (đạt chuẩn `< 300` dòng của `project.json` nhưng hơi vượt ngưỡng `< 280` dòng nêu trong `plan3.md` T3); ngoài ra khi FFmpeg lỗi với video không phải `.mp4` (vd. `.webm`), `compressVideo` fallback copy raw byte sang file đích để `processReviewVideo` đổi đuôi thành `.mp4`. | Cân nhắc tách helper sync inventory hoặc giữ nguyên nếu chấp nhận ngưỡng `300`; ở fallback FFmpeg nên giữ nguyên phần mở rộng gốc nếu không transcode được. |
+
+### 4. Kết quả Verification (Round 2)
+
+Chạy trực tiếp trong `be_didongviet_nestjs/` tại commit `2b40910`:
+
+| Lệnh | Kết quả | Khớp với báo cáo Executor? |
+| :--- | :--- | :--- |
+| `pnpm lint` | Pass (0 errors, 0 warnings) | Khớp |
+| `pnpm typecheck` | Pass (0 errors) | Khớp |
+| `pnpm test` (bao gồm `TZ=UTC`) | Pass — 25/25 suites, 142/142 tests | Khớp |
+| `pnpm build` | Pass (`nest build`) | Khớp |
+
+### 5. Verdict & Bước tiếp theo
+
+- **Verdict:** **Approve** (0 Blocker, 0 Major, 2 Minor).
+- **Bước tiếp theo:** Plan 3 đạt chuẩn bàn giao; có thể tiến hành `/plan` hoặc `/act` cho Plan 4 (`Sales` & `Analytics`), đồng thời dọn nốt typo `blog.admin.controller.ts` trong `CODEBASE_ATLAS.md:26` ở lần sync docs kế tiếp.

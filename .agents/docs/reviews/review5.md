@@ -55,3 +55,41 @@
 ## 7. Verdict & Bước tiếp theo
 - **Verdict:** **Request changes** (do còn 4 findings Major: R1–R4).
 - **Bước tiếp theo:** Chạy `/act` (hoặc `/fix`) xử lý R1–R4 (và R5 nếu muốn gọn luôn), verify lại `pnpm lint && pnpm typecheck && pnpm test && pnpm build`, sau đó chạy lại `/review plan5` để chốt Round 2.
+
+---
+
+## Round 2 - 2026-12-06
+
+> Base: `6efc20b` (nhánh `dev`) | Verdict: **Approve**
+
+### 1. Tóm tắt
+- Commit `6efc20b` đã xử lý đầy đủ toàn bộ **R1–R5** từ Round 1 và không phát sinh hồi quy hay thay đổi ngoài phạm vi Plan 5.
+- Toàn bộ 4 lệnh verify tại `fe_didongviet_admin/` (`pnpm lint`, `pnpm typecheck`, `pnpm test` — 4 files / 15 tests, `pnpm build`) đều pass với exit code `0`, 0 pattern cấm và 0 file feature/lib vượt 250 dòng.
+- Tài liệu (`CODEBASE_ATLAS.md`, `SRS_SDD.md`, `srs_sdd/srs_sdd_fe_admin.md`, `CHANGELOG.md`) đã đồng bộ với hiện trạng mã nguồn Plan 5.
+
+### 2. Kiểm tra khắc phục R1–R5
+
+| ID (Round 1) | Trạng thái | Xác minh thực tế (`path:line`) |
+| :--- | :--- | :--- |
+| R1 (Major) | Đã khắc phục | [accounts.types.ts:3](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/accounts/accounts.types.ts#L3) & [AccountFilters.tsx:14-18](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/accounts/components/AccountFilters.tsx#L14-L18) chỉ còn `'all' \| 'active' \| 'deleted'`, khớp [admin-account.dto.ts:21-23](file:///root/Website_Didongviet/be_didongviet_nestjs/src/modules/auth-user/account/dto/admin-account.dto.ts#L21-L23). |
+| R2 (Major) | Đã khắc phục | [voucher.schema.ts:103-123](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/vouchers/voucher.schema.ts#L103-L123) dùng `parseVnDateStartOfDay` / `parseVnDateEndOfDay` ([vn-date.ts:52-58](file:///root/Website_Didongviet/fe_didongviet_admin/src/lib/vn-date.ts#L52-L58)); [useVoucher.ts:26,39](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/vouchers/hooks/useVoucher.ts#L26) gọi `toVoucherPayload`; có unit test tại [voucher.schema.spec.ts:63-68](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/vouchers/voucher.schema.spec.ts#L63-L68). |
+| R3 (Major) | Đã khắc phục | Toàn bộ 9 điểm gọi `mutateAsync` ([CreateUserModal.tsx:51-57](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/accounts/modals/CreateUserModal.tsx#L51-L57), [EditUserModal.tsx:88-94](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/accounts/modals/EditUserModal.tsx#L88-L94), [CreateBranchModal.tsx:51-61](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/branches/modals/CreateBranchModal.tsx#L51-L61), [EditBranchModal.tsx:64-74](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/branches/modals/EditBranchModal.tsx#L64-L74), [CreateCategoryModal.tsx:59-74](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/categories/modals/CreateCategoryModal.tsx#L59-L74), [EditCategoryModal.tsx:73-88](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/categories/modals/EditCategoryModal.tsx#L73-L88), [CreateVoucherModal.tsx:51-59](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/vouchers/modals/CreateVoucherModal.tsx#L51-L59), [EditVoucherModal.tsx:77-83](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/vouchers/modals/EditVoucherModal.tsx#L77-L83), [DeleteVoucherModal.tsx:46](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/vouchers/modals/DeleteVoucherModal.tsx#L46)) đều đã bọc `try/catch` hoặc `.catch(() => undefined)`. |
+| R4 (Major) | Đã khắc phục | [CODEBASE_ATLAS.md:49,57](file:///root/Website_Didongviet/.agents/docs/CODEBASE_ATLAS.md#L49) sửa đúng `PlaceholderPage.tsx` và `fetch` API wrapper; [SRS_SDD.md:27,103](file:///root/Website_Didongviet/.agents/docs/SRS_SDD.md#L27) bỏ `Planned`; [srs_sdd_fe_admin.md:3](file:///root/Website_Didongviet/.agents/docs/srs_sdd/srs_sdd_fe_admin.md#L3) và [CHANGELOG.md:18-19](file:///root/Website_Didongviet/.agents/docs/CHANGELOG.md#L18-L19) cập nhật đầy đủ. |
+| R5 (Minor) | Đã khắc phục | [VoucherFormFieldsComponent.tsx](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/vouchers/components/VoucherFormFieldsComponent.tsx) còn 209 dòng sau khi tách [VoucherHssvTiersField.tsx](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/vouchers/components/VoucherHssvTiersField.tsx) (78 dòng); [accounts.schema.ts:3,10,23](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/accounts/accounts.schema.ts#L3) dùng `VN_PHONE_REGEX` khớp [update-profile.dto.ts:13](file:///root/Website_Didongviet/be_didongviet_nestjs/src/modules/auth-user/account/dto/update-profile.dto.ts#L13); [CreateUserModal.tsx:129-131](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/accounts/modals/CreateUserModal.tsx#L129-L131) & [useAccounts.ts:52](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/accounts/hooks/useAccounts.ts#L52) cập nhật thông báo; [BlogTable.tsx:88-89](file:///root/Website_Didongviet/fe_didongviet_admin/src/features/blogs/components/BlogTable.tsx#L88-L89) bọc `flex` trong `<div>` bên trong `<td>`. |
+
+### 3. Phát hiện mới (Round 2)
+- Không phát hiện Blocker, Major hay Minor mới.
+
+### 4. Kết quả Verification (Round 2)
+
+| Lệnh (tại `fe_didongviet_admin/`) | Kết quả | Khớp với báo cáo Executor? |
+| :--- | :--- | :--- |
+| `pnpm lint` | Pass (exit code `0`, `--max-warnings 0`) | Khớp |
+| `pnpm typecheck` | Pass (`tsc --noEmit`, exit code `0`) | Khớp |
+| `pnpm test` | Pass (4 test files: `ProtectedAdminRoute.spec.tsx` 4, `http-client.spec.ts` 5, `auth.store.spec.ts` 1, `voucher.schema.spec.ts` 5 — tổng 15/15 tests pass) | Khớp |
+| `pnpm build` | Pass (`tsc --noEmit && vite build`, exit code `0`) | Khớp |
+| Kiểm tra độ dài file & pattern cấm trong `fe_didongviet_admin/src` | 0 file feature/lib `> 250` dòng (chỉ `ui/dropdown-menu.tsx` 281 và `ui/sidebar.tsx` 702 của `shadcn/ui`); 0 match cho `any`, `@ts-ignore`, `@ts-expect-error`, `console.log`, `TODO`, `FIXME`, `parseFloat`, `window.alert`, `window.confirm`, `react-icons` | Khớp |
+
+### 5. Verdict & Bước tiếp theo
+- **Verdict:** **Approve** (0 Blocker, 0 Major, 0 Minor).
+- **Bước tiếp theo:** Plan 5 đã đạt chuẩn để đóng; có thể tiếp tục sang `/plan` hoặc `/act` cho **Plan 6** (7 module Admin còn lại), hoặc commit/xử lý các thay đổi đang mở của `be_didongviet_nestjs` / `.agents/docs/` trong working tree nếu cần trước khi kéo/đẩy nhánh `dev`.
