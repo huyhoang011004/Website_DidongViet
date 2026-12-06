@@ -99,6 +99,7 @@ sequenceDiagram
 
 ## 5. DOCUMENT HISTORY
 
+- 2026-12-06 - Plan 6 - Chuyển giao & tối ưu 7 module Admin phức tạp (Dashboard, Analytics, Products, Inventory, Orders, FlashSales, Banners) sang fe_didongviet_admin và gắn đủ 14 routes thật + BranchScopeContext.
 - 2026-12-06 - Plan 3 (R1-R7) - Khắc phục xử lý video/magic-bytes Review, đồng bộ variant theo SKU trong transaction Product, bảo vệ Blog showAll, bổ sung test và đồng bộ docs.
 - 2026-12-06 - Plan 5 (R1-R5) - Hoàn thiện xử lý review Plan 5 (đồng bộ Accounts filter & VN phone regex, chuẩn hóa ngày Voucher GMT+7, chống unhandled rejection ở modals, tách VoucherHssvTiersField & đồng bộ docs).
 - 2026-12-06 - Plan 3 - Migrate 10 module Catalog, CMS & Fulfillment sang be_didongviet_nestjs kèm RevalidateService, transaction, Aggregation và bảo mật upload.

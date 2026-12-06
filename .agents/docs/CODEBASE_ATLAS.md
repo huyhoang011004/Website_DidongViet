@@ -46,7 +46,14 @@
 | Route Admin / Path | Component / Page | Feature Module (`src/features/`) | Hooks / Client Store | Quyền |
 | :--- | :--- | :--- | :--- | :--- |
 | `/login` | `LoginPage.tsx` | `features/auth/` | `useAdminAuthStore.ts` | Public |
-| `/` (Dashboard placeholder) | `PlaceholderPage.tsx` | `components/layout/` *(Dashboard chính thức thuộc Plan 6)* | — | `admin`, `staff` |
+| `/` | `DashboardPage.tsx` | `features/dashboard/` | `useDashboardStats`, `recharts` | `admin`, `staff` |
+| `/analytics` | `AnalyticsPage.tsx` | `features/analytics/` | `useAnalyticsData`, `recharts`, `xlsx-js-style` | `admin`, `staff` |
+| `/products` | `ProductsPage.tsx`, `ProductFormModal.tsx` | `features/products/` | `useProducts`, `useQuery`, `useMutation` | `admin`, `staff` |
+| `/inventory` | `InventoryPage.tsx`, `StockReceiptModal.tsx` | `features/inventory/` | `useInventory`, `useQuery`, `useMutation` | `admin`, `staff` |
+| `/orders` | `OrdersPage.tsx`, `OrderDetailModal.tsx` | `features/orders/` | `useOrders`, `html2pdf.js` | `admin`, `staff` |
+| `/flash-sales` | `FlashSalesPage.tsx`, `FlashSaleFormModal.tsx` | `features/flashsales/` | `useFlashSales` | `admin`, `staff` |
+| `/banners` | `BannersPage.tsx`, `BannerFormModal.tsx` | `features/banners/` | `useBanners` | `admin`, `staff` |
+| `/branch/:branchId/*` | Layout scoped & Branch switcher | `BranchScopeContext` | `BranchScopeContext.tsx`, `getVnTodayStr()` | `admin`, `staff` |
 | `/accounts` | `AccountsPage.tsx` | `features/accounts/` | `useQuery`, `useMutation` | `admin` |
 | `/categories` | `CategoriesPage.tsx` | `features/categories/` | `useQuery`, `useMutation` | `admin` |
 | `/branches` | `BranchesPage.tsx` | `features/branches/` | `useQuery`, `useMutation` | `admin` |
@@ -54,5 +61,5 @@
 | `/blogs` | `BlogsPage.tsx` | `features/blogs/` | `useQuery`, `useMutation` | `admin`, `staff` |
 | `/contacts` | `ContactsPage.tsx` | `features/contacts/` | `useQuery`, `useMutation` | `admin`, `staff` |
 | `/student-verifications` | `StudentVerificationsPage.tsx` | `features/student-verifications/` | `useQuery`, `useMutation` | `admin`, `staff` |
-| Core infrastructure | `src/lib/http-client.ts` | Single-flight refresh | `fetch` API wrapper | — |
-| Layout & Routing | `AdminLayout.tsx`, `AdminHeader.tsx`, `AdminSidebar.tsx`, `sidebar-menu.config.ts`, `router.tsx`, `ProtectedAdminRoute.tsx` | `components/layout/`, `app/` | React Router 7 | `admin`, `staff` |
+| Core infrastructure | `src/lib/http-client.ts`, `src/lib/vn-date.ts` | Single-flight refresh | `fetch` API wrapper, `getVnTodayStr()` | — |
+| Layout & Routing | `AdminLayout.tsx`, `AdminHeader.tsx`, `AdminSidebar.tsx`, `sidebar-menu.config.ts`, `router.tsx`, `ProtectedAdminRoute.tsx`, `BranchScopeContext.tsx` | `components/layout/`, `app/`, `contexts/` | React Router 7 | `admin`, `staff` |

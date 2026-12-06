@@ -56,3 +56,7 @@ export function parseVnDateStartOfDay(dateStr: string): Date {
 export function parseVnDateEndOfDay(dateStr: string): Date {
   return new Date(`${dateStr}T23:59:59.999+07:00`);
 }
+
+export function getVnTodayStr(now: Date = new Date()): string {
+  return toVnDateInputValue(now);
+}

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
+import { BranchScopeProvider } from '@/contexts/BranchScopeContext';
+import { useAdminAuthStore } from '@/features/auth/auth.store';
 import { AdminHeader } from './AdminHeader';
 import { AdminSidebar } from './AdminSidebar';
-import { useAdminAuthStore } from '@/features/auth/auth.store';
 
 export function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -35,7 +36,9 @@ export function AdminLayout() {
           setSidebarCollapsed={setSidebarCollapsed}
         />
         <main className="flex-1 min-w-0 p-4 sm:p-6 overflow-x-hidden">
-          <Outlet />
+          <BranchScopeProvider>
+            <Outlet />
+          </BranchScopeProvider>
         </main>
       </div>
     </div>

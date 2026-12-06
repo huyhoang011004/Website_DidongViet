@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-06] - Plan 6: Chuyển giao & tối ưu 7 module Admin phức tạp sang `fe_didongviet_admin`
+- Hoàn thiện 7 module quản trị phức tạp: `dashboard`, `analytics`, `products`, `inventory`, `orders`, `flashsales`, `banners`.
+- Tích hợp biểu đồ `recharts`, xuất Excel `xlsx-js-style`, xuất PDF hóa đơn `html2pdf.js`.
+- Bổ sung `BranchScopeContext`, helper ngày tháng `getVnTodayStr()`, và gắn đầy đủ 14 routes thật (`/`, `/analytics`, `/products`, `/inventory`, `/orders`, `/flash-sales`, `/banners`, `/branch/:branchId/*`, kèm các module trước).
+- Đảm bảo các file code < 260 dòng/file, 0 `any`, 0 `window.alert/confirm`, `vitest` 6/6 files 23/23 tests pass.
+
 ## 2026-12-06 — Plan 3 (R1–R7): Xử lý phát hiện Review Plan 3
 - Sửa `processReviewVideo`/`processReviewImages` dùng file tạm tránh FFmpeg ghi đè chính nó và mở rộng `MediaService.validateMagicBytes` (WebM/AVI/HEIC).
 - Sửa `ProductAdminService.updateProduct` ghép variant theo `sku` và bọc cập nhật `Product` + `Inventory` trong MongoDB transaction.

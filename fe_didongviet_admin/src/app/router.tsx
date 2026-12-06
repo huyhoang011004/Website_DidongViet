@@ -1,13 +1,19 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { AdminLayout } from '@/components/layout/AdminLayout';
-import { PlaceholderPage } from '@/components/layout/PlaceholderPage';
 import { AccountsPage } from '@/features/accounts';
+import { AnalyticsPage } from '@/features/analytics';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { ProtectedAdminRoute } from '@/features/auth/ProtectedAdminRoute';
+import { BannersPage } from '@/features/banners';
 import { BlogsPage } from '@/features/blogs';
 import { BranchesPage } from '@/features/branches';
 import { CategoriesPage } from '@/features/categories';
 import { ContactsPage } from '@/features/contacts';
+import { DashboardPage } from '@/features/dashboard';
+import { FlashSalePage } from '@/features/flashsales';
+import { InventoryPage } from '@/features/inventory';
+import { OrdersPage } from '@/features/orders';
+import { ProductsPage } from '@/features/products';
 import { StudentVerificationsPage } from '@/features/student-verifications';
 import { VouchersPage } from '@/features/vouchers';
 
@@ -22,70 +28,34 @@ export const router = createBrowserRouter([
       {
         element: <AdminLayout />,
         children: [
+          { path: '/', element: <DashboardPage /> },
+          { path: '/orders', element: <OrdersPage /> },
+          { path: '/inventory', element: <InventoryPage /> },
+          { path: '/student-verifications', element: <StudentVerificationsPage /> },
+          { path: '/blogs', element: <BlogsPage /> },
+          { path: '/contacts', element: <ContactsPage /> },
+          { path: '/branch/:branchId/dashboard', element: <DashboardPage /> },
+          { path: '/branch/:branchId/orders', element: <OrdersPage /> },
+          { path: '/branch/:branchId/inventory', element: <InventoryPage /> },
+          { path: '/branch/:branchId/blogs', element: <BlogsPage /> },
+          { path: '/branch/:branchId/contacts', element: <ContactsPage /> },
           {
-            path: '/',
-            element: (
-              <PlaceholderPage
-                title="Tổng quan Hệ thống"
-                description="Dashboard thống kê tổng quan sẽ được hoàn thiện ở Plan 6."
-              />
-            ),
-          },
-          {
-            path: '/orders',
-            element: <PlaceholderPage title="Quản lý Đơn hàng" />,
-          },
-          {
-            path: '/inventory',
-            element: <PlaceholderPage title="Quản lý Tồn kho" />,
-          },
-          {
-            path: '/student-verifications',
+            path: '/branch/:branchId/student-verifications',
             element: <StudentVerificationsPage />,
-          },
-          {
-            path: '/blogs',
-            element: <BlogsPage />,
-          },
-          {
-            path: '/contacts',
-            element: <ContactsPage />,
           },
           {
             element: <ProtectedAdminRoute isAdminOnly />,
             children: [
-              {
-                path: '/analytics',
-                element: <PlaceholderPage title="Doanh thu & Phân tích" />,
-              },
-              {
-                path: '/products',
-                element: <PlaceholderPage title="Quản lý Sản phẩm" />,
-              },
-              {
-                path: '/vouchers',
-                element: <VouchersPage />,
-              },
-              {
-                path: '/flashsales',
-                element: <PlaceholderPage title="Quản lý Flash Sale" />,
-              },
-              {
-                path: '/banners',
-                element: <PlaceholderPage title="Quản lý Banner" />,
-              },
-              {
-                path: '/categories',
-                element: <CategoriesPage />,
-              },
-              {
-                path: '/branches',
-                element: <BranchesPage />,
-              },
-              {
-                path: '/accounts',
-                element: <AccountsPage />,
-              },
+              { path: '/analytics', element: <AnalyticsPage /> },
+              { path: '/branch/:branchId/analytics', element: <AnalyticsPage /> },
+              { path: '/branch/:branchId/staff', element: <AccountsPage /> },
+              { path: '/products', element: <ProductsPage /> },
+              { path: '/vouchers', element: <VouchersPage /> },
+              { path: '/flashsales', element: <FlashSalePage /> },
+              { path: '/banners', element: <BannersPage /> },
+              { path: '/categories', element: <CategoriesPage /> },
+              { path: '/branches', element: <BranchesPage /> },
+              { path: '/accounts', element: <AccountsPage /> },
             ],
           },
         ],

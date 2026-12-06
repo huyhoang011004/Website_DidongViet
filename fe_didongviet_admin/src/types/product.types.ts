@@ -38,6 +38,7 @@ export interface ProductVariant {
   color: string;
   ram?: string;
   rom?: string;
+  importPrice?: number | string;
   price: number | string;
   salePrice?: number | string;
   inventory?: Array<{
