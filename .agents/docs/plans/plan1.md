@@ -7,7 +7,7 @@
 - **Mục tiêu:** Chuyển `.agents/` từ template sang cấu hình thực tế của dự án Di Động Việt, gỡ bỏ hệ thống rule cũ `.clinerules/` & `.clineignore` gây xung đột, tạo nhánh `dev` từ `main` và dựng đầy đủ 4 trụ cột tài liệu + `srs_sdd/` theo mô hình monorepo.
 - **Out of scope:** Không sửa mã nguồn `be_didongviet_expressjs/` hay `fe_didongviet_nextjs/`.
 - **Files ảnh hưởng:**
-  - `.agents/project.json` (edit) — điền 4 apps (`fe-shop`, `fe-admin`, `be-nestjs`, `be-express`), `npm`, `mongodb/mongoose`, bật `codeGuards`.
+  - `.agents/project.json` (edit) — điền 4 apps (`fe-shop`, `fe-admin`, `be-nestjs`, `be-express`), `pnpm`, `mongodb/mongoose`, bật `codeGuards`.
   - `.agents/rules/project-context.md`, `stack-frontend-web.md`, `stack-backend-nestjs.md` (edit) — điền domain, bất biến hệ thống, chuẩn `radix-nova`, chuẩn NestJS.
   - `.agents/docs/SRS_SDD.md`, `DATABASE_DICTIONARY.md`, `CODEBASE_ATLAS.md`, `CHANGELOG.md`, `srs_sdd/srs_sdd_be.md`, `srs_sdd/srs_sdd_fe_shop.md`, `srs_sdd/srs_sdd_fe_admin.md` (edit/add).
   - `.clinerules/*`, `.clineignore` (delete) — loại bỏ rule cũ mâu thuẫn (`snake-case`, `shared/`, schema cũ 15 collections).
@@ -39,4 +39,4 @@
 
 ## Changelog
 
-- 2026-12-06: Khởi tạo và hoàn tất Plan 1.
+- 2026-12-06: Cập nhật `packageManager: "pnpm"`, xóa `flash.json` & `.next/` ở root, kiểm tra phiên bản nâng cấp an toàn cho Plan 2–8.

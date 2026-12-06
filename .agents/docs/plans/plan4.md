@@ -51,15 +51,15 @@
 - [ ] T4: `be_didongviet_nestjs/src/modules/sales/payment/**` - **[Spec-locked Test]** Migrate `MoMoGatewayService`, `VnPayGatewayService`, `PaymentService`, `PaymentController`, DTOs; viết `payment-security.spec.ts` kiểm chứng: (a) Return URL không bao giờ tự set `isPaid=true` khi sai/thiếu chữ ký HMAC, (b) MoMo IPN reject khi `amount !== order.totalPrice` và idempotent khi gọi 2 lần, (c) `formatVnPayDate` đúng GMT+7 dưới `TZ=UTC` - Depends on: T3
 - [ ] T5: `be_didongviet_nestjs/src/modules/analytics/**` - **[Spec-locked Test]** Tách `analytics.service.js` (851 dòng) sang `AnalyticsRepository`, `RevenueAnalyticsService`, `StockAnalyticsService`, `AnalyticsController`, `QueryAnalyticsDto`; toàn bộ khóa `@Roles('admin')`; thay `setHours` & date string parsing bằng `VnDateHelper` (`+07:00`) - Tiêu chí: `analytics.service.spec.ts` pass dưới `TZ=UTC`, mỗi file `< 280` dòng - Depends on: T3
 - [ ] T6: `be_didongviet_nestjs/src/app.module.ts` & `be_didongviet_nestjs/test/testcases-parity.e2e-spec.ts` - Đăng ký `SalesModule`, `AnalyticsModule`; viết bộ test kiểm chứng đủ 30 kịch bản `TESTCASES.md` (TC01–TC30) - Tiêu chí: 30/30 kịch bản đạt kỳ vọng (trừ các case lỗi bảo mật đã siết chặt thì cập nhật rõ ghi chú trong test) - Depends on: T4, T5
-- [ ] T7: Verify tổng thể Plan 4 & Independent Review Gate - Chạy `npm run lint && npm run typecheck && npm run test && npm run build` tại `be_didongviet_nestjs/`; kiểm tra không còn `parseFloat` trong `modules/sales` hay `modules/analytics` (guard.js `forbidParseFloatDirs`), 0 `any`, 0 file > 300 dòng; mở Reviewer Gate (`opus` hoặc `hydrogen-high`) review toàn bộ nhánh Auth/Payment/Order; cập nhật `.agents/docs/` - Depends on: T6
+- [ ] T7: Verify tổng thể Plan 4 & Independent Review Gate - Chạy `pnpm lint && pnpm typecheck && pnpm test && pnpm build` tại `be_didongviet_nestjs/`; kiểm tra không còn `parseFloat` trong `modules/sales` hay `modules/analytics` (guard.js `forbidParseFloatDirs`), 0 `any`, 0 file > 300 dòng; mở Reviewer Gate (`opus` hoặc `hydrogen-high`) review toàn bộ nhánh Auth/Payment/Order; cập nhật `.agents/docs/` - Depends on: T6
 
 ## 4. Verification & Testing
 
 - Lệnh kiểm chứng trong `be_didongviet_nestjs/`:
-  - `npm run lint`
-  - `npm run typecheck`
-  - `npm run test` (và `TZ=UTC npm run test`)
-  - `npm run build`
+  - `pnpm lint`
+  - `pnpm typecheck`
+  - `pnpm test` (và `TZ=UTC pnpm test`)
+  - `pnpm build`
 - `[Spec-locked Test]` bắt buộc:
   - Test tạo đơn với `discountVoucher: 99999999` từ client -> tổng tiền đơn phải tính theo giá DB.
   - Test concurrent `Promise.all` 2 đơn hàng giành 1 máy cuối cùng trong kho / 1 suất FlashSale -> 1 thành công, 1 rollback.
@@ -73,4 +73,4 @@
 
 ## Changelog
 
-- 2026-12-06: Khởi tạo `plan4.md` chi tiết cho `Gemini 4 Hydrogen (Medium)`.
+- 2026-12-06: Khởi tạo `plan4.md` chi tiết cho `Gemini 4 Hydrogen (Medium)`; cập nhật lệnh verify sang `pnpm`.

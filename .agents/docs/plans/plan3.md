@@ -54,15 +54,15 @@
 - [ ] T6: `be_didongviet_nestjs/src/modules/cms/contact/**` & `review/**` - Migrate `Contact` (`soft-delete` chỉ cho `staff/admin` hoặc chủ phiếu `contact.user`) và `Review` (bắt buộc check `order.user === req.user._id`, nén ảnh/video qua `MediaService`, bảo toàn static hook tính `ratingsAverage`/`ratingsCount`) - Tiêu chí: `review.service.spec.ts` & `contact.service.spec.ts` pass - Depends on: T3
 - [ ] T7: `be_didongviet_nestjs/src/modules/fulfillment/branch/**` & `ghn/**` - Migrate `Branch` (`2dsphere` index, `ParseObjectIdPipe` cho `/:id/inventory`, không cho xóa branch còn inventory nếu có ràng buộc an toàn) và `GHN` (`GhnService` + DTOs cho `/fee`, `/districts`, `/wards`, `/order/:orderCode` có timeout 5s) - Tiêu chí: `branch.service.spec.ts` & `ghn.service.spec.ts` pass - Depends on: T1
 - [ ] T8: `be_didongviet_nestjs/src/modules/fulfillment/inventory/**` - **[Spec-locked Test]** Migrate `Inventory` & `StockReceipt` thành `InventoryRepository`, `StockReceiptRepository`, `InventoryQueryService`, `InventoryReceiptService`, `InventoryController`; khóa toàn bộ endpoints với `@Roles('admin', 'staff')`; viết Aggregation phân trang cho `low-stock` & `out-of-stock` (không load full Product vào RAM); bọc `createStockReceipt` & `cancelStockReceipt` trong transaction - Tiêu chí: `inventory.service.spec.ts` pass (kèm test `401/403` cho role `user`) - Depends on: T3, T7
-- [ ] T9: `be_didongviet_nestjs/src/app.module.ts` & Verify tổng thể Plan 3 - Import `CatalogModule`, `CmsModule`, `FulfillmentModule`; chạy `npm run lint && npm run typecheck && npm run test && npm run build`; kiểm tra 0 file > 300 dòng, 0 `any`, 0 `@InjectModel` ngoài `*.repository.ts`; cập nhật `.agents/docs/` - Depends on: T4, T5, T6, T8
+- [ ] T9: `be_didongviet_nestjs/src/app.module.ts` & Verify tổng thể Plan 3 - Import `CatalogModule`, `CmsModule`, `FulfillmentModule`; chạy `pnpm lint && pnpm typecheck && pnpm test && pnpm build`; kiểm tra 0 file > 300 dòng, 0 `any`, 0 `@InjectModel` ngoài `*.repository.ts`; cập nhật `.agents/docs/` - Depends on: T4, T5, T6, T8
 
 ## 4. Verification & Testing
 
 - Lệnh kiểm chứng trong `be_didongviet_nestjs/`:
-  - `npm run lint`
-  - `npm run typecheck`
-  - `npm run test` (chạy thêm `TZ=UTC npm run test` cho `flash-sale.service.spec.ts`)
-  - `npm run build`
+  - `pnpm lint`
+  - `pnpm typecheck`
+  - `pnpm test` (chạy thêm `TZ=UTC pnpm test` cho `flash-sale.service.spec.ts`)
+  - `pnpm build`
 - `[Spec-locked Test]` trọng yếu:
   - Role `user` gọi bất kỳ endpoint `GET/POST/PUT /api/v1/inventory/*` phải nhận `403`.
   - `POST /api/v1/banners/upload` từ chối user thường (`403`) và file giả mạo MIME/SVG/HTML (`400`).
@@ -75,4 +75,4 @@
 
 ## Changelog
 
-- 2026-12-06: Khởi tạo `plan3.md` chi tiết cho `Gemini 4 Hydrogen (Medium)`.
+- 2026-12-06: Khởi tạo `plan3.md` chi tiết cho `Gemini 4 Hydrogen (Medium)`; cập nhật lệnh verify sang `pnpm`.

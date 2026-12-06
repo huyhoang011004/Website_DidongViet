@@ -36,7 +36,7 @@
 
 ## 3. Implementation Tasks (Checklist)
 
-- [ ] T1: `fe_didongviet_admin/package.json` - Cài `recharts`, `xlsx-js-style`, `html2pdf.js` (+ types nếu cần); kiểm tra `npm run typecheck` - Depends on: none
+- [ ] T1: `fe_didongviet_admin/package.json` - Cài bằng `pnpm add recharts@^3.11 xlsx-js-style html2pdf.js`; kiểm tra `pnpm typecheck` - Depends on: none
 - [ ] T2: `fe_didongviet_admin/src/features/dashboard/**` - Tạo `dashboard.types.ts`, `dashboard.service.ts`, `DashboardPage.tsx`, `components/KpiCardsComponent.tsx`, `ChannelChartsComponent.tsx`, `RealtimeFeedComponent.tsx`, `LeaderboardsComponent.tsx`; dùng `useQuery({ queryKey: ['dashboard-overview'], refetchInterval: 10000 })` - Tiêu chí: mỗi file `< 220` dòng, 0 `any` - Depends on: T1
 - [ ] T3: `fe_didongviet_admin/src/features/analytics/**` - Tạo `analytics.types.ts`, `analytics.service.ts`, `hooks/useAnalytics.ts`, `utils/export-excel.helper.ts`, `utils/export-pdf.helper.ts`, `components/DateRangePickerComponent.tsx`, `DatePresetButtonsComponent.tsx`, `StatsCardsComponent.tsx`, `BusinessChartsComponent.tsx`, `OrderStockGridComponent.tsx`, `AnalyticsPage.tsx` (sửa `date-range-picker:92` sang `getVnTodayStr()`, xóa dead alert) - Tiêu chí: mỗi file `< 260` dòng, test `vn-date` pass - Depends on: T1
 - [ ] T4: `fe_didongviet_admin/src/features/products/**` - **[Spec-locked Test]** Tạo `product.types.ts`, `product.schema.ts` (Zod validate tên, brand, category, giá nguyên >= 0, SKU không rỗng), `product.service.ts`, `hooks/useProductForm.ts` (`useForm` + `useFieldArray` thay `form.querySelector`), `hooks/useProductList.ts`, `components/ProductTableComponent.tsx`, `ProductBasicFieldsComponent.tsx`, `ProductImagesManagerComponent.tsx`, `ProductVariantsManagerComponent.tsx`, `ProductVariantRowComponent.tsx`, `modals/CreateProductModal.tsx`, `EditProductModal.tsx`, `DeleteProductModal.tsx`, `ProductsPage.tsx` - Tiêu chí: mọi file `< 280` dòng, 0 `any`, 0 `parseFloat`, `product.schema.spec.ts` pass - Depends on: T1
@@ -44,15 +44,15 @@
 - [ ] T6: `fe_didongviet_admin/src/features/orders/**` - Tạo `order.types.ts`, `order.service.ts`, `hooks/useOrder.ts`, `components/OrderTableComponent.tsx`, `OrderFiltersComponent.tsx`, `OrderItemsSectionComponent.tsx`, `OrderReturnEvidenceComponent.tsx`, `modals/OrderDetailsModal.tsx` (< 240 dòng), `DeleteOrderModal.tsx`, `OrdersPage.tsx` - Tiêu chí: mỗi file `< 250` dòng, 0 `any` - Depends on: T1
 - [ ] T7: `fe_didongviet_admin/src/features/flashsales/**` - Tách `flashsales/page.tsx` (781 dòng) thành `flashsale.types.ts`, `flashsale.schema.ts`, `flashsale.service.ts`, `hooks/useFlashSale.ts`, `components/FlashSaleTableComponent.tsx`, `FlashSaleProductPickerComponent.tsx`, `modals/FlashSaleFormModal.tsx`, `DeleteFlashSaleModal.tsx`, `FlashSalePage.tsx`; bỏ `confirm()` - Tiêu chí: mỗi file `< 260` dòng, 0 `any` - Depends on: T1
 - [ ] T8: `fe_didongviet_admin/src/features/banners/**` - Tách `banners/page.tsx` (584 dòng) thành `banner.types.ts`, `banner.schema.ts`, `banner.service.ts` (upload ảnh qua `POST /api/v1/banners/upload`), `hooks/useBanner.ts`, `components/BannerSectionGridComponent.tsx`, `modals/BannerFormModal.tsx`, `DeleteBannerModal.tsx`, `BannersPage.tsx`; bỏ `confirm()` - Tiêu chí: mỗi file `< 250` dòng, 0 `any` - Depends on: T1
-- [ ] T9: `fe_didongviet_admin/src/app/router.tsx` & Verify toàn app `fe_didongviet_admin` - Gắn 14 trang thật vào Router; kiểm tra độ dài mọi file `< 300` dòng, 0 `any`, 0 `window.alert/confirm`; chạy `npm run lint && npm run typecheck && npm run test && npm run build`; cập nhật `.agents/docs/CODEBASE_ATLAS.md`, `SRS_SDD.md`, `CHANGELOG.md` - Depends on: T2, T3, T4, T5, T6, T7, T8
+- [ ] T9: `fe_didongviet_admin/src/app/router.tsx` & Verify toàn app `fe_didongviet_admin` - Gắn 14 trang thật vào Router; kiểm tra độ dài mọi file `< 300` dòng, 0 `any`, 0 `window.alert/confirm`; chạy `pnpm lint && pnpm typecheck && pnpm test && pnpm build`; cập nhật `.agents/docs/CODEBASE_ATLAS.md`, `SRS_SDD.md`, `CHANGELOG.md` - Depends on: T2, T3, T4, T5, T6, T7, T8
 
 ## 4. Verification & Testing
 
 - Lệnh kiểm chứng trong `fe_didongviet_admin/`:
-  - `npm run lint`
-  - `npm run typecheck`
-  - `npm run test`
-  - `npm run build`
+  - `pnpm lint`
+  - `pnpm typecheck`
+  - `pnpm test`
+  - `pnpm build`
 - Smoke checklist E2E trên trình duyệt (kèm `be_didongviet_nestjs` đang chạy):
   - Đăng nhập admin -> xem Dashboard -> lọc Analytics & xuất file Excel/PDF không lỗi.
   - Tạo/Sửa sản phẩm nhiều biến thể + upload ảnh; tạo phiếu nhập kho & hủy phiếu qua `AlertDialog`; upload Banner qua BE API -> xác nhận ảnh load từ `uploads/banners/`.
@@ -64,4 +64,4 @@
 
 ## Changelog
 
-- 2026-12-06: Khởi tạo `plan6.md` chi tiết cho `Gemini 4 Hydrogen (Medium)`.
+- 2026-12-06: Khởi tạo `plan6.md` chi tiết cho `Gemini 4 Hydrogen (Medium)`; cập nhật `pnpm` & `recharts@^3.11`.

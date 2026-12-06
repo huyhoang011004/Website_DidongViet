@@ -29,7 +29,7 @@
     "communicationLanguage": "vi-VN",
     "timezone": "Asia/Ho_Chi_Minh"
   },
-  "packageManager": "npm",
+  "packageManager": "pnpm",
   "git": {
     "devBranch": "dev",
     "protectedBranches": ["master", "main"],
@@ -43,12 +43,12 @@
       "stack": "nextjs",
       "port": 3000,
       "verify": {
-        "lint": "npm run lint",
-        "typecheck": "npx tsc --noEmit",
+        "lint": "pnpm lint",
+        "typecheck": "pnpm exec tsc --noEmit",
         "test": "",
-        "build": "npm run build"
+        "build": "pnpm build"
       },
-      "verifyOnStop": "npx tsc --noEmit"
+      "verifyOnStop": "pnpm exec tsc --noEmit"
     },
     {
       "name": "fe-admin",
@@ -56,12 +56,12 @@
       "stack": "react-vite",
       "port": 5173,
       "verify": {
-        "lint": "npm run lint",
-        "typecheck": "npm run typecheck",
-        "test": "npm test",
-        "build": "npm run build"
+        "lint": "pnpm lint",
+        "typecheck": "pnpm typecheck",
+        "test": "pnpm test",
+        "build": "pnpm build"
       },
-      "verifyOnStop": "npm run typecheck"
+      "verifyOnStop": "pnpm typecheck"
     },
     {
       "name": "be-nestjs",
@@ -69,12 +69,12 @@
       "stack": "nestjs",
       "port": 5000,
       "verify": {
-        "lint": "npm run lint",
-        "typecheck": "npm run typecheck",
-        "test": "npm test",
-        "build": "npm run build"
+        "lint": "pnpm lint",
+        "typecheck": "pnpm typecheck",
+        "test": "pnpm test",
+        "build": "pnpm build"
       },
-      "verifyOnStop": "npm run typecheck"
+      "verifyOnStop": "pnpm typecheck"
     },
     {
       "name": "be-express",
@@ -84,7 +84,7 @@
       "verify": {
         "lint": "",
         "typecheck": "",
-        "test": "npm test",
+        "test": "pnpm test",
         "build": ""
       },
       "verifyOnStop": false
