@@ -176,7 +176,7 @@ export default function ShopHomepage() {
           products={getFallbackList(applianceProducts)}
           loading={loading}
           themeColor='amber'
-          viewAllLink='/voucher'
+          viewAllLink='/gia-dung'
           tabs={['Xem tất cả', 'Philips', 'Xiaomi', 'Bear']}
         />
 

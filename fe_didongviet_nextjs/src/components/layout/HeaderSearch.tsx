@@ -54,15 +54,19 @@ export default function HeaderSearch() {
   };
 
   useEffect(() => {
-    if (pathname === '/search') {
-      const params = new URLSearchParams(window.location.search);
-      const q = params.get('q') || '';
-      setSearchValue(q);
-    } else {
-      setSearchValue('');
-      setSuggestions([]);
-      setOpenDropdown(false);
-    }
+    const frameId = requestAnimationFrame(() => {
+      if (pathname === '/search') {
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get('q') || '';
+        setSearchValue(q);
+      } else {
+        setSearchValue('');
+        setSuggestions([]);
+        setOpenDropdown(false);
+      }
+    });
+
+    return () => cancelAnimationFrame(frameId);
   }, [pathname]);
 
   useEffect(() => {

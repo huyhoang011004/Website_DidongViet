@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import {
   Phone,
@@ -31,7 +31,11 @@ interface UserProfile {
 export default function Header() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const [categories, setCategories] = useState<any[]>([]);
 
   // States to control dropdowns externally so we can close them on scroll
@@ -60,7 +64,7 @@ export default function Header() {
       } catch (err) {
         console.error('Failed to load user profile in header:', err);
       } finally {
-        if (loading) setLoading(false);
+        setLoading(false);
       }
     }
 
@@ -83,7 +87,6 @@ export default function Header() {
     fetchProfile();
     fetchCategories();
     useCartStore.getState().fetchCart();
-    setMounted(true);
   }, []);
 
   const handleLogout = async () => {

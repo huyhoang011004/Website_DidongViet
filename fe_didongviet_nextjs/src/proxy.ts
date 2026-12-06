@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getAuthRedirectPath } from '@/lib/auth-guard';
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const sessionToken = request.cookies.get('session_token')?.value;
   const redirectPath = getAuthRedirectPath(
     request.nextUrl.pathname,

@@ -1,7 +1,17 @@
+import { timingSafeEqual } from 'node:crypto';
+
 export interface RevalidateInput {
   providedSecret: string | null;
   expectedSecret: string | undefined;
   body: unknown;
+  revalidatePath: (path: string) => void;
+  revalidateTag: (tag: string, profile: string) => void;
+}
+
+export interface RevalidateRequestInput {
+  providedSecret: string | null;
+  expectedSecret: string | undefined;
+  readBody: () => Promise<unknown>;
   revalidatePath: (path: string) => void;
   revalidateTag: (tag: string, profile: string) => void;
 }
@@ -25,9 +35,26 @@ function isStringArray(value: unknown): value is string[] {
   );
 }
 
+export function isValidRevalidateSecret(
+  providedSecret: string | null,
+  expectedSecret: string | undefined,
+): boolean {
+  const expected = expectedSecret?.trim();
+  if (!expected || !providedSecret) {
+    return false;
+  }
+
+  const providedBuf = Buffer.from(providedSecret, 'utf8');
+  const expectedBuf = Buffer.from(expected, 'utf8');
+  if (providedBuf.byteLength !== expectedBuf.byteLength) {
+    return false;
+  }
+
+  return timingSafeEqual(providedBuf, expectedBuf);
+}
+
 export function executeRevalidate(input: RevalidateInput): RevalidateResult {
-  const expected = input.expectedSecret?.trim();
-  if (!expected || !input.providedSecret || input.providedSecret !== expected) {
+  if (!isValidRevalidateSecret(input.providedSecret, input.expectedSecret)) {
     return {
       status: 401,
       body: { success: false, message: 'Unauthorized' },
@@ -43,10 +70,16 @@ export function executeRevalidate(input: RevalidateInput): RevalidateResult {
 
   const payload = input.body as { paths?: unknown; tags?: unknown };
 
-  if (payload.paths !== undefined && !isStringArray(payload.paths)) {
+  if (
+    payload.paths !== undefined &&
+    (!isStringArray(payload.paths) || payload.paths.some((path) => !path.startsWith('/')))
+  ) {
     return {
       status: 400,
-      body: { success: false, message: 'paths must be a non-empty string array' },
+      body: {
+        success: false,
+        message: 'paths must be a non-empty string array starting with /',
+      },
     };
   }
 
@@ -74,4 +107,33 @@ export function executeRevalidate(input: RevalidateInput): RevalidateResult {
       revalidated: { paths, tags },
     },
   };
+}
+
+export async function handleRevalidateRequest(
+  input: RevalidateRequestInput,
+): Promise<RevalidateResult> {
+  if (!isValidRevalidateSecret(input.providedSecret, input.expectedSecret)) {
+    return {
+      status: 401,
+      body: { success: false, message: 'Unauthorized' },
+    };
+  }
+
+  let body: unknown = null;
+  try {
+    body = await input.readBody();
+  } catch {
+    return {
+      status: 400,
+      body: { success: false, message: 'Invalid JSON body' },
+    };
+  }
+
+  return executeRevalidate({
+    providedSecret: input.providedSecret,
+    expectedSecret: input.expectedSecret,
+    body,
+    revalidatePath: input.revalidatePath,
+    revalidateTag: input.revalidateTag,
+  });
 }

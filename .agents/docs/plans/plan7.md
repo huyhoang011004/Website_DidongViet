@@ -4,7 +4,7 @@
 
 ## 1. Overview & Affected Files
 
-- **Mục tiêu:** Sau khi `fe_didongviet_admin` (Plan 6) hoạt động hoàn chỉnh, dọn sạch toàn bộ code/API/dependencies của Admin ra khỏi `fe_didongviet_nextjs/`, khắc phục các lỗi hạ tầng & bảo mật (`tsconfig.json:33`, `eslint.config.mjs:12`, `middleware.ts`, `api/auth/logout`, `google-login-callback.tsx`, `api/banners/upload`), bổ sung `POST /api/revalidate` cho BE gọi, sửa các link 404 `/category/...` và thay `react-icons` + `window.alert/confirm`.
+- **Mục tiêu:** Sau khi `fe_didongviet_admin` (Plan 6) hoạt động hoàn chỉnh, dọn sạch toàn bộ code/API/dependencies của Admin ra khỏi `fe_didongviet_nextjs/`, khắc phục các lỗi hạ tầng & bảo mật (`tsconfig.json:33`, `eslint.config.mjs:12`, `middleware.ts`/`proxy.ts`, `api/auth/logout`, `google-login-callback.tsx`, `api/banners/upload`), bổ sung `POST /api/revalidate` cho BE gọi, sửa các link 404 `/category/...` và thay `react-icons`. (`window.alert/confirm` trong `(shop)` chuyển sang Plan 8).
 - **Out of scope:** Refactor các trang `(shop)` sang RSC/SEO & tách các file `(shop)` > 300 dòng (thuộc Plan 8).
 - **Affected Files (Track sở hữu độc quyền `fe_didongviet_nextjs/`):**
 
@@ -70,4 +70,4 @@
   - T4: Triển khai `middleware.ts` (`lib/auth-guard.ts`), `api/auth/logout`, `POST /api/revalidate` (`lib/revalidate.ts`) cùng 8/8 Spec-locked Tests pass (`node --test`).
   - T5: Sửa `google-login-callback.tsx` & `actions.ts` gửi raw `idToken`; bỏ `any` trong `features/auth/`.
   - T6: Sửa link `/category/<slug>` ở `(shop)/page.tsx`, `ChatProductCard.tsx`, `useChatbot.ts`.
-  - T7: `pnpm test` (8/8 pass), `pnpm typecheck` (0 errors), `pnpm build` (pass, 42/42 static pages); `pnpm lint` trên toàn app còn 46 lỗi baseline thuộc phạm vi `(shop)` (Plan 8), các file Plan 7 đạt 0 lint errors; đã đồng bộ `CODEBASE_ATLAS.md`, `srs_sdd_fe_shop.md`, `SRS_SDD.md`, `CHANGELOG.md`.
+  - T7: `pnpm test` (10/10 pass sau fix R1–R5), `pnpm typecheck` (0 errors), `pnpm build` (pass, 42/42 static pages); các file Plan 7 đạt **0 lint errors** (toàn app còn 38 lỗi baseline thuộc phạm vi `(shop)` do rule React 19 của `eslint-config-next@^16.5.0`, chuyển xử lý ở Plan 8); đã đồng bộ `CODEBASE_ATLAS.md` (`25` API routes, `proxy.ts`), `srs_sdd_fe_shop.md`, `SRS_SDD.md`, `CHANGELOG.md`.

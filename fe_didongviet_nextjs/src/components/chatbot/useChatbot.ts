@@ -56,21 +56,38 @@ export function useChatbot() {
     const [hasSentFirstMessage, setHasSentFirstMessage] = useState(false);
     const [lastBotContext, setLastBotContext] = useState<{ brand?: string; feature?: string }>({});
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const hasHydratedStorage = useRef(false);
 
-    // Load từ localStorage
+    const createWelcomeMessage = useCallback((): ChatbotMessage => ({
+        id: 'welcome',
+        role: 'bot',
+        content: '👋 Chào bạn! Chào mừng bạn đến với Di Động Việt!\n\nEm là trợ lý ảo, có thể giúp bạn:\n• 🔍 Tìm điện thoại, laptop theo nhu cầu\n• 📜 Tra cứu chính sách bảo hành\n• 🏪 Xem địa chỉ cửa hàng\n• 🚚 Thông tin vận chuyển\n\nBạn cần em hỗ trợ gì ạ?',
+        suggestedButtons: ['Mua điện thoại', 'Mua laptop', 'Chính sách bảo hành', 'Gặp nhân viên'],
+        timestamp: Date.now(),
+    }), []);
+
+    // Load từ localStorage sau mount để tránh SSR hydration mismatch
     useEffect(() => {
-        try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                const parsed = JSON.parse(saved);
-                setMessages(parsed);
-                if (parsed.length > 1) setHasSentFirstMessage(true);
-            }
-        } catch { /* ignore */ }
+        const frameId = requestAnimationFrame(() => {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        setMessages(parsed);
+                        if (parsed.length > 1) setHasSentFirstMessage(true);
+                    }
+                }
+            } catch { /* ignore */ }
+            hasHydratedStorage.current = true;
+        });
+
+        return () => cancelAnimationFrame(frameId);
     }, []);
 
     // Lưu vào localStorage
     useEffect(() => {
+        if (!hasHydratedStorage.current) return;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(messages)); }
         catch { /* ignore */ }
     }, [messages]);
@@ -79,19 +96,6 @@ export function useChatbot() {
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
-
-    // Tin nhắn chào
-    useEffect(() => {
-        if (isOpen && messages.length === 0) {
-            setMessages([{
-                id: 'welcome',
-                role: 'bot',
-                content: '👋 Chào bạn! Chào mừng bạn đến với Di Động Việt!\n\nEm là trợ lý ảo, có thể giúp bạn:\n• 🔍 Tìm điện thoại, laptop theo nhu cầu\n• 📜 Tra cứu chính sách bảo hành\n• 🏪 Xem địa chỉ cửa hàng\n• 🚚 Thông tin vận chuyển\n\nBạn cần em hỗ trợ gì ạ?',
-                suggestedButtons: ['Mua điện thoại', 'Mua laptop', 'Chính sách bảo hành', 'Gặp nhân viên'],
-                timestamp: Date.now(),
-            }]);
-        }
-    }, [isOpen]);
 
     // Lấy chi tiết sản phẩm theo slugs từ backend
     const fetchProductsBySlugs = useCallback(async (slugs: string[]): Promise<ChatbotMessage['products']> => {
@@ -223,7 +227,13 @@ export function useChatbot() {
         sendMessage(buttonText);
     }, [sendMessage, messages, lastBotContext]);
 
-    const toggleChat = useCallback(() => setIsOpen(prev => !prev), []);
+    const toggleChat = useCallback(() => {
+        const nextOpen = !isOpen;
+        if (nextOpen && messages.length === 0) {
+            setMessages([createWelcomeMessage()]);
+        }
+        setIsOpen(nextOpen);
+    }, [isOpen, messages.length, createWelcomeMessage]);
     const clearMessages = useCallback(() => {
         setMessages([]);
         setHasSentFirstMessage(false);

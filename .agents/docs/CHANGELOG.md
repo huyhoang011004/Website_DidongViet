@@ -4,6 +4,11 @@
 
 ---
 
+## [2026-12-07] - Fix Review 7 (R1–R5) trên `fe_didongviet_nextjs`
+- Bảo mật `POST /api/revalidate` (`src/app/api/revalidate/route.ts`, `src/lib/revalidate.ts`): kiểm tra `x-revalidate-secret` bằng `crypto.timingSafeEqual` trước khi parse JSON body và bắt buộc `paths` bắt đầu bằng `/` (kèm 2 test hồi quy, **10/10 tests pass**).
+- Sửa 4 lỗi `react-hooks/set-state-in-effect` trên các file Plan 7 (`header.tsx`, `HeaderSearch.tsx`, `useChatbot.ts`) bằng `useSyncExternalStore` / `requestAnimationFrame` / event handler `toggleChat` (đạt 0 lỗi lint trên toàn bộ file Plan 7; còn 38 lỗi baseline ở `(shop)` chuyển sang Plan 8).
+- Chuyển `src/middleware.ts` sang `src/proxy.ts` (`proxy()`) chuẩn Next.js 16, thêm `"type": "module"` vào `package.json`, sửa `viewAllLink='/gia-dung'` tại `app/(shop)/page.tsx:179`, và đồng bộ `CODEBASE_ATLAS.md` (`25` API routes), `srs_sdd_fe_shop.md`, `plan7.md`.
+
 ## [2026-12-06] - Plan 7: Dọn Admin khỏi `fe_didongviet_nextjs` & Nâng cấp Hạ tầng, Bảo mật, Config
 - Xóa toàn bộ `src/app/admin/**`, `src/features/admin/**`, `src/components/layout/admin/**`, `src/app/api/admin/**`, `src/app/api/analytics/**`, `src/app/api/banners/upload/**`, link `/admin` ở `HeaderUserDropdown.tsx` và 4 file stub rỗng (`features/analytics`, `features/inventory`, `features/core`, `lib/api-client.ts`).
 - Thay toàn bộ `react-icons` bằng `lucide-react` / inline SVG và bỏ `<Label asChild>` bọc `<Link>` trong `header.tsx`.

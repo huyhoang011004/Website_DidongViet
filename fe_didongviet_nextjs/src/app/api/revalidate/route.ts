@@ -1,22 +1,12 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
-import { executeRevalidate } from '@/lib/revalidate';
+import { handleRevalidateRequest } from '@/lib/revalidate';
 
 export async function POST(request: NextRequest) {
-  let body: unknown = null;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json(
-      { success: false, message: 'Invalid JSON body' },
-      { status: 400 },
-    );
-  }
-
-  const result = executeRevalidate({
+  const result = await handleRevalidateRequest({
     providedSecret: request.headers.get('x-revalidate-secret'),
     expectedSecret: process.env.REVALIDATE_SECRET,
-    body,
+    readBody: () => request.json(),
     revalidatePath,
     revalidateTag,
   });
