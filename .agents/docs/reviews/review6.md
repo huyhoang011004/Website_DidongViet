@@ -68,3 +68,37 @@
 
 - **Verdict:** **Request changes** (còn 6 Major: R1–R6 và 3 Minor: R7–R9).
 - **Bước tiếp theo:** Chạy `/act` (hoặc `/fix`) để xử lý tối thiểu 6 finding Major `R1`–`R6` (khuyến nghị xử lý kèm `R7`–`R9` và cập nhật `srs_sdd_fe_admin.md`), sau đó chạy lại `pnpm lint && pnpm typecheck && pnpm test && pnpm build` trực tiếp trong `fe_didongviet_admin` và review Round 2 trước khi sang Plan 7.
+
+## Round 2 - 2026-12-07
+
+> Reviewed: 2026-12-07 | Base: `a1a7da0` (nhánh `dev`) | Verdict: **Approve**
+
+### 1. Tóm tắt
+- Toàn bộ **9 phát hiện (6 Major R1–R6, 3 Minor R7–R9)** từ Round 1 đã được xử lý đầy đủ tại commit `a1a7da0`, không phát sinh lỗi hồi quy hay vi phạm code guard nào (0 `any`, 0 `window.alert/confirm`, 0 `parseFloat`, mọi file sửa đổi `< 260` dòng).
+- Tất cả lệnh kiểm chứng chạy trực tiếp tại `fe_didongviet_admin/` (`pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`) đều pass 100%, trong đó Vitest đạt **11/11 files, 38/38 tests pass**.
+
+### 2. Kiểm chứng xử lý Findings (R1–R9)
+
+| ID | Mức độ | Trạng thái | Kiểm chứng thực tế |
+| :--- | :--- | :--- | :--- |
+| **R1** | Major | **Fixed** | Đã xóa `.eslintrc.cjs`, thêm `eslint.config.js` (ESLint 9 flat config) và sửa `package.json:10` thành `eslint "src/**/*.{ts,tsx}" --max-warnings 0`; chạy `pnpm lint` trực tiếp trên Windows PASS (0 errors, 0 warnings). |
+| **R2** | Major | **Fixed** | Đã thêm `parseVnDateTimeLocal` (`src/lib/vn-date.ts:64-77`) và dùng trong `flashsale.schema.ts:63-64,118-119`, kèm unit test ở `vn-date.spec.ts` & `flashsale.schema.spec.ts`. |
+| **R3** | Major | **Fixed** | `banner.schema.ts:13-24` bắt buộc `imageUrl` tối thiểu 1 ký tự cho mọi `position` (đồng bộ với `CreateBannerDto` ở BE), kèm `banner.schema.spec.ts`. |
+| **R4** | Major | **Fixed** | `order.service.ts:53-110` unwrap `{ items, total, page, limit }` và truyền `page`/`limit`/`status`; `useOrder.ts:14-60` & `OrderTableComponent.tsx` hỗ trợ phân trang server-side, kèm `order.service.spec.ts`. |
+| **R5** | Major | **Fixed** | Đã bổ sung unit test cho `BranchScopeContext.spec.tsx`, `flashsale.schema.spec.ts`, `banner.schema.spec.ts`, `order.service.spec.ts`, `LoginPage.spec.tsx`, `ProtectedAdminRoute.spec.tsx`, `auth.store.spec.ts` và `vn-date.spec.ts`. |
+| **R6** | Major | **Fixed** | `auth.types.ts:10,24`, `ProtectedAdminRoute.tsx:28-55`, `router.tsx:47-50`, `sidebar-menu.config.ts:50`, `AdminSidebar.tsx:99-104`, `BranchScopeContext.tsx:39-62` và `auth.service.ts:37-47` đã hỗ trợ đầy đủ `branch_manager` & unwrap `/accounts/profile`; `CODEBASE_ATLAS.md`, `CHANGELOG.md` và `srs_sdd_fe_admin.md` đã đồng bộ chính xác. |
+| **R7** | Minor | **Fixed** | `analytics.service.ts:70-95` & `useAnalytics.ts:149-158` đã truyền `effectiveBranchId` vào `low-stock`/`old-stock` và chỉ gọi `getBranchRanking` khi `isAdmin`. |
+| **R8** | Minor | **Fixed** | `StockAnalyticsService` (BE commit `b589898`) đã trả `images` trong `topSales`, và `dashboard.types.ts:31` đặt `images?: string[]`. |
+| **R9** | Minor | **Fixed** | `useProductForm.ts:225-239` bổ sung `removeVariant` dịch index `variantFiles`, truyền vào `ProductVariantsManagerComponent.tsx:59`, `CreateProductModal.tsx:75` và `EditProductModal.tsx:82`. |
+
+### 3. Kết quả Verification (Round 2)
+
+| Lệnh (`fe_didongviet_admin/`) | Kết quả | Ghi chú |
+| :--- | :--- | :--- |
+| `pnpm lint` | **PASS** (Exit 0) | 0 errors, 0 warnings (chạy trực tiếp trên Windows) |
+| `pnpm typecheck` | **PASS** (Exit 0) | `tsc --noEmit` sạch |
+| `pnpm test` | **PASS** (**11/11 files, 38/38 tests**) | Tăng +5 files / +15 tests so với Round 1 |
+| `pnpm build` | **PASS** (Exit 0) | `vite build` thành công trong 5.64s |
+
+### 4. Verdict & Bước tiếp theo
+- **Verdict:** **Approve** (0 Blocker, 0 Major, 0 Minor). Plan 6 đạt chuẩn đóng hoàn toàn; sẵn sàng chuyển sang các plan tiếp theo. *(Lưu ý kiểm tra thêm quyền `branch_manager` trên `InventoryController` ở BE khi chạy Smoke E2E live).*

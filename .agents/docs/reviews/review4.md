@@ -63,3 +63,35 @@
 
 - **Verdict:** **Request changes** (4 Major: R1, R2, R3, R4; 3 Minor: R5, R6, R7).
 - **Bước tiếp theo:** Chạy `/act` (hoặc `/fix` theo phạm vi) để xử lý các finding **R1–R4** (và cân nhắc **R5–R7**), chạy lại full verify (`lint`, `typecheck`, `TZ=UTC pnpm test`, `build`), sau đó chạy `/review plan4` Round 2 để chốt Approve.
+
+## Round 2 - 2026-12-07
+
+> Reviewed: 2026-12-07 | Base: `b589898` (nhánh `dev`) | Verdict: **Approve**
+
+### 1. Tóm tắt
+- Toàn bộ **7 phát hiện (4 Major R1–R4, 3 Minor R5–R7)** từ Round 1 đã được xử lý triệt để tại commit `b589898` mà không phát sinh regression hay lỗ hổng mới.
+- Toàn bộ lệnh kiểm chứng tại `be_didongviet_nestjs/` dưới `TZ=UTC` đều pass 100% (**33/33 suites, 179/179 tests**), không có file production mới/sửa đổi nào vượt 300 dòng, và hệ thống tài liệu `.agents/docs/` đã đồng bộ khớp với mã nguồn.
+
+### 2. Kiểm chứng xử lý Findings (R1–R7)
+
+| ID | Mức độ | Trạng thái | Kiểm chứng thực tế |
+| :--- | :--- | :--- | :--- |
+| **R1** | Major | **Fixed** | `payment.service.ts:33-35` đã chặn `OrderStatus.CANCELLED` và `OrderStatus.RETURNED` trong `findPayableOrder`; đã bổ sung test tại `payment-security.spec.ts`. |
+| **R2** | Major | **Fixed** | `order-pricing.service.ts:152-165` đã truyền `params.session` xuống `countUserVoucherUsage`; bổ sung `VoucherUsageSchema` (`voucher-usage.schema.ts`, unique index `{ code: 1, userId: 1 }`), `incrementUserUsageIfAvailable` / `decrementUserUsage` (`voucher.repository.ts:123-204`), gọi trong transaction tạo/hủy đơn (`order-lifecycle.service.ts:109-121,193-197`) và test concurrency/WriteConflict tại `voucher.service.spec.ts`. |
+| **R3** | Major | **Fixed** | `order-lifecycle.service.ts:247-249` ủy quyền `updateOrderToDelivered` trực tiếp về `updateOrderStatus(orderId, { status: OrderStatus.DELIVERED }, scopedBranchId)`. |
+| **R4** | Major | **Fixed** | Đã đồng bộ `CODEBASE_ATLAS.md` (`Order`, `Voucher`), `DATABASE_DICTIONARY.md` (schema paths + `voucherusages`), `order.schema.ts:237` (`{ 'shippingAddress.phone': 1 }`), `SRS_SDD.md` (role `branch_manager`) và `CHANGELOG.md` (`33/33 suites, 179/179 tests`). |
+| **R5** | Minor | **Fixed** | `order-pricing.service.ts:122-126` làm rõ quy tắc `product.discountDMember === 0 ? 0 : Math.max(product.discountDMember ?? 0, tierRate)`. |
+| **R6** | Minor | **Fixed** | `order-return.service.ts:84-150` bọc `try/catch` dọn file upload tạm khi lỗi và kiểm tra `isSafeMediaUrl`; `payment.service.ts:163,187` bổ sung `Types.ObjectId.isValid(orderId)`. |
+| **R7** | Minor | **Fixed** | `cart.repository.ts:78-115` xóa theo `(productId, variantId)` và tính lại tổng tiền; `order-query.service.ts:131` ẩn `flashSaleStock`; `stock-analytics.service.ts:9,94,102,145-159` thêm `MOMO`, bỏ `oldStockCount` khỏi `totalStock`, map `topSales.images`; tách `order-rbac-security.spec.ts` & `testcases-parity.fixtures.ts`. |
+
+### 3. Kết quả Verification (Round 2)
+
+| Lệnh (`be_didongviet_nestjs/`) | Kết quả | Ghi chú |
+| :--- | :--- | :--- |
+| `pnpm lint` | **PASS** (Exit 0) | Không lỗi/cảnh báo |
+| `pnpm typecheck` | **PASS** (Exit 0) | `tsc --noEmit` sạch |
+| `$env:TZ='UTC'; pnpm test` | **PASS** (**33/33 suites, 179/179 tests**) | Tăng +1 suite / +7 tests so với Round 1 |
+| `pnpm build` | **PASS** (Exit 0) | `nest build` thành công |
+
+### 4. Verdict & Bước tiếp theo
+- **Verdict:** **Approve** (0 Blocker, 0 Major, 0 Minor). Plan 4 đạt chuẩn đóng hoàn toàn.
