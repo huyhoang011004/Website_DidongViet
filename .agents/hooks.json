@@ -1,0 +1,25 @@
+{
+  "project-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|read_file|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|view_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node hooks/guard.js",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "project-verify-on-stop": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node hooks/verify-on-stop.js",
+        "timeout": 300
+      }
+    ]
+  }
+}
