@@ -1,6 +1,6 @@
 ---
-trigger: always_on
-description: Quy tắc phân tầng khi nào gọi CLI phụ (opencode, kilocode) và giới hạn phạm vi file CLI phụ được phép đọc.
+trigger: model_decision
+description: Quy chuẩn sử dụng CLI phụ (opencode, kilocode) cho các tác vụ nhỏ, lặp lại hoặc độc lập để tiết kiệm quota model chính (chỉ nạp khi gọi hoặc đánh dấu [Auxiliary CLI]).
 ---
 
 # Quy Chuẩn Sử Dụng CLI Phụ (Auxiliary CLI)
