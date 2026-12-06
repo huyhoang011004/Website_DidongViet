@@ -1,12 +1,13 @@
 import { z } from 'zod';
 
+const VN_PHONE_REGEX = /^(0|\+84)(3|5|7|8|9)[0-9]{8}$/;
+
 export const createAccountSchema = z.object({
   name: z.string().trim().min(2, 'Họ và tên tối thiểu 2 ký tự'),
   phone: z
     .string()
     .trim()
-    .min(9, 'Số điện thoại không hợp lệ')
-    .max(15, 'Số điện thoại tối đa 15 ký tự'),
+    .regex(VN_PHONE_REGEX, 'Số điện thoại Việt Nam không hợp lệ'),
   role: z.enum(['user', 'staff', 'admin']),
   email: z.string().trim().email('Địa chỉ email không hợp lệ'),
   password: z.string().min(6, 'Mật khẩu tối thiểu 6 ký tự'),
@@ -19,8 +20,7 @@ export const editAccountSchema = z.object({
   phone: z
     .string()
     .trim()
-    .min(9, 'Số điện thoại không hợp lệ')
-    .max(15, 'Số điện thoại tối đa 15 ký tự'),
+    .regex(VN_PHONE_REGEX, 'Số điện thoại Việt Nam không hợp lệ'),
   role: z.enum(['user', 'staff', 'admin']),
   email: z.string().trim().email('Địa chỉ email không hợp lệ'),
   address: z.string().optional(),

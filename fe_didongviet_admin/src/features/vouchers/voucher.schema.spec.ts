@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { voucherSchema } from './voucher.schema';
+import { toVoucherPayload, voucherSchema } from './voucher.schema';
 
 describe('voucherSchema (Spec-locked Test)', () => {
   const validBase = {
@@ -58,5 +58,12 @@ describe('voucherSchema (Spec-locked Test)', () => {
       discountValue: 120,
     });
     expect(parsed.success).toBe(false);
+  });
+
+  it('chuẩn hóa startDate và expiryDate theo múi giờ Asia/Ho_Chi_Minh (+07:00)', () => {
+    const parsed = voucherSchema.parse(validBase);
+    const payload = toVoucherPayload(parsed);
+    expect(payload.startDate).toBe('2026-11-30T17:00:00.000Z');
+    expect(payload.expiryDate).toBe('2026-12-31T16:59:59.999Z');
   });
 });

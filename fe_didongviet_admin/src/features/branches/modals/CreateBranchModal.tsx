@@ -49,13 +49,17 @@ export function CreateBranchModal({
   }, [isOpen, reset]);
 
   const handleFormSubmit = async (values: BranchFormValues) => {
-    await onSubmit({
-      name: values.name,
-      address: values.address,
-      phone: values.phone,
-      managerName: values.managerName || undefined,
-      isActive: values.isActive,
-    });
+    try {
+      await onSubmit({
+        name: values.name,
+        address: values.address,
+        phone: values.phone,
+        managerName: values.managerName || undefined,
+        isActive: values.isActive,
+      });
+    } catch {
+      // Lỗi đã được xử lý qua toast trong mutation onError
+    }
   };
 
   return (

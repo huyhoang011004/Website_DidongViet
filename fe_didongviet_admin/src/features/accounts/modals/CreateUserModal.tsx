@@ -49,7 +49,11 @@ export function CreateUserModal({
   }, [isOpen, reset]);
 
   const handleFormSubmit = async (values: CreateAccountFormValues) => {
-    await onSubmit(values);
+    try {
+      await onSubmit(values);
+    } catch {
+      // Lỗi đã được xử lý qua toast trong mutation onError
+    }
   };
 
   return (
@@ -123,8 +127,7 @@ export function CreateUserModal({
           </div>
 
           <p className="text-[10px] text-slate-400 italic bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-lg p-2.5">
-            * Hệ thống sẽ tự động tạo mã OTP kích hoạt và gửi email hướng dẫn về Gmail của tài
-            khoản được tạo ngay khi ấn xác nhận.
+            * Tài khoản do quản trị viên tạo sẽ được kích hoạt trực tiếp để sử dụng ngay.
           </p>
 
           <div className="pt-4 border-t border-slate-100 flex gap-3 justify-end">

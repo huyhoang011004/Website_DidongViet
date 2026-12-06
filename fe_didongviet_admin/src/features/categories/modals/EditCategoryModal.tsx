@@ -74,15 +74,19 @@ export function EditCategoryModal({
           .filter(Boolean)
       : [];
 
-    await onSubmit(selectedCategory._id, {
-      name: values.name,
-      description: values.description || '',
-      parentCategory: values.parentCategory || null,
-      image: values.image || null,
-      brands,
-      displayOrder: Number.isNaN(values.displayOrder) ? 0 : values.displayOrder,
-      isActive: values.isActive,
-    });
+    try {
+      await onSubmit(selectedCategory._id, {
+        name: values.name,
+        description: values.description || '',
+        parentCategory: values.parentCategory || null,
+        image: values.image || null,
+        brands,
+        displayOrder: Number.isNaN(values.displayOrder) ? 0 : values.displayOrder,
+        isActive: values.isActive,
+      });
+    } catch {
+      // Lỗi đã được xử lý qua toast trong mutation onError
+    }
   };
 
   return (

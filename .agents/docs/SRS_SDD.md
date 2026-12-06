@@ -24,7 +24,7 @@ graph TD
 - **Biến môi trường cần thiết (chỉ tên biến từ `.env.example`, không ghi giá trị):**
   - Backend (`be_didongviet_expressjs/.env.example`): `PORT`, `NODE_ENV`, `BASE_URL`, `CLIENT_URL`, `MONGODB_CONNECTION_STRING`, `ACCESS_TOKEN_SECRET`, `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL`, `GMAIL_ADMIN`, `GMAIL_APP_PASSWORD`, `GHN_API_URL`, `GHN_TOKEN`, `GHN_SHOP_ID`, `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`, `MOMO_ENDPOINT`, `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_URL`. *(Đích NestJS `be_didongviet_nestjs/.env.example` đã dùng: `CORS_ORIGINS`, `ADMIN_URL`, `ACCESS_TOKEN_EXPIRES_IN`, `REFRESH_TOKEN_EXPIRES_IN`, `GOOGLE_CLIENT_ID`, `GMAIL_USER`, `GMAIL_PASS`, `EMAIL_FROM_NAME`, `TRUST_PROXY`; dự kiến bổ sung ở Plan 3: `FE_SHOP_REVALIDATE_URL`, `REVALIDATE_SECRET`)*.
   - Frontend Storefront (`fe_didongviet_nextjs/.env.example`): `NEXT_PUBLIC_API_URL`, `NODE_ENV`, `OPENAI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. *(Đích bổ sung `REVALIDATE_SECRET`)*.
-  - Frontend Admin (`fe_didongviet_admin/.env.example` — Planned): `VITE_API_URL`.
+  - Frontend Admin (`fe_didongviet_admin/.env.example`): `VITE_API_URL`.
 
 ## 2. PHÂN TÍCH YÊU CẦU PHẦN MỀM (SRS)
 
@@ -99,6 +99,7 @@ sequenceDiagram
 
 ## 5. DOCUMENT HISTORY
 
+- 2026-12-06 - Plan 5 (R1-R5) - Hoàn thiện xử lý review Plan 5 (đồng bộ Accounts filter & VN phone regex, chuẩn hóa ngày Voucher GMT+7, chống unhandled rejection ở modals, tách VoucherHssvTiersField & đồng bộ docs).
 - 2026-12-06 - Plan 3 - Migrate 10 module Catalog, CMS & Fulfillment sang be_didongviet_nestjs kèm RevalidateService, transaction, Aggregation và bảo mật upload.
 - 2026-12-06 - Plan 5 - Khởi tạo fe_didongviet_admin (React 19 + Vite + shadcn/ui + TanStack Query), Auth SPA và 7 module Admin cơ bản.
 - 2026-12-06 - Plan 2 (R1-R9) - Hoàn thiện xử lý review Plan 2 (StudentProfile validation/$unset/voucher lookup, AdminUpdateAccountDto address transform, Session revocation, TTL & CORS hardening).

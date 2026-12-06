@@ -2,37 +2,11 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { extractErrorMessage } from '@/lib/error-handler';
-import type { VoucherFormValues } from '../voucher.schema';
+import { toVoucherPayload, type VoucherFormValues } from '../voucher.schema';
 import { voucherService } from '../voucher.service';
-import type {
-  Voucher,
-  VoucherFilterTab,
-  VoucherPayload,
-} from '../voucher.types';
+import type { Voucher, VoucherFilterTab } from '../voucher.types';
 
 const VOUCHERS_QUERY_KEY = ['admin', 'vouchers'] as const;
-
-function toVoucherPayload(values: VoucherFormValues): VoucherPayload {
-  return {
-    code: values.code,
-    description: values.description,
-    discountType: values.discountType,
-    discountValue:
-      values.discountType === 'hssv_tiered' ? 0 : values.discountValue,
-    maxDiscount:
-      values.discountType === 'percentage' ? values.maxDiscount : undefined,
-    minOrderAmount: values.minOrderAmount,
-    isHSSVOnly:
-      values.discountType === 'hssv_tiered' ? true : values.isHSSVOnly,
-    hssvTiers:
-      values.discountType === 'hssv_tiered' ? values.hssvTiers : undefined,
-    startDate: values.startDate,
-    expiryDate: values.expiryDate,
-    usageLimit: values.usageLimit,
-    maxUsagePerUser: values.maxUsagePerUser,
-    isActive: values.isActive,
-  };
-}
 
 export function useVoucher() {
   const queryClient = useQueryClient();

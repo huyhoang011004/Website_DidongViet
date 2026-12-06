@@ -70,5 +70,5 @@
 ## Execution Log
 
 - **2026-12-06:** Hoàn tất T1–T8. Khởi tạo `fe_didongviet_admin/` (Vite 8.4 + React 19.3 + TypeScript strict + Tailwind v4 + shadcn/ui + TanStack Query + React Router 7 + Zod 4), Auth SPA (`http-client.ts` single-flight refresh + `bootstrapSession()` dedup), Layout/Sidebar (`openGroups` đồng bộ, bỏ `react-icons`), và 7 module Admin cơ bản (`accounts`, `categories`, `branches`, `vouchers`, `blogs`, `contacts`, `student-verifications`).
-- **Independent Review Gate:** Đã xử lý blocker race condition tại `bootstrapSession()` khi chạy `StrictMode` (thêm `auth.store.spec.ts`), đồng thời bổ sung logout khi role `'user'` đăng nhập và reset form khi đóng `CreateVoucherModal`.
-- **Verification:** `pnpm lint` (0 warnings), `pnpm typecheck` (pass), `pnpm test` (4 files, 14/14 tests pass), `pnpm build` (pass).
+- **2026-12-06 (Review Fixes R1–R5):** Hoàn tất xử lý review R1–R5 (đồng bộ Accounts filter `all/active/deleted` & `VN_PHONE_REGEX`, chuẩn hóa ngày Voucher `Asia/Ho_Chi_Minh`, chống unhandled rejection ở 9 modals, tách `VoucherHssvTiersField.tsx` 78 dòng, đồng bộ docs). Independent Review Gate `APPROVED`.
+- **Verification:** `pnpm lint` (0 warnings), `pnpm typecheck` (pass), `pnpm test` (4 files, 15/15 tests pass), `pnpm build` (pass).

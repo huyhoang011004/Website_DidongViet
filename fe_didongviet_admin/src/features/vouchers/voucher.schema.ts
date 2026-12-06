@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { parseVnDateEndOfDay, parseVnDateStartOfDay } from '@/lib/vn-date';
+import type { VoucherPayload } from './voucher.types';
 
 export const hssvTierSchema = z.object({
   minOrderValue: z.coerce
@@ -97,3 +99,25 @@ export const voucherSchema = z
 
 export type VoucherFormInput = z.input<typeof voucherSchema>;
 export type VoucherFormValues = z.output<typeof voucherSchema>;
+
+export function toVoucherPayload(values: VoucherFormValues): VoucherPayload {
+  return {
+    code: values.code,
+    description: values.description,
+    discountType: values.discountType,
+    discountValue:
+      values.discountType === 'hssv_tiered' ? 0 : values.discountValue,
+    maxDiscount:
+      values.discountType === 'percentage' ? values.maxDiscount : undefined,
+    minOrderAmount: values.minOrderAmount,
+    isHSSVOnly:
+      values.discountType === 'hssv_tiered' ? true : values.isHSSVOnly,
+    hssvTiers:
+      values.discountType === 'hssv_tiered' ? values.hssvTiers : undefined,
+    startDate: parseVnDateStartOfDay(values.startDate).toISOString(),
+    expiryDate: parseVnDateEndOfDay(values.expiryDate).toISOString(),
+    usageLimit: values.usageLimit,
+    maxUsagePerUser: values.maxUsagePerUser,
+    isActive: values.isActive,
+  };
+}

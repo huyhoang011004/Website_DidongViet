@@ -86,7 +86,11 @@ export function EditUserModal({
   const isDeletedValue = watch('isDeleted');
 
   const handleFormSubmit = async (values: EditAccountFormValues) => {
-    await onSubmit(selectedUser._id, values);
+    try {
+      await onSubmit(selectedUser._id, values);
+    } catch {
+      // Lỗi đã được xử lý qua toast trong mutation onError
+    }
   };
 
   return (

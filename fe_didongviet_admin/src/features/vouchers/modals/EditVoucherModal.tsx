@@ -75,7 +75,11 @@ export function EditVoucherModal({
   if (!voucher) return null;
 
   const handleFormSubmit = async (values: VoucherFormValues) => {
-    await onSubmit(voucher._id, values);
+    try {
+      await onSubmit(voucher._id, values);
+    } catch {
+      // Lỗi đã được xử lý qua toast trong mutation onError
+    }
   };
 
   return (

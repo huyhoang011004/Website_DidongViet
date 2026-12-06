@@ -43,7 +43,7 @@ export function DeleteVoucherModal({
             onClick={(e) => {
               e.preventDefault();
               if (voucher) {
-                void onConfirm(voucher._id);
+                void onConfirm(voucher._id).catch(() => undefined);
               }
             }}
             className="bg-didongviet-red hover:bg-didongviet-dark-red text-white"

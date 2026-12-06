@@ -14,7 +14,6 @@ interface AccountFiltersProps {
 const FILTER_TABS: ReadonlyArray<{ key: AccountFilterStatus; label: string }> = [
   { key: 'all', label: 'Tất cả' },
   { key: 'active', label: 'Hoạt động' },
-  { key: 'unverified', label: 'Chưa xác thực' },
   { key: 'deleted', label: 'Bị tạm khóa' },
 ];
 

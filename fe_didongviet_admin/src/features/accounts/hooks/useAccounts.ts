@@ -49,7 +49,7 @@ export function useAccounts() {
   const createMutation = useMutation({
     mutationFn: (payload: CreateAccountPayload) => accountsService.createUser(payload),
     onSuccess: (res) => {
-      toast.success(res.message || 'Đã tạo tài khoản và gửi OTP thành công!');
+      toast.success(res.message || 'Đã tạo tài khoản thành công!');
       setShowCreateModal(false);
       void queryClient.invalidateQueries({ queryKey: ACCOUNTS_QUERY_KEY });
     },

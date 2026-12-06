@@ -1,6 +1,6 @@
 import type { User, UserRole } from '@/types';
 
-export type AccountFilterStatus = 'all' | 'active' | 'unverified' | 'deleted';
+export type AccountFilterStatus = 'all' | 'active' | 'deleted';
 
 export interface GetUsersParams {
   status: AccountFilterStatus;

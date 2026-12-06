@@ -62,13 +62,17 @@ export function EditBranchModal({
   if (!branch) return null;
 
   const handleFormSubmit = async (values: BranchFormValues) => {
-    await onSubmit(branch._id, {
-      name: values.name,
-      address: values.address,
-      phone: values.phone,
-      managerName: values.managerName || undefined,
-      isActive: values.isActive,
-    });
+    try {
+      await onSubmit(branch._id, {
+        name: values.name,
+        address: values.address,
+        phone: values.phone,
+        managerName: values.managerName || undefined,
+        isActive: values.isActive,
+      });
+    } catch {
+      // Lỗi đã được xử lý qua toast trong mutation onError
+    }
   };
 
   return (

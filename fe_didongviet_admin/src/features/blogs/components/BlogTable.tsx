@@ -85,21 +85,23 @@ export function BlogTable({
                 key={blog._id}
                 className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
               >
-                <td className="py-4 px-6 flex items-center gap-3 min-w-[280px]">
-                  <div className="h-12 w-20 rounded-lg border border-slate-100 dark:border-slate-800 overflow-hidden bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-1 flex-shrink-0">
-                    <img
-                      src={resolveImageUrl(blog.featuredImage) || '/auth-image.webp'}
-                      alt={blog.title}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div>
-                    <span className="font-bold text-slate-900 dark:text-white block leading-tight">
-                      {blog.title}
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-mono mt-0.5 block truncate max-w-[200px]">
-                      {blog.slug}
-                    </span>
+                <td className="py-4 px-6 min-w-[280px]">
+                  <div className="flex items-center gap-3">
+                    <div className="h-12 w-20 rounded-lg border border-slate-100 dark:border-slate-800 overflow-hidden bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-1 flex-shrink-0">
+                      <img
+                        src={resolveImageUrl(blog.featuredImage) || '/auth-image.webp'}
+                        alt={blog.title}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div>
+                      <span className="font-bold text-slate-900 dark:text-white block leading-tight">
+                        {blog.title}
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-mono mt-0.5 block truncate max-w-[200px]">
+                        {blog.slug}
+                      </span>
+                    </div>
                   </div>
                 </td>
                 <td className="py-4 px-6 font-semibold text-slate-600 dark:text-slate-400">

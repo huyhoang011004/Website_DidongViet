@@ -49,8 +49,12 @@ export function CreateVoucherModal({
   };
 
   const handleFormSubmit = async (values: VoucherFormValues) => {
-    await onSubmit(values);
-    methods.reset();
+    try {
+      await onSubmit(values);
+      methods.reset();
+    } catch {
+      // Lỗi đã được xử lý qua toast trong mutation onError
+    }
   };
 
   return (

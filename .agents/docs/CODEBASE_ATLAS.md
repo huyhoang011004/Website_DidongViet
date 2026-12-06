@@ -46,7 +46,7 @@
 | Route Admin / Path | Component / Page | Feature Module (`src/features/`) | Hooks / Client Store | Quyền |
 | :--- | :--- | :--- | :--- | :--- |
 | `/login` | `LoginPage.tsx` | `features/auth/` | `useAdminAuthStore.ts` | Public |
-| `/` (Dashboard) | `DashboardPage.tsx` | `features/dashboard/` | `useQuery` | `admin`, `staff` |
+| `/` (Dashboard placeholder) | `PlaceholderPage.tsx` | `components/layout/` *(Dashboard chính thức thuộc Plan 6)* | — | `admin`, `staff` |
 | `/accounts` | `AccountsPage.tsx` | `features/accounts/` | `useQuery`, `useMutation` | `admin` |
 | `/categories` | `CategoriesPage.tsx` | `features/categories/` | `useQuery`, `useMutation` | `admin` |
 | `/branches` | `BranchesPage.tsx` | `features/branches/` | `useQuery`, `useMutation` | `admin` |
@@ -54,5 +54,5 @@
 | `/blogs` | `BlogsPage.tsx` | `features/blogs/` | `useQuery`, `useMutation` | `admin`, `staff` |
 | `/contacts` | `ContactsPage.tsx` | `features/contacts/` | `useQuery`, `useMutation` | `admin`, `staff` |
 | `/student-verifications` | `StudentVerificationsPage.tsx` | `features/student-verifications/` | `useQuery`, `useMutation` | `admin`, `staff` |
-| Core infrastructure | `src/lib/http-client.ts` | Single-flight refresh | Axios interceptors | — |
+| Core infrastructure | `src/lib/http-client.ts` | Single-flight refresh | `fetch` API wrapper | — |
 | Layout & Routing | `AdminLayout.tsx`, `AdminHeader.tsx`, `AdminSidebar.tsx`, `sidebar-menu.config.ts`, `router.tsx`, `ProtectedAdminRoute.tsx` | `components/layout/`, `app/` | React Router 7 | `admin`, `staff` |
