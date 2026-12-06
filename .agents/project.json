@@ -1,26 +1,99 @@
 {
   "schemaVersion": 1,
-  "initialized": false,
+  "initialized": true,
   "project": {
-    "name": "New Project Template",
-    "description": "Chưa khởi tạo — chạy /init-project hoặc /srs-sdd để cập nhật thông tin dự án.",
-    "architecture": [],
-    "techStack": [],
+    "name": "Website Di Động Việt (E-Commerce & Admin)",
+    "description": "Hệ thống thương mại điện tử chuỗi cửa hàng Di Động Việt: Storefront Next.js App Router, Admin Portal React + Vite + shadcn/ui (tách từ Next.js) và Backend API NestJS + MongoDB/Mongoose (chuyển đổi từ ExpressJS).",
+    "architecture": [
+      "monorepo-multi-app",
+      "nextjs-app-router-rsc",
+      "react-vite-spa",
+      "nestjs-layered-architecture",
+      "mongodb-mongoose"
+    ],
+    "techStack": [
+      "TypeScript",
+      "Next.js 16",
+      "React 19",
+      "Vite",
+      "Tailwind CSS v4",
+      "shadcn/ui (Radix UI)",
+      "TanStack Query",
+      "Zustand",
+      "Zod",
+      "NestJS",
+      "ExpressJS (Legacy)",
+      "MongoDB",
+      "Mongoose 9"
+    ],
     "communicationLanguage": "vi-VN",
     "timezone": "Asia/Ho_Chi_Minh"
   },
-  "packageManager": "",
+  "packageManager": "npm",
   "git": {
     "devBranch": "dev",
     "protectedBranches": ["master", "main"],
     "autoCommitOnActDone": true,
     "commitLanguage": "vi-VN"
   },
-  "apps": [],
+  "apps": [
+    {
+      "name": "fe-shop",
+      "path": "fe_didongviet_nextjs",
+      "stack": "nextjs",
+      "port": 3000,
+      "verify": {
+        "lint": "npm run lint",
+        "typecheck": "npx tsc --noEmit",
+        "test": "",
+        "build": "npm run build"
+      },
+      "verifyOnStop": "npx tsc --noEmit"
+    },
+    {
+      "name": "fe-admin",
+      "path": "fe_didongviet_admin",
+      "stack": "react-vite",
+      "port": 5173,
+      "verify": {
+        "lint": "npm run lint",
+        "typecheck": "npm run typecheck",
+        "test": "npm test",
+        "build": "npm run build"
+      },
+      "verifyOnStop": "npm run typecheck"
+    },
+    {
+      "name": "be-nestjs",
+      "path": "be_didongviet_nestjs",
+      "stack": "nestjs",
+      "port": 5000,
+      "verify": {
+        "lint": "npm run lint",
+        "typecheck": "npm run typecheck",
+        "test": "npm test",
+        "build": "npm run build"
+      },
+      "verifyOnStop": "npm run typecheck"
+    },
+    {
+      "name": "be-express",
+      "path": "be_didongviet_expressjs",
+      "stack": "express-esm-legacy",
+      "port": 5000,
+      "verify": {
+        "lint": "",
+        "typecheck": "",
+        "test": "npm test",
+        "build": ""
+      },
+      "verifyOnStop": false
+    }
+  ],
   "database": {
-    "type": "",
-    "orm": "",
-    "connections": []
+    "type": "mongodb",
+    "orm": "mongoose",
+    "connections": ["MONGODB_CONNECTION_STRING"]
   },
   "rules": {
     "allowLocalDockerBuild": true,
@@ -28,9 +101,17 @@
     "maxFileLines": 300,
     "codeGuards": {
       "noAny": true,
-      "vnDateHelpers": false,
-      "layeredControllerNoOrm": false,
-      "forbidParseFloatDirs": []
+      "vnDateHelpers": true,
+      "layeredControllerNoOrm": true,
+      "forbidParseFloatDirs": [
+        "modules/sales",
+        "modules/analytics",
+        "features/orders",
+        "features/vouchers",
+        "features/products",
+        "features/checkout",
+        "features/cart"
+      ]
     }
   },
   "docs": {
