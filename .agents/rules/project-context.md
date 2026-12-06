@@ -1,15 +1,15 @@
 ---
 trigger: model_decision
-description: Bối cảnh nghiệp vụ, kiến trúc tổng thể, danh sách app và các bất biến hệ thống của dự án Di Động Việt (chỉ nạp khi cần hiểu domain hoặc onboarding).
+description: Bối cảnh nghiệp vụ, kiến trúc tổng thể, danh sách app và các bất biến hệ thống của dự án OmniShop (chỉ nạp khi cần hiểu domain hoặc onboarding).
 ---
 
-# Project Context — Website Di Động Việt
+# Project Context — OmniShop (White-Label E-Commerce Platform)
 
 > Tài liệu ngữ cảnh nghiệp vụ và kiến trúc đặc thù giúp giảm quét lại repo ở mỗi phiên mới.
 
 ## 1. Mục tiêu sản phẩm & Domain cốt lõi
 
-- **Tên dự án:** Hệ thống quản lý và bán hàng trực tuyến — Di Động Việt
+- **Tên dự án:** OmniShop — Nền tảng thương mại điện tử đa ngành hàng (White-label E-Commerce)
 - **Bài toán & Đối tượng người dùng:** Chuỗi bán lẻ điện thoại, tablet, MacBook, phụ kiện và thu cũ đổi mới (Trade-in) tại Việt Nam. Gồm 2 nhóm đối tượng chính: Khách hàng mua sắm/tra cứu/đánh giá/xác thực HSSV trên Storefront, và Nhân viên/Admin (`staff`, `admin`) vận hành đơn hàng, kho theo chi nhánh, sản phẩm, voucher, flash sale, CMS và báo cáo doanh thu.
 
 ## 2. Cấu trúc ứng dụng & Môi trường

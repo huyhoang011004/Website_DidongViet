@@ -4,7 +4,7 @@
 
 ## 1. TỔNG QUAN HỆ THỐNG (SYSTEM CONTEXT)
 
-- **Mục tiêu hệ thống:** Hệ thống thương mại điện tử chuỗi cửa hàng Di Động Việt, phục vụ hai nhóm người dùng: (1) Khách hàng mua sắm điện thoại/tablet/laptop/phụ kiện, thu cũ đổi mới (Trade-in), áp mã giảm giá, xác thực HSSV, thanh toán (COD, MoMo, VNPay) và theo dõi đơn hàng; (2) Quản trị viên & Nhân viên vận hành (`admin`, `staff`) quản lý sản phẩm, biến thể, tồn kho đa chi nhánh, đơn hàng/GHN, flash sale, voucher, CMS và thống kê doanh thu.
+- **Mục tiêu hệ thống:** Nền tảng thương mại điện tử đa ngành hàng **OmniShop** (chuyển đổi từ hệ thống chuỗi Di Động Việt sang White-label E-Commerce hỗ trợ 1 chi nhánh & đa chi nhánh), phục vụ hai nhóm người dùng: (1) Khách hàng mua sắm, áp mã giảm giá, thanh toán (COD, MoMo, VNPay) và theo dõi đơn hàng; (2) Quản trị viên, Quản lý chi nhánh & Nhân viên vận hành (`admin`, `branch_manager`, `staff`).
 - **Tech Stack:** Chi tiết tại [.agents/project.json](../project.json) và [.agents/rules/project-context.md](../rules/project-context.md).
 
 ### Topology Hiện Trạng vs Đích (Monorepo)

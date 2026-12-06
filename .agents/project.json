@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "initialized": true,
   "project": {
-    "name": "Website Di Động Việt (E-Commerce & Admin)",
-    "description": "Hệ thống thương mại điện tử chuỗi cửa hàng Di Động Việt: Storefront Next.js App Router, Admin Portal React + Vite + shadcn/ui (tách từ Next.js) và Backend API NestJS + MongoDB/Mongoose (chuyển đổi từ ExpressJS).",
+    "name": "OmniShop (White-Label E-Commerce Platform)",
+    "description": "Nền tảng thương mại điện tử đa ngành hàng OmniShop (White-label Single-Shop hỗ trợ 1 chi nhánh & đa chi nhánh): Storefront Next.js App Router, Admin Portal React + Vite + shadcn/ui và Backend API NestJS + MongoDB/Mongoose.",
     "architecture": [
       "monorepo-multi-app",
       "nextjs-app-router-rsc",
