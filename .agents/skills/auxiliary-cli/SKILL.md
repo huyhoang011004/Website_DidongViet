@@ -14,11 +14,11 @@ Dùng skill này khi cần giao các task nhỏ (UI tweaks, boilerplate, unit te
    - Đảm bảo không có file `.env*` hay secret nào nằm trong prompt hoặc danh sách file.
 
 2. **Chạy CLI phụ ở chế độ non-interactive với các model đã cấu hình:**
-   - Dùng `opencode` (DeepSeek V4.1 Flash Free):
+   - Dùng `opencode` (DeepSeek V4.1 Flash Free - mặc định):
      ```bash
-     opencode run -m opencode/deepseek-v4.1-flash-free "Chỉ đọc và sửa file <path/to/file>. Yêu cầu: <mô tả ngắn gọn>. Không đọc .env hay file ngoài phạm vi."
+     opencode run "Chỉ đọc và sửa file <path/to/file>. Yêu cầu: <mô tả ngắn gọn>. Không đọc .env hay file ngoài phạm vi."
      ```
-   - Dùng `opencode` (Nemotron 3 Ultra Free qua OpenRouter - mặc định):
+   - Dùng `opencode` (Nemotron 3 Ultra Free qua OpenRouter):
      ```bash
      opencode run -m openrouter/nvidia/nemotron-3-ultra-550b-a55b:free "Chỉ đọc và sửa file <path/to/file>. Yêu cầu: <mô tả ngắn gọn>. Không đọc .env hay file ngoài phạm vi."
      ```

@@ -38,3 +38,8 @@ Mục tiêu: Giảm tải quota cho model chính bằng cách đẩy các tác v
 ## 4. Quy tắc an toàn khi phối hợp
 - **Không chạy song song** CLI phụ và agent chính trên cùng một file.
 - Sau khi CLI phụ hoàn thành, luôn kiểm tra lại bằng `git diff` trước khi tiếp tục ở agent chính.
+
+## 5. Cơ chế Fallback khi hết quota / rate limit
+1. Chạy mặc định bằng `opencode` (`opencode/deepseek-v4.1-flash-free`).
+2. Nếu model đang gọi báo hết quota / rate limit -> chuyển sang model phụ khác (`openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` trên `opencode` hoặc `kilocode`).
+3. Nếu tất cả các model CLI phụ đều báo hết -> quay lại **Antigravity (model chính)** thực hiện tiếp.
