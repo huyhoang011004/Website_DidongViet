@@ -99,6 +99,7 @@ sequenceDiagram
 
 ## 5. DOCUMENT HISTORY
 
+- 2026-12-06 - Plan 5 - Khởi tạo fe_didongviet_admin (React 19 + Vite + shadcn/ui + TanStack Query), Auth SPA và 7 module Admin cơ bản.
 - 2026-12-06 - Plan 2 (R1-R9) - Hoàn thiện xử lý review Plan 2 (StudentProfile validation/$unset/voucher lookup, AdminUpdateAccountDto address transform, Session revocation, TTL & CORS hardening).
 - 2026-12-06 - Plan 2 - Khởi tạo be_didongviet_nestjs (NestJS 12 + Mongoose 9.13) và chuyển đổi domain auth-user (Account, Auth, StudentProfile) kèm vá bảo mật OAuth/Session/Upload.
 - 2026-12-06 - Baseline: Chuẩn hóa `.agents/`, gỡ `.clinerules/`, dựng tài liệu baseline monorepo từ mã nguồn thực tế (`14987d0`).

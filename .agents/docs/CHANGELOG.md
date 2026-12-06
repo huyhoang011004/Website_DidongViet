@@ -4,6 +4,13 @@
 
 ---
 
+## 2026-12-06 — Plan 5: Khởi tạo `fe_didongviet_admin` (React 19 + Vite 8) & Auth SPA
+- Khởi tạo ứng dụng quản trị độc lập `fe_didongviet_admin/` với Vite 8, React 19, Tailwind CSS v4, shadcn/ui, TanStack Query, React Router 7 và Zod 4.
+- Xây dựng HTTP client (`src/lib/http-client.ts`) với cơ chế single-flight token refresh chống deadlock/race condition khi expired access token.
+- Xây dựng phân hệ xác thực quản trị (`src/features/auth/`: `LoginPage`, `useAdminAuthStore`, `ProtectedAdminRoute`) và Layout tiêu chuẩn (`AdminLayout`, `AdminHeader`, `AdminSidebar`, `sidebar-menu.config.ts`).
+- Hoàn thành 7 module CRUD admin cơ bản: `accounts`, `categories`, `branches`, `vouchers`, `blogs`, `contacts`, `student-verifications`.
+- Đảm bảo 14/14 Vitest tests pass.
+
 ## 2026-12-06 — Plan 2: Khởi tạo `be_didongviet_nestjs` & Domain Auth-User
 - Khởi tạo app backend mới `be_didongviet_nestjs/` (NestJS 12 + Mongoose 9.13).
 - Chuyển đổi và hiện thực hóa domain `auth-user` (`Account`, `Auth`, `StudentProfile`), các endpoint `/api/v1/auth/*`, `/api/v1/accounts/*`, `/api/v1/student-profile/*`.

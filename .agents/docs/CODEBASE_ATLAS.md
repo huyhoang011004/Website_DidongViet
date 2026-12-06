@@ -41,21 +41,18 @@
 | `/profile`, `/profile/info`, `/profile/orders`, `/profile/orders/return/[id]`, `/profile/orders/review/[id]`, `/profile/vouchers` | `app/(shop)/profile/**/page.tsx` | `features/profile/*`, `features/orders/*` | `useInfo.ts`, `useOrders.ts`, `useReturn.ts`, `useReview.ts`, `/api/auth/me`, `/api/student-profile/*`, `/api/reviews/*` | Auth |
 | `/api/*` (33 routes) | `app/api/**/route.ts` | BFF proxy tới BE (`auth/*`, `cart/*`, `orders/*`, `payments/*`, `reviews/*`, `student-profile/*`, `branches`, `vouchers`, `chatbot`, `admin/*`, `analytics/*`, `banners/upload`) | `lib/api.ts` (`fetchWithAuth`) | Hỗn hợp |
 
-## 3. Frontend Admin (`fe_didongviet_nextjs/src/app/admin` $\rightarrow$ Đích tách sang `fe_didongviet_admin`)
+## 3. Frontend Admin (`fe_didongviet_admin/` - React 19 + Vite 8 + Tailwind CSS v4 + shadcn/ui + TanStack Query + React Router 7 + Zod 4)
 
-| Route Admin | Page hiện tại | Feature Module (`features/admin/`) | Actions / Hooks | Quyền |
+| Route Admin / Path | Component / Page | Feature Module (`src/features/`) | Hooks / Client Store | Quyền |
 | :--- | :--- | :--- | :--- | :--- |
-| `/admin` | `app/admin/page.tsx` | Dashboard tổng quan (Recharts PieChart + feed + leaderboards) | `/api/admin/dashboard-overview` | `admin`, `staff` |
-| `/admin/analytics` | `app/admin/analytics/page.tsx` | `components/analytics/*`, `utils/export-utils.ts` | `useAnalytics.ts`, `analytics-actions.ts` | `admin` |
-| `/admin/orders` | `app/admin/orders/page.tsx` | `components/orders/*` | `useOrder.ts`, `order-actions.ts` | `admin`, `staff` |
-| `/admin/products` | `app/admin/products/page.tsx` | `components/products/*` (`ProductFormFields.tsx` 1098 dòng) | `useProduct.ts`, `product-actions.ts` | `admin` |
-| `/admin/inventory` | `app/admin/inventory/page.tsx` | `components/inventory/*` | `useInventory.ts`, `inventory-actions.ts` | `admin`, `staff` |
-| `/admin/categories` | `app/admin/categories/page.tsx` | `components/categories/*` | `useCategory.ts`, `category-actions.ts` | `admin` |
-| `/admin/branches` | `app/admin/branches/page.tsx` | `components/branches/*` | `useBranch.ts`, `branch-actions.ts` | `admin` |
-| `/admin/accounts` | `app/admin/accounts/page.tsx` | `components/accounts/*` | `useAccount.ts`, `account-actions.ts` | `admin` |
-| `/admin/vouchers` | `app/admin/vouchers/page.tsx` | `components/vouchers/*` | `useVoucher.ts`, `voucher-actions.ts` | `admin` |
-| `/admin/flashsales` | `app/admin/flashsales/page.tsx` | Giao diện gộp trong `page.tsx` (782 dòng) | `flashsale-actions.ts` | `admin` |
-| `/admin/banners` | `app/admin/banners/page.tsx` | Giao diện gộp trong `page.tsx` (585 dòng) | `banner-actions.ts`, `/api/banners/upload` | `admin` |
-| `/admin/blogs` | `app/admin/blogs/page.tsx` | `components/blogs/*` | `useBlog.ts`, `blog-actions.ts` | `admin`, `staff` |
-| `/admin/contacts` | `app/admin/contacts/page.tsx` | `components/contacts/*` | `useContact.ts`, `contact-actions.ts` | `admin`, `staff` |
-| `/admin/student-verifications` | `app/admin/student-verifications/page.tsx` | `components/student-verifications/*` | `useStudentVerification.ts`, `student-verification-actions.ts` | `admin`, `staff` |
+| `/login` | `LoginPage.tsx` | `features/auth/` | `useAdminAuthStore.ts` | Public |
+| `/` (Dashboard) | `DashboardPage.tsx` | `features/dashboard/` | `useQuery` | `admin`, `staff` |
+| `/accounts` | `AccountsPage.tsx` | `features/accounts/` | `useQuery`, `useMutation` | `admin` |
+| `/categories` | `CategoriesPage.tsx` | `features/categories/` | `useQuery`, `useMutation` | `admin` |
+| `/branches` | `BranchesPage.tsx` | `features/branches/` | `useQuery`, `useMutation` | `admin` |
+| `/vouchers` | `VouchersPage.tsx` | `features/vouchers/` | `useQuery`, `useMutation` | `admin` |
+| `/blogs` | `BlogsPage.tsx` | `features/blogs/` | `useQuery`, `useMutation` | `admin`, `staff` |
+| `/contacts` | `ContactsPage.tsx` | `features/contacts/` | `useQuery`, `useMutation` | `admin`, `staff` |
+| `/student-verifications` | `StudentVerificationsPage.tsx` | `features/student-verifications/` | `useQuery`, `useMutation` | `admin`, `staff` |
+| Core infrastructure | `src/lib/http-client.ts` | Single-flight refresh | Axios interceptors | — |
+| Layout & Routing | `AdminLayout.tsx`, `AdminHeader.tsx`, `AdminSidebar.tsx`, `sidebar-menu.config.ts`, `router.tsx`, `ProtectedAdminRoute.tsx` | `components/layout/`, `app/` | React Router 7 | `admin`, `staff` |
