@@ -53,3 +53,40 @@
 ## 7. Verdict & Bước tiếp theo
 - **Verdict:** **Request changes** (còn 3 finding Major: R1, R2, R3).
 - **Bước tiếp theo:** Dùng `/fix` (hoặc `/act`) để xử lý các finding R1–R3 (và cân nhắc xử lý luôn R4–R7), sau đó chạy lại verify và cập nhật Round 2 vào `.agents/docs/reviews/review9.md`.
+
+## Round 2 - 2026-12-08
+
+> Reviewed: 2026-12-08 | Base: `0cc9f10` (`dev`) | Verdict: **Approve**
+
+### 1. Tóm tắt
+- Toàn bộ **7 phát hiện (3 Major R1–R3, 4 Minor R4–R7)** từ Round 1 đã được xử lý đầy đủ tại commit `0cc9f10` mà không phát sinh lỗi hồi quy hay vấn đề mới.
+- Toàn bộ kiểm chứng `lint`, `typecheck`, `test`, `build` trên cả `be_didongviet_nestjs` (**38/38 suites, 195/195 tests**) và `fe_didongviet_admin` (**13/13 files, 45/45 tests**) đều pass 100%, không có `any`, `@ts-ignore`, `parseFloat` mới hay file vượt quá 300 dòng (`ProductVariantRowComponent.tsx` dài nhất 292 dòng).
+- Các tài liệu `.agents/docs/` (`DATABASE_DICTIONARY.md`, `CHANGELOG.md`, `plan9.md`) đã đồng bộ khớp với mã nguồn sau khi sửa.
+
+### 2. Đối chiếu xử lý Findings (R1–R7)
+
+| ID | Mức độ | Trạng thái | Kiểm chứng thực tế |
+| :--- | :--- | :--- | :--- |
+| **R1** | Major | **Fixed** | `ProductVariantRowComponent.tsx:66-81,129-171` bổ sung `syncLegacyAttribute` dùng `form.getValues(...)` đồng bộ `Màu sắc`/`RAM`/`ROM` vào `variants.${index}.attributes` (và xóa key `'Màu'` cũ hoặc xóa key khi input rỗng) mỗi khi sửa input fallback; đã có test hồi quy tại `product-dynamic.spec.tsx:142-203`. |
+| **R2** | Major | **Fixed** | `order-pricing.service.ts:185-186` đổi điều kiện miễn phí ship sang `itemsPrice >= freeShippingThreshold`; bổ sung unit test `order-pricing.service.spec.ts:1-88` kiểm chứng đủ 3 nhánh (`itemsPrice < threshold`, `itemsPrice === threshold`, `threshold === 0`) với mock `settingsService.getPublicSettings`. |
+| **R3** | Major | **Fixed** | Đã chuẩn hóa nhãn nhóm thành viên ưu đãi trên `Voucher` ở BE (`voucher-calculator.service.ts:57`, `voucher.service.ts:83`) và Admin (`VoucherFormFieldsComponent.tsx:51,122,130`, `VoucherHeader.tsx:20`, `VoucherHssvTiersField.tsx:23`, `VoucherTable.tsx:98,127`, `voucher.schema.ts:95`), đồng thời bổ sung `selectedAttributes` & `serialNumbers` vào `fe_didongviet_admin/src/types/order.types.ts:18-19`. |
+| **R4** | Minor | **Fixed** | Đã thêm `description?: string` vào `category.schema.ts:24-25`, `create-category.dto.ts:29-31`, `update-category.dto.ts:19-21`, `category.service.ts:157`, test tại `category.service.spec.ts:244,255` và cập nhật `DATABASE_DICTIONARY.md:48`. |
+| **R5** | Minor | **Fixed** | `ProductSpecsEditorComponent.tsx:25` cho phép `replace(...)` khi `current.length === 0 || current.every((item) => !item.value?.trim())`; đã bỏ workaround `form.setValue('specs', [])` trong `product-dynamic.spec.tsx:66-70`. |
+| **R6** | Minor | **Fixed** | `store-setting.dto.ts:15,30-45` và `settings.schema.ts:3,6-17` áp dụng `SAFE_IMAGE_URL_REGEX = /^(https?:\/\/\S+|\/uploads\/\S+)?$/` cho `logoUrl`/`faviconUrl`, kèm test chặn `javascript:alert(1)` tại `settings.service.spec.ts:111-125` và `settings.spec.tsx:97-110`. |
+| **R7** | Minor | **Fixed** | `create-product.dto.ts:22-33,74` thêm `IsFlatStringRecordConstraint` và `product-formatter.helper.ts:9-14` lọc/trim chuỗi phẳng; đã có test tại `product.dto.spec.ts:73-91`. |
+
+### 3. Kết quả Verification (Round 2)
+
+| Lệnh | Kết quả | Khớp với báo cáo Executor (`CHANGELOG.md:10`)? |
+| :--- | :--- | :--- |
+| `be_didongviet_nestjs`: `pnpm lint && pnpm typecheck && pnpm test && pnpm build` | **PASS** (`eslint`, `tsc --noEmit`, Jest **38/38** suites / **195/195** tests, `nest build`) | Khớp |
+| `fe_didongviet_admin`: `pnpm lint && pnpm typecheck && pnpm test && pnpm build` | **PASS** (`eslint --max-warnings 0`, `tsc --noEmit`, Vitest **13/13** files / **45/45** tests, `vite build`) | Khớp |
+| Kiểm tra tĩnh (`wc -l`, scan `any`/`@ts-ignore`/`console.log`/`parseFloat`) | **PASS** (file dài nhất `292` dòng ở `ProductVariantRowComponent.tsx`, `0` `any`/`@ts-ignore`/`parseFloat` mới, chỉ 1 `console.log` hợp lệ trong CLI script `migrate-generic-data.ts`) | Khớp |
+
+### 4. Kiểm tra Tài liệu & Open Questions (Cập nhật)
+- **Tài liệu:** `DATABASE_DICTIONARY.md:48`, `CHANGELOG.md:7-10` và `plan9.md:80` đã đồng bộ chính xác với commit `0cc9f10`.
+- **Ghi chú tồn đọng không chặn duyệt (Non-blocking):** Trường `serialNumbers` trên `OrderItem` hiện mới dừng ở mức schema DB (`order.schema.ts:35`) và type Admin (`order.types.ts:19`), chưa có luồng nhập/hiển thị thực tế trên `OrderLifecycleService` / `OrderDetailsModal` — có thể hoàn thiện ở plan về vận hành kho/bảo hành khi có yêu cầu nghiệp vụ.
+
+### 5. Verdict & Bước tiếp theo
+- **Verdict:** **Approve** (`0` Blocker, `0` Major, `0` Minor).
+- **Bước tiếp theo:** Plan 9 đã đạt chuẩn đóng; sẵn sàng chuyển sang **Plan 10** (nâng cấp Storefront `fe_didongviet_nextjs` theo White-label Đa Ngành Hàng).

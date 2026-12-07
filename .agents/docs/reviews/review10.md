@@ -63,3 +63,46 @@
 
 - **Verdict:** **Request changes** (do còn 3 Major: `R1`, `R2`, `R3`).
 - **Bước tiếp theo:** Chạy `/fix` (hoặc `/act` bổ sung trên `plan10.md`) để xử lý các finding `R1`–`R5`, chạy lại verification cho `fe-nextjs-omnishop` và đồng bộ tài liệu trước khi chốt review vòng 2.
+
+## Round 2 - 2026-12-08
+
+> Reviewed: 2026-12-08 | Base: `742bcc6` (nhánh `dev`) | Verdict: **Approve**
+
+### 1. Tóm tắt
+
+- Toàn bộ **5 phát hiện (3 Major `R1`–`R3`, 2 Minor `R4`–`R5`)** từ Round 1 đã được xử lý đầy đủ tại commit `742bcc6` mà không phát sinh lỗi hồi quy.
+- Toàn bộ kiểm chứng trên `fe-nextjs-omnishop` sau sửa đổi đều pass: `pnpm lint` (`0` errors), `pnpm typecheck`, `pnpm test` (**20/20** tests across `6` suites, 0 skipped), `pnpm build` (**42/42** routes compiled/prerendered); không có `any`, `@ts-ignore`/`@ts-expect-error`, `console.log` hay file code tự viết vượt `300` dòng (file > 300 dòng duy nhất là `src/components/ui/sidebar.tsx` của shadcn).
+- Bộ tài liệu sống (`.agents/docs/*`, `.agents/rules/project-context.md`, `README.md`) đã đồng bộ tên 3 app OmniShop và phản ánh chính xác thay đổi Plan 10.
+
+### 2. Đối chiếu xử lý Findings (R1–R5)
+
+| ID | Mức độ | Trạng thái | Kiểm chứng thực tế |
+| :--- | :--- | :--- | :--- |
+| **R1** | Major | **Fixed** | `fe-nextjs-omnishop/src/features/settings/services/settings.service.ts:71-78` trim và bọc `resolveImageUrl()` cho `logoUrl` & `faviconUrl` khi non-empty (giữ `''` khi rỗng); `src/__tests__/white-label-regressions.spec.ts:8-60` kiểm chứng cả URL tương đối `/uploads/settings/...`, URL tuyệt đối và `sanitizeCssColor` chặn CSS injection. |
+| **R2** | Major | **Fixed** | (1) Các CTA ở `CartEmptyState.tsx:16`, `cart/page.tsx:143`, `RecommendedSection.tsx:42` đã trỏ về `/`. (2) `app/(shop)/contact/page.tsx:9-96` chuyển sang RSC đọc `getPublicSettings()`, bỏ địa chỉ cũ và link `/he-thong-cua-hang`. (3) `components/chatbot/useChatbot.ts:45-50, 222-231` đã bỏ `'tìm điện thoại ...'` và dùng `BUTTON_TO_KEYWORD` trung tính theo ngành hàng. |
+| **R3** | Major | **Fixed** | Đã đồng bộ tên thư mục `be-nestjs-omnishop`, `fe-react-omnishop-admin`, `fe-nextjs-omnishop` và ngữ cảnh White-label trên `CODEBASE_ATLAS.md`, `SRS_SDD.md`, `DATABASE_DICTIONARY.md`, `srs_sdd/srs_sdd_*.md`, `project-context.md` và `README.md` (các tham chiếu `be_didongviet_expressjs` còn lại đúng với thư mục legacy hiện hữu trong `project.json:83-94`). |
+| **R4** | Minor | **Fixed** | Đã gỡ copy/nhãn `D.Member`, `MÁY CŨ (LIKE NEW)`, `máy`, `Pro Max`/`Ultra`, `thiết bị di động`, special-case `Apple`/`Samsung` và `PartnerLogos` fallback cứng; truyền `storeName`/`hotline` vào `ProductFAQ.tsx:16-52`; chuyển fallback `catSlug` sang `'san-pham'` (và `'search'` ở `ProductBreadcrumb.tsx:66`), tương thích với `[categorySlug]/[productSlug]/page.tsx:44-46` vốn resolve theo `productSlug`. |
+| **R5** | Minor | **Fixed** | Bổ sung `features/home/utils/section-products.ts:4-89` (`collectDescendantCategoryIds`, `filterProductsForSection`) hỗ trợ cây `children[]` lẫn `parentCategory`, kết hợp `app/(shop)/page.tsx:83-106` gọi `getCategoryProducts()` theo từng active section (trên BE `product-public.service.ts:72-78` đã truy vấn `{ $or: [{ _id: category._id }, { ancestors: category._id }] }`) và test hồi quy tại `white-label-regressions.spec.ts:62-103`. |
+
+### 3. Kết quả Verification (Round 2)
+
+| Lệnh | Kết quả | Khớp với báo cáo Executor (`plan10.md:74`)? |
+| :--- | :--- | :--- |
+| `cd fe-nextjs-omnishop && pnpm lint` | **PASS** (exit 0, 0 errors; chỉ còn warnings `@next/next/no-img-element`, `no-unused-vars`, `no-location-assign-relative-destination` ở code cũ) | Khớp |
+| `cd fe-nextjs-omnishop && pnpm typecheck` | **PASS** (exit 0) | Khớp |
+| `cd fe-nextjs-omnishop && pnpm test` | **PASS** (`20/20` tests across `6` suites, 0 skipped, 0 failed) | Khớp |
+| `cd fe-nextjs-omnishop && pnpm build` | **PASS** (exit 0, `42/42` routes compiled/prerendered) | Khớp |
+| Quét tĩnh (`any`, `@ts-ignore`, `console.log`, `wc -l > 300`) | **PASS** (`0` matches `any`/`@ts-ignore`/`console.log`; chỉ `sidebar.tsx` 702 dòng thuộc shadcn primitive) | Khớp |
+
+### 4. Kiểm tra Tài liệu & Ghi chú không chặn duyệt (Non-blocking)
+
+- **Tài liệu:** `SRS_SDD.md`, `CODEBASE_ATLAS.md`, `DATABASE_DICTIONARY.md`, `srs_sdd/*.md`, `CHANGELOG.md`, `plan10.md`, `project-context.md` và `README.md` đã đồng bộ khớp với commit `742bcc6`.
+- **Ghi chú tồn đọng không chặn duyệt (Non-blocking):**
+  - `DEFAULT_PUBLIC_SETTINGS.hotline` (`settings.service.ts:30`) và `CONTACT_INFO.hotline` (`constants/contact.ts:2`) vẫn giữ giá trị fallback `'1800.6018'` khi Admin chưa cấu hình hotline; `useChatbot.ts:220` còn chuỗi `'tin công nghệ mới nhất'` khi bấm `'Xem thêm tin tức'`.
+  - Working tree vẫn còn 1 file sửa chưa commit ngoài phạm vi Plan 10: `.agents/docs/reviews/review9.md` (Round 2 của Plan 9).
+  - Chưa chạy E2E runtime nối MongoDB + Backend thật cho luồng Admin đổi `StoreSettings` $\rightarrow$ webhook `POST /api/revalidate`.
+
+### 5. Verdict & Bước tiếp theo
+
+- **Verdict:** **Approve** (`0` Blocker, `0` Major, `0` Minor).
+- **Bước tiếp theo:** Plan 10 đã đạt chuẩn đóng; có thể commit/xử lý file `.agents/docs/reviews/review9.md` đang sửa dở trong working tree nếu cần giữ sạch git status, và kết thúc chặng White-label OmniShop.
