@@ -27,7 +27,7 @@ export function useCategory(slug: string, initialData?: CategoryInitialData) {
   const [totalPages, setTotalPages] = useState(initialData?.totalPages ?? 1);
   const [totalProducts, setTotalProducts] = useState(initialData?.totalProducts ?? 0);
   const [availableBrands, setAvailableBrands] = useState<string[]>(initialData?.availableBrands ?? []);
-  const hasInitialProducts = useRef((initialData?.products?.length ?? 0) > 0);
+  const hasInitialProducts = useRef(Boolean(initialData?.products));
 
   const [showFullSeo, setShowFullSeo] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);

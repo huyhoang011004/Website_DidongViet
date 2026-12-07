@@ -10,6 +10,7 @@ interface RelatedProductsProps {
   productId: string;
   title: string;
   isUsed?: boolean;
+  initialProducts?: Product[];
 }
 
 const formatVND = (num: number) => {
@@ -19,16 +20,28 @@ const formatVND = (num: number) => {
   }).format(num);
 };
 
-export default function RelatedProducts({ productId, title, isUsed }: RelatedProductsProps) {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function RelatedProducts({
+  productId,
+  title,
+  isUsed,
+  initialProducts,
+}: RelatedProductsProps) {
+  const [products, setProducts] = useState<Product[]>(initialProducts ?? []);
+  const [loading, setLoading] = useState(initialProducts === undefined);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
-  const [excludeIds, setExcludeIds] = useState<string[]>([]);
-  
+  const [hasMore, setHasMore] = useState(initialProducts ? initialProducts.length >= 10 : true);
+  const [excludeIds, setExcludeIds] = useState<string[]>(
+    initialProducts ? initialProducts.map((p) => p._id) : [],
+  );
+  const hasInitial = useRef(initialProducts !== undefined);
+
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (hasInitial.current) {
+      hasInitial.current = false;
+      return;
+    }
     async function initLoad() {
       if (!productId) return;
       try {

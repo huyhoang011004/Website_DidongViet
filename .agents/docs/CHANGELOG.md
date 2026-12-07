@@ -4,6 +4,11 @@
 
 ---
 
+## [2026-12-07] - Fix Review 8 (R1–R4) trên `fe_didongviet_nextjs` & Docs
+- Sửa contract `getRelatedBlogs` (`src/features/blogs/services/blog.service.ts`) đổi query param `exclude` → `currentId` khớp `QueryRelatedBlogDto` phía NestJS/ExpressJS (kèm regression test `src/__tests__/blog-service.test.ts`, **11/11 tests pass**).
+- Xóa dead hook `src/features/home/hooks/useShop.ts`, sửa `useCategory.ts` tránh fetch lặp ở danh mục có `0` sản phẩm, và truyền `initialProducts` (`isUsed=false`) từ `[productSlug]/page.tsx` xuống `ProductDetailClient.tsx` → `RelatedProducts.tsx`.
+- Đồng bộ `.agents/docs/CODEBASE_ATLAS.md` (`Frontend Storefront & Auth`) và `README.md` theo kiến trúc monorepo `be_didongviet_nestjs`, `fe_didongviet_nextjs` (Plan 7–8), `fe_didongviet_admin` và `pnpm`.
+
 ## [2026-12-07] - Plan 8: Tối ưu Storefront `fe_didongviet_nextjs` (RSC, SEO, Diệt `any` & Tách File > 300 Dòng)
 - **Strict Types & Server Services (`T1`):** Chuẩn hóa interfaces tại `src/types/` (`common.d.ts`, `product.d.ts`, `order.d.ts`, `auth.d.ts`, `contact.d.ts`, `voucher.d.ts`), dựng `src/lib/server-fetch.ts` và các RSC services (`home.service.ts`, `category.service.ts`, `product.service.ts`, `blog.service.ts`, `voucher.service.ts`) với `next: { revalidate, tags }` tương thích `POST /api/revalidate`.
 - **Public RSC & SEO (`T2`, `T3`, `T4`):** Chuyển `app/(shop)/page.tsx`, `(category)/trade-in/page.tsx`, `[categorySlug]/page.tsx`, `[productSlug]/page.tsx`, `blogs/page.tsx`, `blogs/[slug]/page.tsx`, `vouchers/page.tsx`, `contact/page.tsx` sang Server Components + `metadata`/`generateMetadata` + `<Suspense>`, đẩy tương tác xuống `*Client.tsx`; tách `ProductSection.tsx`, `trade-in/page.tsx`, `ProductInfo.tsx`, `ProductReviews.tsx`, `contact/page.tsx` xuống `< 250` dòng.

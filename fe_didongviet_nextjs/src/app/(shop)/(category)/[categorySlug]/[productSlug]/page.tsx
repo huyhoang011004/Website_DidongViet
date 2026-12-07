@@ -54,7 +54,7 @@ async function ProductDetailServerContent({ id }: { id: string }) {
     }
   }
 
-  const relatedProducts = product ? await getRelatedProducts(product._id) : [];
+  const relatedProducts = product ? await getRelatedProducts(product._id, 10, false) : [];
 
   return (
     <ProductDetailClient

@@ -1,4 +1,4 @@
-import { serverFetchJson } from '@/lib/server-fetch';
+import { serverFetchJson } from '../../../lib/server-fetch.ts';
 import type { ApiResponse, PaginatedResponse } from '@/types/common';
 import type { Blog } from '@/types/blog';
 
@@ -23,7 +23,7 @@ export async function getBlogBySlug(slug: string): Promise<Blog | null> {
 
 export async function getRelatedBlogs(category: string, excludeId?: string): Promise<Blog[]> {
   const query = new URLSearchParams({ category });
-  if (excludeId) query.set('exclude', excludeId);
+  if (excludeId) query.set('currentId', excludeId);
   const res = await serverFetchJson<ApiResponse<Blog[]> | Blog[]>(
     `/blogs/related?${query.toString()}`,
     { revalidate: 300, tags: ['blogs'] },

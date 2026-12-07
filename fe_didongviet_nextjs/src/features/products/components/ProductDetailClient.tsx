@@ -24,6 +24,7 @@ export default function ProductDetailClient({ id, initialData }: ProductDetailCl
   const router = useRouter();
   const {
     product,
+    relatedProducts,
     branches,
     loading,
     selectedVariantIdx,
@@ -155,7 +156,12 @@ export default function ProductDetailClient({ id, initialData }: ProductDetailCl
 
         <ProductReviews product={product} />
 
-        <RelatedProducts productId={product._id} title='Sản phẩm tương tự' isUsed={false} />
+        <RelatedProducts
+          productId={product._id}
+          title='Sản phẩm tương tự'
+          isUsed={false}
+          initialProducts={relatedProducts}
+        />
         <RelatedProducts productId={product._id} title='Tham khảo hàng cũ' isUsed={true} />
       </div>
     </div>

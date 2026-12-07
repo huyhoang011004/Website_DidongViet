@@ -26,36 +26,40 @@
 
 ## 🚀 Công nghệ sử dụng
 
-### Backend (`be_didongviet_expressjs`)
+### Backend (`be_didongviet_nestjs` — kế thừa từ `be_didongviet_expressjs`)
 
 | Công nghệ | Phiên bản | Mục đích |
 |-----------|-----------|----------|
-| Node.js | ≥ 18.x | Runtime JavaScript |
-| Express.js | 5.x | Web framework |
+| Node.js | ≥ 20.x | Runtime JavaScript |
+| NestJS | 12.x | Backend API Framework (Layered Architecture) |
 | MongoDB | 7.x | Cơ sở dữ liệu NoSQL |
 | Mongoose | 9.x | ODM cho MongoDB |
-| JSON Web Token | 9.x | Xác thực người dùng |
-| Nodemailer | 8.x | Gửi email OTP |
-| Multer | 2.x | Upload file |
-| Sharp | 0.34.x | Xử lý ảnh |
-| Helmet | 8.x | Bảo mật HTTP headers |
-| Slugify | 1.6.x | Tạo slug tự động |
+| `@nestjs/jwt` + `bcryptjs` | 11.x / 3.x | Xác thực JWT & bảo mật mật khẩu |
+| Nodemailer | 7.x | Gửi email OTP |
+| Multer + Sharp + FFmpeg | 2.x / 0.34.x | Upload & xử lý ảnh/video |
+| Helmet + Throttler | 8.x / 6.x | Bảo mật HTTP headers & Rate Limiting |
 
-### Frontend (`fe_didongviet_nextjs`)
+### Frontend Storefront (`fe_didongviet_nextjs`)
 
 | Công nghệ | Phiên bản | Mục đích |
 |-----------|-----------|----------|
-| Next.js | 16.x | React framework (App Router) |
-| React | 19.x | UI library |
-| TypeScript | 5.x | Kiểu dữ liệu tĩnh |
-| Tailwind CSS | 4.x | Utility-first CSS |
-| Shadcn/ui | — | UI components (Radix UI) |
-| Zustand | 5.x | State management |
-| Recharts | 3.x | Biểu đồ thống kê |
-| Lucide React | — | Icon library |
-| Google Gemini AI | — | Chatbot AI |
-| jsPDF | — | Xuất PDF hóa đơn |
-| xlsx-js-style | — | Xuất Excel báo cáo |
+| Next.js | 16.5.x | React framework (App Router, RSC, ISR/Revalidate) |
+| React | 19.3.x | UI library |
+| TypeScript | 5.x | Kiểu dữ liệu tĩnh (strict, `no-explicit-any: error`) |
+| Tailwind CSS | 4.3.x | Utility-first CSS |
+| shadcn/ui (`radix-nova`) | — | UI components (Radix UI) |
+| Zustand | 5.1.x | Cart state management |
+| Lucide React | 1.88.x | Icon library |
+| Google Gemini AI / OpenAI | — | Chatbot AI |
+
+### Frontend Admin (`fe_didongviet_admin`)
+
+| Công nghệ | Phiên bản | Mục đích |
+|-----------|-----------|----------|
+| React + Vite | 19.3.x / 8.x | SPA quản trị độc lập |
+| React Router | 7.x | Routing & phân quyền theo chi nhánh (`/branch/:branchId/*`) |
+| TanStack Query + Zod | 5.x / 4.x | Server state & schema validation |
+| Recharts + `xlsx-js-style` + `html2pdf.js` | 3.x / 1.2.x / 0.14.x | Biểu đồ thống kê & xuất Excel/PDF |
 
 ---
 
@@ -63,48 +67,37 @@
 
 ```
 Project_Didongviet/
-├── be_didongviet_expressjs/          # Backend (Express.js + MongoDB)
-│   ├── server.js                     # Entry point
+├── be_didongviet_nestjs/             # Backend API chính (NestJS 12 + MongoDB/Mongoose)
 │   ├── src/
-│   │   ├── app.js                    # Cấu hình Express app
-│   │   ├── config/                   # Cấu hình (database)
-│   │   ├── middlewares/              # Auth, Error, Upload middleware
-│   │   ├── modules/                  # Domain modules (16 modules)
-│   │   │   ├── Account/             # Quản lý người dùng
-│   │   │   ├── Analytics/           # Thống kê báo cáo
-│   │   │   ├── Auth/                # Đăng nhập, đăng ký, OTP
-│   │   │   ├── Blog/                # Tin tức
-│   │   │   ├── Branch/              # Chi nhánh cửa hàng
-│   │   │   ├── Cart/                # Giỏ hàng
-│   │   │   ├── Category/            # Danh mục sản phẩm
-│   │   │   ├── Contact/             # Liên hệ hỗ trợ
-│   │   │   ├── FlashSale/           # Flash sale
-│   │   │   ├── GHN/                 # Giao Hàng Nhanh
-│   │   │   ├── Inventory/           # Tồn kho
-│   │   │   ├── Order/               # Đơn hàng
-│   │   │   ├── Payment/             # Thanh toán (MOMO, VNPAY)
-│   │   │   ├── Product/             # Sản phẩm
-│   │   │   ├── Review/              # Đánh giá
-│   │   │   ├── StudentProfile/      # Hồ sơ sinh viên
-│   │   │   └── Voucher/             # Mã giảm giá
-│   │   ├── routes/                  # Route Registry
-│   │   └── utils/                   # Tiện ích
-│   └── .env.example                 # Mẫu biến môi trường
+│   │   ├── common/                   # Guards, Filters, Interceptors, Pipes, RevalidateService
+│   │   ├── modules/                  # Domain modules (auth-user, catalog, cms, fulfillment, sales, analytics)
+│   │   └── main.ts                   # Entry point (:5000, prefix /api/v1)
+│   └── .env.example                  # Mẫu biến môi trường
 │
-├── fe_didongviet_nextjs/            # Frontend (Next.js + TypeScript)
+├── be_didongviet_expressjs/          # Backend Legacy (Express.js, giữ tham chiếu & seed data)
+│   └── ...
+│
+├── fe_didongviet_nextjs/             # Storefront Khách hàng (Next.js 16.5 App Router + RSC)
 │   ├── src/
 │   │   ├── app/
-│   │   │   ├── (auth)/              # Trang đăng nhập, đăng ký...
-│   │   │   ├── (shop)/              # Trang mua sắm chính
-│   │   │   ├── admin/               # Trang quản trị
-│   │   │   └── api/                 # BFF API routes
-│   │   ├── shared/                  # Components, hooks, stores...
-│   │   ├── styles/                  # Global CSS
-│   │   └── types/                   # TypeScript definitions
-│   ├── middleware.ts                # Route protection
-│   └── .env.example                 # Mẫu biến môi trường
+│   │   │   ├── (auth)/               # 7 trang đăng nhập, đăng ký, OTP, Google Login
+│   │   │   ├── (shop)/               # Trang mua sắm RSC + SEO Metadata + Cart/Checkout/Profile
+│   │   │   └── api/                  # 25 BFF Route Handlers
+│   │   ├── features/                 # Feature modules (auth, blogs, cart, categories, chatbot, checkout, contact, home, orders, products, profile, vouchers)
+│   │   ├── components/               # Layout & Chatbot UI
+│   │   ├── lib/                      # fetchWithAuth, serverFetchJson, auth-guard, revalidate
+│   │   ├── proxy.ts                  # Route protection (/profile/*, /checkout/*)
+│   │   └── types/                    # TypeScript definitions
+│   └── .env.example                  # Mẫu biến môi trường
 │
-└── README.md                        # Bạn đang đọc đây!
+├── fe_didongviet_admin/              # Admin Portal độc lập (React 19 + Vite 8 + shadcn/ui)
+│   ├── src/
+│   │   ├── app/                      # Router, BranchScopeContext, ProtectedAdminRoute
+│   │   ├── features/                 # 14 module quản trị + auth
+│   │   └── lib/                      # http-client (single-flight refresh), vn-date
+│   └── .env.example                  # Mẫu biến môi trường
+│
+└── README.md                         # Tài liệu tổng quan monorepo
 ```
 
 ---
@@ -115,8 +108,8 @@ Trước khi cài đặt, máy tính của bạn cần có:
 
 | Công cụ | Phiên bản tối thiểu | Tải về |
 |---------|---------------------|--------|
-| **Node.js** | ≥ 18.x (khuyến nghị 20.x LTS) | [nodejs.org](https://nodejs.org) |
-| **npm** | ≥ 9.x (đi kèm Node.js) | — |
+| **Node.js** | ≥ 20.x LTS | [nodejs.org](https://nodejs.org) |
+| **pnpm** | ≥ 9.x (`corepack enable`) | [pnpm.io](https://pnpm.io) |
 | **MongoDB** | ≥ 7.x | [mongodb.com](https://www.mongodb.com/try/download/community) |
 | **Git** | ≥ 2.x | [git-scm.com](https://git-scm.com) |
 | **MongoDB Compass** (khuyến nghị) | — | [mongodb.com/products/compass](https://www.mongodb.com/products/compass) |
@@ -145,71 +138,54 @@ mongod --version  # Ví dụ: 7.0.0 (nếu cài MongoDB local)
 ### 2. Cài đặt Backend
 
 ```bash
-# Di chuyển vào thư mục Backend
-cd be_didongviet_expressjs
-
-# Cài đặt tất cả dependencies
-npm install
-
-# Tạo file .env từ mẫu
+# 1. Backend NestJS
+cd be_didongviet_nestjs
+pnpm install
 cp .env.example .env
-# (Trên Windows, dùng: copy .env.example .env)
-```
 
-Sau đó mở file `.env` và điền các giá trị cấu hình (xem hướng dẫn ở phần [Cấu hình biến môi trường](#-cấu-hình-biến-môi-trường)).
+# 2. Frontend Storefront (Next.js)
+cd ../fe_didongviet_nextjs
+pnpm install
+cp .env.example .env
 
-### 3. Cài đặt Frontend
-
-Mở một Terminal riêng (giữ nguyên Terminal Backend đang chạy):
-
-```bash
-# Di chuyển vào thư mục Frontend
-cd fe_didongviet_nextjs
-
-# Cài đặt tất cả dependencies
-npm install
-
-# Tạo file .env.local từ mẫu
-cp .env.example .env.local
-# (Trên Windows, dùng: copy .env.example .env.local)
+# 3. Frontend Admin (React + Vite)
+cd ../fe_didongviet_admin
+pnpm install
+cp .env.example .env
 ```
 
 ---
 
 ## 🔐 Cấu hình biến môi trường
 
-### Backend (`be_didongviet_expressjs/.env`)
+### Backend (`be_didongviet_nestjs/.env`)
 
 | Biến | Bắt buộc | Mô tả | Giá trị mẫu |
 |------|----------|-------|-------------|
 | `NODE_ENV` | ✅ | Môi trường chạy | `development` |
 | `PORT` | ❌ | Cổng server (mặc định 5000) | `5000` |
-| `MONGODB_CONNECTION_STRING` | ✅ | Chuỗi kết nối MongoDB | `mongodb://localhost:27017/didongviet` |
 | `BASE_URL` | ❌ | Base URL cho ảnh | `http://localhost:5000` |
-| `ACCESS_TOKEN_SECRET` | ✅ | Khóa bí mật JWT (tự tạo chuỗi ngẫu nhiên) | — |
-| `ACCESS_TOKEN_TTL` | ❌ | Thời gian sống access token | `7d` |
-| `REFRESH_TOKEN_TTL` | ❌ | Thời gian sống refresh token | `30d` |
-| `GMAIL_ADMIN` | ✅ | Email gửi OTP | `your-email@gmail.com` |
-| `GMAIL_APP_PASSWORD` | ✅ | Mật khẩu ứng dụng Gmail (16 ký tự) | — |
-| `MOMO_*` | ❌ | Cấu hình thanh toán MOMO (có giá trị mặc định sandbox) | — |
-| `VNPAY_*` | ❌ | Cấu hình thanh toán VNPAY (có giá trị mặc định sandbox) | — |
-| `GHN_*` | ❌ | Cấu hình Giao Hàng Nhanh | — |
+| `MONGODB_CONNECTION_STRING` | ✅ | Chuỗi kết nối MongoDB | `mongodb://localhost:27017/didongviet` |
+| `ACCESS_TOKEN_SECRET` | ✅ | Khóa bí mật JWT | — |
+| `CLIENT_URL` / `ADMIN_URL` / `CORS_ORIGINS` | ✅ | Origin của Storefront & Admin Portal | `http://localhost:3000,http://localhost:5173` |
+| `GMAIL_USER` / `GMAIL_PASS` | ✅ | Email & mật khẩu ứng dụng Gmail gửi OTP | — |
+| `FE_SHOP_REVALIDATE_URL` / `REVALIDATE_SECRET` | ❌ | Webhook On-Demand ISR cho Next.js | `http://localhost:3000/api/revalidate` |
+| `MOMO_*` / `VNPAY_*` / `GHN_*` | ❌ | Cấu hình MoMo, VNPay, Giao Hàng Nhanh | — |
 
-> **Tạo ACCESS_TOKEN_SECRET:** Dùng lệnh sau để tạo chuỗi ngẫu nhiên:
-> ```bash
-> node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-> ```
-
-> **Tạo mật khẩu ứng dụng Gmail:**
-> 1. Vào [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
-> 2. Chọn "Ứng dụng khác" → Đặt tên → Lấy mật khẩu 16 ký tự
-
-### Frontend (`fe_didongviet_nextjs/.env.local`)
+### Storefront (`fe_didongviet_nextjs/.env`)
 
 | Biến | Bắt buộc | Mô tả | Giá trị mẫu |
 |------|----------|-------|-------------|
-| `NEXT_PUBLIC_API_URL` | ❌ | URL Backend API (mặc định `http://localhost:5000/api/v1`) | `http://localhost:5000/api/v1` |
-| `NEXT_PUBLIC_API_BASE_URL` | ❌ | Base URL Backend (mặc định `http://localhost:5000`) | `http://localhost:5000` |
+| `NEXT_PUBLIC_API_URL` | ❌ | URL gốc Backend (mặc định `http://localhost:5000`) | `http://localhost:5000` |
+| `OPENAI_API_KEY` | ❌ | API key cho Chatbot (nếu bật AI) | — |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | ❌ | Google OAuth | — |
+| `REVALIDATE_SECRET` | ❌ | Secret xác thực `POST /api/revalidate` | — |
+
+### Admin Portal (`fe_didongviet_admin/.env`)
+
+| Biến | Bắt buộc | Mô tả | Giá trị mẫu |
+|------|----------|-------|-------------|
+| `VITE_API_URL` | ❌ | URL gốc Backend (mặc định `http://localhost:5000`) | `http://localhost:5000` |
 
 ---
 
@@ -253,42 +229,44 @@ npm run seed
 
 ### Môi trường Development
 
-Chạy **Backend** (Terminal 1):
+Chạy **Backend NestJS** (Terminal 1):
 
 ```bash
-cd be_didongviet_expressjs
-npm run dev
+cd be_didongviet_nestjs
+pnpm start:dev
 ```
 
-Server sẽ chạy tại: `http://localhost:5000` (tự động reload khi có thay đổi code)
+Server API chạy tại: `http://localhost:5000/api/v1`
 
-Chạy **Frontend** (Terminal 2):
+Chạy **Storefront Next.js** (Terminal 2):
 
 ```bash
 cd fe_didongviet_nextjs
-npm run dev
+pnpm dev
 ```
 
-Server sẽ chạy tại: `http://localhost:3000`
+Storefront chạy tại: `http://localhost:3000`
 
-> **Mở trình duyệt:** Truy cập `http://localhost:3000` để xem giao diện người dùng.
-> **Trang quản trị:** `http://localhost:3000/admin` (đăng nhập với tài khoản admin)
+Chạy **Admin Portal** (Terminal 3):
+
+```bash
+cd fe_didongviet_admin
+pnpm dev
+```
+
+Admin Portal chạy tại: `http://localhost:5173`
 
 ### Môi trường Production
 
-**Bước 1: Build Frontend**
-
 ```bash
-cd fe_didongviet_nextjs
-npm run build
-npm run start    # Chạy tại port 3000
-```
+# Backend NestJS
+cd be_didongviet_nestjs && pnpm build && pnpm start:prod
 
-**Bước 2: Chạy Backend**
+# Storefront Next.js
+cd fe_didongviet_nextjs && pnpm build && pnpm start
 
-```bash
-cd be_didongviet_expressjs
-NODE_ENV=production npm start
+# Admin Portal (build static)
+cd fe_didongviet_admin && pnpm build
 ```
 
 > **Lưu ý Production:** Đảm bảo đã cấu hình đúng các biến môi trường cho production (MongoDB Atlas, domain thật, HTTPS...).
@@ -331,7 +309,7 @@ Backend cung cấp RESTful API với prefix `/api/v1`. Các nhóm API chính:
 | Account | `/api/v1/accounts` | Quản lý người dùng |
 | Product | `/api/v1/products` | Sản phẩm, variants |
 | Category | `/api/v1/categories` | Danh mục sản phẩm |
-| Cart | `/api/v1/carts` | Giỏ hàng |
+| Cart | `/api/v1/cart` | Giỏ hàng |
 | Order | `/api/v1/orders` | Đơn hàng |
 | Voucher | `/api/v1/vouchers` | Mã giảm giá |
 | Branch | `/api/v1/branches` | Chi nhánh |
@@ -341,11 +319,12 @@ Backend cung cấp RESTful API với prefix `/api/v1`. Các nhóm API chính:
 | Payment | `/api/v1/payment` | Thanh toán (MOMO, VNPAY) |
 | GHN | `/api/v1/ghn` | Giao Hàng Nhanh |
 | Inventory | `/api/v1/inventory` | Tồn kho |
-| FlashSale | `/api/v1/flashsales` | Flash sale |
+| FlashSale | `/api/v1/flash-sales` | Flash sale |
 | Analytics | `/api/v1/analytics` | Thống kê (admin) |
-| StudentProfile | `/api/v1/student-profiles` | Hồ sơ sinh viên |
+| StudentProfile | `/api/v1/student-profile` | Hồ sơ sinh viên |
+| Banner | `/api/v1/banners` | Banner quảng cáo |
 
-> Xem tài liệu API chi tiết tại: `be_didongviet_expressjs/src/routes/index.js`
+> Xem bản đồ API & cấu trúc chi tiết tại: `.agents/docs/CODEBASE_ATLAS.md` và `be_didongviet_nestjs/src/modules/`.
 
 ---
 
@@ -353,7 +332,7 @@ Backend cung cấp RESTful API với prefix `/api/v1`. Các nhóm API chính:
 
 - **Tác giả:** Nguyễn Văn Huy Hoàng
 - **Đề tài:** Hệ thống quản lý và bán hàng trực tuyến cho chuỗi cửa hàng Di Động Việt
-- **Công nghệ:** Node.js + Express.js + MongoDB + Next.js + TypeScript + Tailwind CSS
+- **Công nghệ:** Node.js + NestJS + MongoDB + Next.js + React + Vite + TypeScript + Tailwind CSS
 
 ---
 
