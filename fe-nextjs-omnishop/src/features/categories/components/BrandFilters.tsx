@@ -1,27 +1,16 @@
 'use client';
 
 interface BrandFiltersProps {
-  slug: string;
   brandFilter: string;
   availableBrands: string[];
   onBrandChange: (brand: string) => void;
 }
 
 export default function BrandFilters({
-  slug,
   brandFilter,
   availableBrands,
   onBrandChange,
 }: BrandFiltersProps) {
-  const getBrandDisplayName = (b: string) => {
-    const bLower = b.toLowerCase();
-    if (bLower === 'apple') {
-      if (slug.includes('dien-thoai') || slug.includes('phone')) return 'iPhone';
-      if (slug.includes('tablet') || slug.includes('ipad')) return 'iPad';
-      if (slug.includes('laptop') || slug.includes('macbook')) return 'MacBook';
-    }
-    return b;
-  };
 
   return (
     <div className='bg-white rounded-2xl border border-slate-100 p-4 shadow-xs space-y-2.5'>
@@ -42,9 +31,8 @@ export default function BrandFilters({
           Tất cả hãng
         </button>
         {availableBrands.map((b) => {
-          const displayName = getBrandDisplayName(b);
           const isSelected = brandFilter.toLowerCase() === b.toLowerCase();
-          const displayLabel = slug.includes('dien-thoai') ? `Điện thoại ${displayName}` : displayName;
+          const displayLabel = b;
 
           return (
             <button

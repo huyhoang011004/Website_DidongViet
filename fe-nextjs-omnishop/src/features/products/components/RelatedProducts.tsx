@@ -171,8 +171,8 @@ export default function RelatedProducts({
             : 0;
           const catSlug =
             typeof p.category === 'object' && p.category !== null
-              ? (p.category as Category).slug || 'dien-thoai'
-              : 'dien-thoai';
+              ? (p.category as Category).slug || 'san-pham'
+              : 'san-pham';
 
           return (
             <div
@@ -202,7 +202,7 @@ export default function RelatedProducts({
                     </span>
                     {p.isUsed && (
                       <span className='text-[8px] bg-amber-50 text-amber-600 font-extrabold px-1 rounded-sm border border-amber-200'>
-                        CŨ LIKENEW
+                        ĐÃ QUA SỬ DỤNG
                       </span>
                     )}
                   </div>

@@ -93,8 +93,8 @@ export async function loadCheckoutData(
 
         const catSlug =
           typeof prod.category === 'object' && prod.category !== null
-            ? (prod.category as Category).slug || 'dien-thoai'
-            : 'dien-thoai';
+            ? (prod.category as Category).slug || 'san-pham'
+            : 'san-pham';
 
         buyNowItem = {
           product: prod._id,

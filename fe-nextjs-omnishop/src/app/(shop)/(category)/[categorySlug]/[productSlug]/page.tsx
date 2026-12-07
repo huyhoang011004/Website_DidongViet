@@ -7,7 +7,10 @@ import {
   getProductByIdOrSlug,
   getRelatedProducts,
 } from '@/features/products/services/product.service';
-import { getPublicSettings } from '@/features/settings/services/settings.service';
+import {
+  DEFAULT_PUBLIC_SETTINGS,
+  getPublicSettings,
+} from '@/features/settings/services/settings.service';
 import type { FlashSaleProductItem } from '@/types/common';
 import type { ProductVariant } from '@/types/product';
 
@@ -65,6 +68,8 @@ async function ProductDetailServerContent({ id }: { id: string }) {
     <ProductDetailClient
       id={id}
       enableTradeIn={settings.enableTradeIn}
+      storeName={settings.storeName}
+      hotline={settings.hotline || DEFAULT_PUBLIC_SETTINGS.hotline}
       initialData={{
         product,
         branches,

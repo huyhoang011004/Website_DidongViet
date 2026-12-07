@@ -18,8 +18,9 @@ import {
   getHomeProducts,
   getHomeSections,
   getHomeTradeInProducts,
-  type HomeSectionItem,
 } from '@/features/home/services/home.service';
+import { getCategoryProducts } from '@/features/categories/services/category.service';
+import { filterProductsForSection } from '@/features/home/utils/section-products';
 import { getPublicSettings } from '@/features/settings/services/settings.service';
 import type { Product } from '@/types/product';
 
@@ -42,40 +43,6 @@ function SectionSkeleton() {
       ))}
     </div>
   );
-}
-
-function filterProductsForSection(
-  products: Product[],
-  section: HomeSectionItem,
-): Product[] {
-  const sectionCatId =
-    section.category && typeof section.category === 'object'
-      ? section.category._id
-      : section.category || null;
-  const brandSet = new Set(
-    (section.brandFilter ?? []).map((b) => b.trim().toLowerCase()).filter(Boolean),
-  );
-
-  const filtered = products.filter((product) => {
-    if (sectionCatId) {
-      const prodCatId =
-        typeof product.category === 'object' && product.category !== null
-          ? product.category._id
-          : product.category;
-      if (String(prodCatId) !== String(sectionCatId)) {
-        return false;
-      }
-    }
-    if (brandSet.size > 0) {
-      const prodBrand = (product.brand || '').trim().toLowerCase();
-      if (!brandSet.has(prodBrand)) {
-        return false;
-      }
-    }
-    return true;
-  });
-
-  return filtered.slice(0, section.limit || 10);
 }
 
 async function FlashSaleServerBlock() {
@@ -113,6 +80,30 @@ export default async function ShopHomepage() {
   ]);
 
   const activeSections = homeSections.filter((s) => s.isActive !== false);
+  const sectionProductsList = await Promise.all(
+    activeSections.map(async (section) => {
+      const catIdOrSlug =
+        section.category && typeof section.category === 'object'
+          ? section.category.slug || section.category._id
+          : section.category || null;
+      if (!catIdOrSlug) {
+        return filterProductsForSection(allProducts, section, categories);
+      }
+      const fetchLimit = Math.max(section.limit || 10, section.brandFilter?.length ? 50 : 12);
+      const res = await getCategoryProducts({
+        slug: catIdOrSlug,
+        limit: fetchLimit,
+      });
+      if (res.products.length > 0) {
+        return filterProductsForSection(
+          res.products,
+          { ...section, category: null },
+          categories,
+        );
+      }
+      return filterProductsForSection(allProducts, section, categories);
+    }),
+  );
 
   return (
     <div className='min-h-screen bg-slate-50 font-sans pb-12 space-y-6'>
@@ -135,7 +126,7 @@ export default async function ShopHomepage() {
 
         {activeSections.length > 0 ? (
           activeSections.map((section, idx) => {
-            const sectionProducts = filterProductsForSection(allProducts, section);
+            const sectionProducts = sectionProductsList[idx] ?? [];
             const catSlug =
               section.category && typeof section.category === 'object'
                 ? section.category.slug

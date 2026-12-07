@@ -43,15 +43,10 @@ const STORAGE_KEY = 'omnishop_chatbot_messages';
 
 // Ánh xạ button text -> từ khóa tìm kiếm (có ghép context brand)
 const BUTTON_TO_KEYWORD: Record<string, string> = {
-    'Chụp ảnh đẹp': 'chụp ảnh đẹp',
-    'Pin trâu': 'pin trâu',
-    'Pin trâu / Cấu hình mạnh': 'pin trâu cấu hình mạnh',
-    'Cấu hình mạnh': 'cấu hình mạnh',
-    'Chơi game': 'chơi game',
-    'Giá rẻ học sinh': 'giá rẻ học sinh',
-    'Màn hình gập thời thượng': 'màn hình gập',
-    'Máy mới': 'máy mới',
-    'Máy cũ': 'máy cũ',
+    'Sản phẩm nổi bật': 'sản phẩm nổi bật',
+    'Giá tốt dưới 1 triệu': 'dưới 1 triệu',
+    'Hàng chính hãng': 'chính hãng',
+    'Ưu đãi hôm nay': 'khuyến mãi',
 };
 
 export function useChatbot() {
@@ -228,7 +223,7 @@ export function useChatbot() {
         const keyword = BUTTON_TO_KEYWORD[buttonText];
         if (keyword) {
             if (lastBotContext.brand) {
-                sendMessage(`tìm điện thoại ${lastBotContext.brand.toLowerCase()} ${keyword}`);
+                sendMessage(`${lastBotContext.brand.toLowerCase()} ${keyword}`);
             } else {
                 sendMessage(keyword);
             }

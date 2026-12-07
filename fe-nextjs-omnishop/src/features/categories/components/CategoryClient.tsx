@@ -75,7 +75,6 @@ export default function CategoryClient({ slug, initialData }: CategoryClientProp
 
         {availableBrands.length > 0 && (
           <BrandFilters
-            slug={slug}
             brandFilter={brandFilter}
             availableBrands={availableBrands}
             onBrandChange={handleBrandChange}

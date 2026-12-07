@@ -77,8 +77,8 @@ export function GridBanners() {
       id: 2,
       image:
         'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80',
-      title: 'Đặc Quyền D.Member',
-      tagline: 'Giảm thêm đến 1,5%',
+      title: 'Đặc Quyền Thành Viên',
+      tagline: 'Ưu đãi riêng khi đăng nhập',
       color: 'from-purple-500/20 to-indigo-600/20',
       textColor: 'text-purple-600',
       link: '#',
@@ -155,53 +155,7 @@ interface PartnerItem {
 
 // 3. LOGO ĐỐI TÁC THƯƠNG HIỆU LIÊN KẾT
 export function PartnerLogos() {
-  const [partners, setPartners] = useState<PartnerItem[]>([
-    {
-      name: 'Apple',
-      colorClass:
-        'text-slate-900 dark:text-slate-150 bg-slate-100/80 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700/80 hover:bg-slate-200',
-    },
-    {
-      name: 'Samsung',
-      colorClass:
-        'text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/20 border-blue-100 dark:border-blue-900/40 hover:bg-blue-100/50',
-    },
-    {
-      name: 'Xiaomi',
-      colorClass:
-        'text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/20 border-orange-100 dark:border-orange-900/40 hover:bg-orange-100/50',
-    },
-    {
-      name: 'Oppo',
-      colorClass:
-        'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-900/40 hover:bg-emerald-100/50',
-    },
-    {
-      name: 'Vivo',
-      colorClass:
-        'text-sky-600 dark:text-sky-450 bg-sky-50 dark:bg-sky-950/20 border-sky-100 dark:border-sky-900/40 hover:bg-sky-100/50',
-    },
-    {
-      name: 'Realme',
-      colorClass:
-        'text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/20 border-purple-100 dark:border-purple-900/40 hover:bg-purple-100/50',
-    },
-    {
-      name: 'Asus',
-      colorClass:
-        'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/20 border-indigo-100 dark:border-indigo-900/40 hover:bg-indigo-100/50',
-    },
-    {
-      name: 'Anker',
-      colorClass:
-        'text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/20 border-orange-100 dark:border-orange-900/40 hover:bg-orange-100/50',
-    },
-    {
-      name: 'JBL',
-      colorClass:
-        'text-red-650 dark:text-red-400 bg-red-50 dark:bg-red-950/20 border-red-100 dark:border-red-900/40 hover:bg-red-100/50',
-    },
-  ]);
+  const [partners, setPartners] = useState<PartnerItem[]>([]);
 
   useEffect(() => {
     async function load() {
@@ -218,6 +172,8 @@ export function PartnerLogos() {
     }
     load();
   }, []);
+
+  if (partners.length === 0) return null;
 
   return (
     <div className='bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-5 shadow-xs'>

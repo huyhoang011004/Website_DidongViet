@@ -17,7 +17,7 @@ export default function CustomerGallery() {
     },
     {
       url: 'https://images.unsplash.com/photo-1607082350899-7e105aa886ae?auto=format&fit=crop&w=400&q=80',
-      caption: 'Khách hàng lên đời iPhone mới',
+      caption: 'Khách hàng tin tưởng lựa chọn',
     },
     {
       url: 'https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?auto=format&fit=crop&w=400&q=80',
@@ -29,7 +29,7 @@ export default function CustomerGallery() {
     },
     {
       url: 'https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&w=400&q=80',
-      caption: 'Khách hàng D.Member nhận ưu đãi',
+      caption: 'Khách hàng thành viên nhận ưu đãi',
     },
   ]);
 

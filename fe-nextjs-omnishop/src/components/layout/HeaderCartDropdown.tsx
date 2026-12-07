@@ -103,7 +103,7 @@ export function HeaderCartDropdown({
                     className='p-3 flex gap-3 hover:bg-slate-50/40 transition-colors group'
                   >
                     <Link
-                      href={`/${item.categorySlug || 'dien-thoai'}/${item.slug}`}
+                      href={`/${item.categorySlug || 'san-pham'}/${item.slug}`}
                       className='w-12 h-12 rounded-lg border border-slate-100 bg-slate-50 overflow-hidden flex items-center justify-center p-1 shrink-0'
                     >
                       <img
@@ -116,7 +116,7 @@ export function HeaderCartDropdown({
 
                     <div className='flex-1 min-w-0 space-y-0.5'>
                       <Link
-                        href={`/${item.categorySlug || 'dien-thoai'}/${item.slug}`}
+                        href={`/${item.categorySlug || 'san-pham'}/${item.slug}`}
                         className='block text-[11px] font-bold text-slate-800 hover:text-primary transition-colors truncate'
                       >
                         {item.name}

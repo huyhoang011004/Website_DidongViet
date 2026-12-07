@@ -171,7 +171,7 @@ export default function OrderDetailModal({ order, onClose, formatVND }: OrderDet
               </div>
               {(order.discountDMember ?? 0) > 0 && (
                 <div className='flex justify-between text-green-600 dark:text-green-400'>
-                  <span>Voucher giảm giá (DMember):</span>
+                  <span>Ưu đãi thành viên:</span>
                   <span className='font-mono'>-{formatVND(order.discountDMember ?? 0)}</span>
                 </div>
               )}

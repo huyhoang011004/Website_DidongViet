@@ -140,7 +140,7 @@ export default function CartPage() {
 
             <div className='pt-2 flex justify-start'>
               <Button asChild variant='ghost' className='text-[10px] text-primary font-bold hover:bg-red-50 rounded-lg h-8 px-3 cursor-pointer'>
-                <Link href='/dien-thoai' className='flex items-center gap-1'>
+                <Link href='/' className='flex items-center gap-1'>
                   <ArrowRight size={10} className='rotate-180' />
                   <span>Tiếp tục mua sắm</span>
                 </Link>

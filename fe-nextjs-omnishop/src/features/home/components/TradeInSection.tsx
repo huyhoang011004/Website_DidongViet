@@ -41,7 +41,7 @@ export default function TradeInSection({
                 </span>
               </h2>
               <p className='text-[10px] text-gray-500 mt-0.5 font-medium'>
-                Lên đời smartphone, tiết kiệm tối đa!
+                Thu cũ đổi mới, tiết kiệm tối đa!
               </p>
             </div>
           </div>
@@ -84,8 +84,8 @@ export default function TradeInSection({
               const salePrice = Number(activeVariant?.salePrice ?? originalPrice);
               const catSlug =
                 typeof p.category === 'object' && p.category !== null
-                  ? (p.category as Category).slug || 'dien-thoai'
-                  : 'dien-thoai';
+                  ? (p.category as Category).slug || 'san-pham'
+                  : 'san-pham';
               const bonus = p.tradeInBonus ?? 0;
 
               return (

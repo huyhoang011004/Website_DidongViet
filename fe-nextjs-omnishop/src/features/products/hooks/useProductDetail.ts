@@ -138,8 +138,8 @@ export function useProductDetail(id: string, initialData?: ProductDetailInitialD
 
       const catSlug =
         typeof product.category === 'object' && product.category !== null
-          ? (product.category as Category).slug || 'dien-thoai'
-          : 'dien-thoai';
+          ? (product.category as Category).slug || 'san-pham'
+          : 'san-pham';
 
       const newItem = {
         product: product._id,

@@ -19,12 +19,16 @@ interface ProductDetailClientProps {
   id: string;
   initialData: ProductDetailInitialData;
   enableTradeIn?: boolean;
+  storeName?: string;
+  hotline?: string;
 }
 
 export default function ProductDetailClient({
   id,
   initialData,
   enableTradeIn = false,
+  storeName,
+  hotline,
 }: ProductDetailClientProps) {
   const router = useRouter();
   const {
@@ -151,7 +155,12 @@ export default function ProductDetailClient({
 
         <section className='grid grid-cols-1 lg:grid-cols-12 gap-5 items-start'>
           <div className='lg:col-span-7'>
-            <ProductFAQ product={product} enableTradeIn={enableTradeIn} />
+            <ProductFAQ
+              product={product}
+              enableTradeIn={enableTradeIn}
+              storeName={storeName}
+              hotline={hotline}
+            />
           </div>
           <div className='lg:col-span-5'>
             <ProductNews product={product} />

@@ -1,10 +1,14 @@
+import type { Metadata } from 'next';
 import { LoginForm } from '@/features/auth/components/login/login-form';
+import { getPublicSettings } from '@/features/settings/services/settings.service';
 
-export const metadata = {
-  title: 'Đăng nhập tài khoản - OmniShop',
-  description:
-    'Đăng nhập vào tài khoản của bạn để trải nghiệm mua sắm thiết bị di động chính hãng.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPublicSettings();
+  return {
+    title: `Đăng nhập tài khoản - ${settings.storeName}`,
+    description: `Đăng nhập vào tài khoản ${settings.storeName} để trải nghiệm mua sắm sản phẩm chính hãng.`,
+  };
+}
 
 export default function LoginPage() {
   return (

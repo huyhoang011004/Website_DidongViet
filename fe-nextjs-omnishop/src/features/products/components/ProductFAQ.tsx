@@ -3,21 +3,29 @@
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
+import { DEFAULT_PUBLIC_SETTINGS } from '@/features/settings/services/settings.service';
 import type { Product } from '@/types/product';
 
 interface ProductFAQProps {
     product: Product;
     enableTradeIn?: boolean;
+    storeName?: string;
+    hotline?: string;
 }
 
-export default function ProductFAQ({ product, enableTradeIn = false }: ProductFAQProps) {
+export default function ProductFAQ({
+    product,
+    enableTradeIn = false,
+    storeName = DEFAULT_PUBLIC_SETTINGS.storeName,
+    hotline = DEFAULT_PUBLIC_SETTINGS.hotline,
+}: ProductFAQProps) {
     const [openIndex, setOpenIndex] = useState<number | null>(null);
 
     // FAQ data mặc định cho các sản phẩm
     const defaultFAQs = [
         {
             q: `${product?.name} có bảo hành chính hãng không?`,
-            a: `Có! Sản phẩm ${product?.name} bán tại OmniShop đều là hàng chính hãng 100% với bảo hành chính thức từ nhà sản xuất trong ${product?.warrantyPeriod || '12 tháng'}. Bạn có thể mang máy bảo hành tại bất kỳ trung tâm bảo hành ủy quyền nào.`,
+            a: `Có! Sản phẩm ${product?.name} bán tại ${storeName} đều là hàng chính hãng 100% với bảo hành chính thức từ nhà sản xuất trong ${product?.warrantyPeriod || '12 tháng'}. Bạn có thể gửi sản phẩm bảo hành tại trung tâm bảo hành ủy quyền hoặc cửa hàng hỗ trợ.`,
         },
         {
             q: 'Tôi có thể thanh toán qua những phương thức nào?',
@@ -31,15 +39,15 @@ export default function ProductFAQ({ product, enableTradeIn = false }: ProductFA
             : []),
         {
             q: 'Sản phẩm này có cam kết chính hãng 100% không?',
-            a: `Tuyệt đối! Tất cả sản phẩm bán ra tại OmniShop đều là hàng chính hãng 100%, có hóa đơn đầy đủ và được bảo hành theo đúng quy định của nhà sản xuất. Nếu phát hiện hàng giả, OmniShop cam kết hoàn tiền 100% hoặc đổi sản phẩm mới.`,
+            a: `Tuyệt đối! Tất cả sản phẩm bán ra tại ${storeName} đều là hàng chính hãng 100%, có hóa đơn đầy đủ và được bảo hành theo đúng quy định của nhà sản xuất. Nếu phát hiện không đúng cam kết, ${storeName} hỗ trợ hoàn tiền 100% hoặc đổi sản phẩm mới.`,
         },
         {
-            q: 'OmniShop có hỗ trợ giao hàng tận nơi không?',
-            a: 'OmniShop hỗ trợ giao hàng nhanh toàn quốc, miễn phí giao hàng cho thành viên D.Member hoặc đơn hàng đạt giá trị tối thiểu theo quy định. Vui lòng liên hệ hotline 1800.6018 để được hỗ trợ cụ thể.',
+            q: `${storeName} có hỗ trợ giao hàng tận nơi không?`,
+            a: `${storeName} hỗ trợ giao hàng nhanh toàn quốc, miễn phí giao hàng cho đơn hàng đạt giá trị tối thiểu hoặc chương trình ưu đãi thành viên. Vui lòng liên hệ hotline ${hotline} để được hỗ trợ cụ thể.`,
         },
         {
-            q: 'Làm sao để tham gia chương trình D.Member của OmniShop?',
-            a: 'Chương trình D.Member hoàn toàn miễn phí. Bạn chỉ cần có tài khoản tại OmniShop và mua lần đầu tiên là sẽ được tự động kích hoạt. Thành viên D.Member sẽ được giảm thêm 1% trên mọi đơn hàng và nhiều ưu đãi khác.',
+            q: `Làm sao để nhận ưu đãi thành viên tại ${storeName}?`,
+            a: `Bạn chỉ cần đăng ký tài khoản tại ${storeName} và đăng nhập khi đặt hàng để tự động tích lũy quyền lợi và nhận các mã giảm giá dành riêng cho thành viên.`,
         },
     ];
 

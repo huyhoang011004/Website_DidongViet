@@ -1,4 +1,5 @@
-import { serverFetchJson } from '@/lib/server-fetch';
+import { serverFetchJson } from '../../../lib/server-fetch.ts';
+import { resolveImageUrl } from '../../../lib/utils.ts';
 
 export interface PublicStoreSettings {
   storeName: string;
@@ -67,9 +68,14 @@ export async function getPublicSettings(): Promise<PublicStoreSettings> {
     return DEFAULT_PUBLIC_SETTINGS;
   }
 
+  const rawLogo = typeof res.data.logoUrl === 'string' ? res.data.logoUrl.trim() : '';
+  const rawFavicon = typeof res.data.faviconUrl === 'string' ? res.data.faviconUrl.trim() : '';
+
   return {
     ...DEFAULT_PUBLIC_SETTINGS,
     ...res.data,
+    logoUrl: rawLogo ? resolveImageUrl(rawLogo) : '',
+    faviconUrl: rawFavicon ? resolveImageUrl(rawFavicon) : '',
     primaryColor: sanitizeCssColor(res.data.primaryColor),
   };
 }

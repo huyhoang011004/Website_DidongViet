@@ -122,15 +122,15 @@ function SearchContent() {
               const salePrice = Number(activeVariant?.salePrice ?? originalPrice);
               const catSlug =
                 typeof p.category === 'object' && p.category !== null
-                  ? (p.category as Category).slug || 'dien-thoai'
-                  : 'dien-thoai';
+                  ? (p.category as Category).slug || 'san-pham'
+                  : 'san-pham';
               
               const percentOff = originalPrice > salePrice 
                 ? Math.round(((originalPrice - salePrice) / originalPrice) * 100) 
                 : 0;
  
               // Nhãn Best Seller
-              const isBestSeller = p.name.includes('Pro Max') || p.name.includes('Ultra');
+              const isBestSeller = (p.ratingsCount ?? 0) > 100;
  
               return (
                 <Link
@@ -141,7 +141,7 @@ function SearchContent() {
                   {/* BADGES */}
                   <div className='flex items-center justify-between gap-1 w-full relative z-10'>
                     <span className='px-1.5 py-0.5 border border-red-200 text-primary text-[8px] sm:text-[9px] font-bold rounded bg-white'>
-                      Trả góp 0%
+                      Chính hãng 100%
                     </span>
                     {percentOff > 0 && (
                       <span className='px-1 py-0.5 bg-primary text-white text-[8px] sm:text-[9px] font-black rounded flex items-center gap-0.5'>
@@ -150,32 +150,14 @@ function SearchContent() {
                     )}
                   </div>
  
-                  {/* THƯƠNG HIỆU PARTNER */}
+                  {/* THƯƠNG HIỆU */}
                   <div className='flex flex-col items-center justify-center py-1 border-b border-slate-100/50 mb-1'>
-                    {p.brand?.toLowerCase() === 'apple' ? (
-                      <div className='flex flex-col items-center justify-center opacity-85'>
-                        <svg className='w-3.5 h-3.5 fill-current text-slate-800' viewBox='0 0 170 170'>
-                          <path d='M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.34.13-9.13-1.92-14.37-6.15-3.23-2.62-7.07-7.24-11.54-13.86-5.26-7.77-9.43-16.82-12.51-27.18-3.08-10.35-4.63-20.08-4.63-29.2 0-14.93 3.84-26.96 11.54-36.07 7.7-9.11 17.29-13.72 28.77-13.84 5.37 0 11.22 1.55 17.54 4.64 6.33 3.1 10.4 4.64 12.22 4.64 1.7 0 5.75-1.54 12.16-4.64 6.42-3.1 11.97-4.58 16.67-4.43 12.57.58 22.42 5.14 29.54 13.68-10.15 6.16-15.14 14.77-14.99 25.82.16 8.7 3.39 15.93 9.69 21.68 6.3 5.75 13.67 9.07 22.09 9.97-2.6 7.42-5.9 14.78-9.92 22.08zm-29.23-118c0 7.82-2.8 14.85-8.39 21.1-5.6 6.25-12.33 9.94-20.2 11.07.16-7.25 2.87-14.28 8.16-21.09 5.28-6.81 12.35-10.87 20.2-12.18.23 1.1.23 1.93.23 1.1z' />
-                        </svg>
-                        <span className='text-[7px] text-slate-400 font-extrabold uppercase mt-0.5 tracking-tight'>
-                          Authorised Reseller
-                        </span>
-                      </div>
-                    ) : p.brand?.toLowerCase() === 'samsung' ? (
-                      <div className='flex flex-col items-center justify-center opacity-85'>
-                        <span className='text-[8px] font-black text-blue-600 tracking-wider font-mono italic leading-none'>SAMSUNG</span>
-                        <span className='text-[6px] text-slate-400 font-extrabold uppercase tracking-tight mt-0.5'>
-                          Premium Partner
-                        </span>
-                      </div>
-                    ) : (
-                      <div className='flex flex-col items-center justify-center opacity-85'>
-                        <span className='text-[8px] font-black text-slate-600 tracking-wider uppercase leading-none'>{p.brand}</span>
-                        <span className='text-[6px] text-slate-400 font-bold uppercase tracking-tight mt-0.5'>
-                          Official Partner
-                        </span>
-                      </div>
-                    )}
+                    <div className='flex flex-col items-center justify-center opacity-85'>
+                      <span className='text-[8px] font-black text-slate-600 tracking-wider uppercase leading-none'>{p.brand || 'CHÍNH HÃNG'}</span>
+                      <span className='text-[6px] text-slate-400 font-bold uppercase tracking-tight mt-0.5'>
+                        Official Partner
+                      </span>
+                    </div>
                   </div>
  
                   {/* HÌNH ẢNH */}
@@ -227,7 +209,7 @@ function SearchContent() {
                     </div>
  
                     <span className='inline-block text-[8px] font-extrabold text-purple-600 bg-purple-50 border border-purple-100 px-1 py-0.5 rounded uppercase'>
-                      D.Member -1%
+                      Ưu đãi thành viên
                     </span>
                   </div>
                 </Link>

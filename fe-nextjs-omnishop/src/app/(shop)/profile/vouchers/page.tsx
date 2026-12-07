@@ -63,7 +63,7 @@ export default function ProfileVouchersPage() {
         <div className='flex items-center gap-2'>
           <Ticket size={16} className='text-primary' />
           <h2 className='text-xs font-black text-slate-800 uppercase tracking-tight'>
-            Kho Voucher D.Member
+            Kho Voucher Thành Viên
           </h2>
         </div>
         <span className='text-[10px] font-black text-slate-400 uppercase tracking-wider bg-slate-100 px-2 py-0.5 rounded-lg'>
@@ -84,7 +84,7 @@ export default function ProfileVouchersPage() {
             asChild
             className='mt-4.5 bg-primary hover:bg-red-700 text-white h-8 text-[10px] font-black rounded-lg border-none shadow-sm cursor-pointer'
           >
-            <Link href='/'>Trang chủ OmniShop</Link>
+            <Link href='/'>Về trang chủ</Link>
           </Button>
         </div>
       ) : (

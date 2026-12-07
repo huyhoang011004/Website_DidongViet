@@ -173,7 +173,7 @@ export default function HeaderSearch() {
                           onSelect={() => {
                             setOpenDropdown(false);
                             router.push(
-                              `/${product.category?.slug || 'dien-thoai'}/${product.slug}`,
+                              `/${product.category?.slug || 'san-pham'}/${product.slug}`,
                             );
                           }}
                           className='flex items-center gap-3 p-2 rounded-lg cursor-pointer transition hover:bg-slate-50'

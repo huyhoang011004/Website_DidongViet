@@ -66,7 +66,7 @@
 ## 📁 Cấu trúc dự án
 
 ```
-Project_Didongviet/
+OmniShop/
 ├── be-nestjs-omnishop/             # Backend API chính (NestJS 12 + MongoDB/Mongoose)
 │   ├── src/
 │   │   ├── common/                   # Guards, Filters, Interceptors, Pipes, RevalidateService
@@ -165,7 +165,7 @@ cp .env.example .env
 | `NODE_ENV` | ✅ | Môi trường chạy | `development` |
 | `PORT` | ❌ | Cổng server (mặc định 5000) | `5000` |
 | `BASE_URL` | ❌ | Base URL cho ảnh | `http://localhost:5000` |
-| `MONGODB_CONNECTION_STRING` | ✅ | Chuỗi kết nối MongoDB | `mongodb://localhost:27017/didongviet` |
+| `MONGODB_CONNECTION_STRING` | ✅ | Chuỗi kết nối MongoDB | `mongodb://localhost:27017/omnishop` |
 | `ACCESS_TOKEN_SECRET` | ✅ | Khóa bí mật JWT | — |
 | `CLIENT_URL` / `ADMIN_URL` / `CORS_ORIGINS` | ✅ | Origin của Storefront & Admin Portal | `http://localhost:3000,http://localhost:5173` |
 | `GMAIL_USER` / `GMAIL_PASS` | ✅ | Email & mật khẩu ứng dụng Gmail gửi OTP | — |
@@ -195,7 +195,7 @@ Dự án cung cấp script seed data để tạo dữ liệu mẫu bao gồm:
 - **Tài khoản admin** (để đăng nhập trang quản trị)
 - **Danh mục sản phẩm** (Điện thoại, Laptop, Tablet, Phụ kiện...)
 - **Sản phẩm mẫu** (iPhone 16 Pro Max, Samsung Galaxy S25, OPPO Find X8...)
-- **Chi nhánh cửa hàng** (các cửa hàng Di Động Việt trên toàn quốc)
+- **Chi nhánh cửa hàng** (các chi nhánh cửa hàng mẫu theo khu vực)
 - **Voucher khuyến mãi** (mã giảm giá)
 - **Bài viết Blog** (tin tức công nghệ)
 
@@ -215,7 +215,7 @@ npm run seed
 
 | Dữ liệu | Số lượng | Chi tiết |
 |---------|----------|----------|
-| Tài khoản Admin | 1 | `admin@didongviet.vn` / mật khẩu: `Admin@123` |
+| Tài khoản Admin | 1 | `admin@omnishop.vn` (hoặc tài khoản seed trong DB) |
 | Tài khoản User | 2 | Người dùng thử nghiệm |
 | Danh mục | 6 | Điện thoại, Laptop, Tablet, Đồng hồ, Phụ kiện, Máy cũ |
 | Sản phẩm | 10+ | iPhone, Samsung, OPPO, Xiaomi... (mỗi sản phẩm có nhiều variants) |
@@ -282,7 +282,7 @@ cd fe-react-omnishop-admin && pnpm build
 - 💳 Thanh toán (COD, VNPAY, MOMO)
 - 📦 Tra cứu đơn hàng, hủy đơn, trả hàng
 - ⭐ Đánh giá sản phẩm
-- 🎓 Xác thực sinh viên (ưu đãi D.Member)
+- 🎓 Xác thực sinh viên (ưu đãi thành viên / HSSV)
 - 🤖 Chatbot AI hỗ trợ tư vấn
 - 📰 Tin tức công nghệ (Blog)
 
@@ -331,7 +331,7 @@ Backend cung cấp RESTful API với prefix `/api/v1`. Các nhóm API chính:
 ## 📧 Liên hệ
 
 - **Tác giả:** Nguyễn Văn Huy Hoàng
-- **Đề tài:** Hệ thống quản lý và bán hàng trực tuyến cho chuỗi cửa hàng Di Động Việt
+- **Đề tài:** Nền tảng thương mại điện tử White-Label đa ngành hàng OmniShop
 - **Công nghệ:** Node.js + NestJS + MongoDB + Next.js + React + Vite + TypeScript + Tailwind CSS
 
 ---

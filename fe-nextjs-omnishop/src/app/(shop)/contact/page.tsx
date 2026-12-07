@@ -2,15 +2,23 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Phone, Mail, MapPin, ChevronRight, HeadphonesIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { CONTACT_INFO } from '@/constants';
 import ContactFormClient from '@/features/contact/components/ContactFormClient';
+import { getPublicSettings } from '@/features/settings/services/settings.service';
 
-export const metadata: Metadata = {
-  title: 'Liên hệ hệ thống | OmniShop',
-  description:
-    'Liên hệ tổng đài miễn phí 1800.6018, email CSKH hoặc gửi yêu cầu hỗ trợ trực tuyến tới OmniShop.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPublicSettings();
+  const hotline = settings.hotline || CONTACT_INFO.hotline;
+  return {
+    title: `Liên hệ hệ thống | ${settings.storeName}`,
+    description: `Liên hệ tổng đài ${hotline}, email ${settings.supportEmail || CONTACT_INFO.email} hoặc gửi yêu cầu hỗ trợ trực tuyến tới ${settings.storeName}.`,
+  };
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await getPublicSettings();
+  const hotline = settings.hotline || CONTACT_INFO.hotline;
+  const supportEmail = settings.supportEmail || CONTACT_INFO.email;
   return (
     <div className='min-h-screen bg-slate-50 font-sans text-slate-700 pb-12'>
       <nav className='bg-white border-b border-slate-100 py-2.5'>
@@ -27,10 +35,10 @@ export default function ContactPage() {
         <div className='absolute top-0 right-0 w-48 h-48 bg-red-600/20 rounded-full blur-3xl pointer-events-none' />
         <div className='max-w-6xl mx-auto px-4 relative z-10 text-center'>
           <h1 className='text-xl sm:text-2xl font-black tracking-tight text-white uppercase mb-1.5'>
-            Liên hệ OmniShop
+            Liên hệ {settings.storeName}
           </h1>
           <p className='text-[11px] text-slate-400 font-medium max-w-lg mx-auto'>
-            Chúng tôi luôn sẵn sàng lắng nghe và giải đáp mọi thắc mắc của bạn. Hãy liên hệ với OmniShop qua các kênh dưới đây!
+            Chúng tôi luôn sẵn sàng lắng nghe và giải đáp mọi thắc mắc của bạn. Hãy liên hệ với {settings.storeName} qua các kênh dưới đây!
           </p>
         </div>
       </section>
@@ -49,8 +57,8 @@ export default function ContactPage() {
                   <Phone size={18} />
                 </div>
                 <div>
-                  <h3 className='text-xs font-bold text-slate-800'>Tổng đài hỗ trợ (Miễn phí)</h3>
-                  <p className='text-lg font-black text-primary mt-1'>1800.6018</p>
+                  <h3 className='text-xs font-bold text-slate-800'>Tổng đài hỗ trợ</h3>
+                  <p className='text-lg font-black text-primary mt-1'>{hotline}</p>
                   <p className='text-[10px] text-slate-500 mt-1'>Tư vấn bán hàng: 08:00 - 21:30</p>
                   <p className='text-[10px] text-slate-500'>Bảo hành/Kỹ thuật: 08:30 - 21:00</p>
                 </div>
@@ -63,10 +71,10 @@ export default function ContactPage() {
                 <div>
                   <h3 className='text-xs font-bold text-slate-800'>Email hỗ trợ</h3>
                   <a
-                    href='mailto:support@omnishop.vn'
+                    href={`mailto:${supportEmail}`}
                     className='text-sm font-black text-blue-600 hover:underline mt-1 block'
                   >
-                    support@omnishop.vn
+                    {supportEmail}
                   </a>
                   <p className='text-[10px] text-slate-500 mt-1'>Chúng tôi sẽ phản hồi trong 24h làm việc</p>
                 </div>
@@ -77,12 +85,12 @@ export default function ContactPage() {
                   <MapPin size={18} />
                 </div>
                 <div>
-                  <h3 className='text-xs font-bold text-slate-800'>Trụ sở chính</h3>
+                  <h3 className='text-xs font-bold text-slate-800'>Khu vực hoạt động</h3>
                   <p className='text-[11px] font-semibold text-slate-600 mt-1 leading-relaxed'>
-                    75 Nguyễn Bỉnh Khiêm, Phường Đa Kao, Quận 1, TP. Hồ Chí Minh
+                    {CONTACT_INFO.address} — Hỗ trợ giao hàng toàn quốc
                   </p>
                   <Button asChild variant='link' className='px-0 h-auto text-[10px] text-primary font-bold mt-1'>
-                    <Link href='/he-thong-cua-hang'>Xem tất cả hệ thống cửa hàng &rarr;</Link>
+                    <Link href='/'>Quay lại trang chủ mua sắm &rarr;</Link>
                   </Button>
                 </div>
               </div>

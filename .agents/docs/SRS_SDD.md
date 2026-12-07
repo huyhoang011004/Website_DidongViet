@@ -1,6 +1,6 @@
 # TÀI LIỆU ĐẶC TẢ YÊU CẦU & THIẾT KẾ HỆ THỐNG (SRS & SDD)
 
-> Generated: 2026-12-06 | Commit: 14987d0 (nhánh `dev`) | Phạm vi: `be_didongviet_expressjs`, `fe_didongviet_nextjs`, lộ trình tách `fe_didongviet_admin` & chuyển `be_didongviet_nestjs`
+> Updated: 2026-12-08 | Phạm vi: `be-nestjs-omnishop`, `fe-nextjs-omnishop`, `fe-react-omnishop-admin` (cùng legacy tham chiếu `be_didongviet_expressjs`)
 
 ## 1. TỔNG QUAN HỆ THỐNG (SYSTEM CONTEXT)
 
@@ -11,20 +11,19 @@
 
 ```mermaid
 graph TD
-  BrowserShop["Khách hàng (Browser)"] --> NextShop["fe_didongviet_nextjs (Next.js 16 :3000)"]
-  BrowserAdmin["Admin / Staff (Browser)"] -. "Hiện tại (/admin)" .-> NextShop
-  BrowserAdmin -- "Đích (Plan 5-6)" --> ViteAdmin["fe_didongviet_admin (React + Vite + shadcn/ui :5173)"]
-  NextShop -- "REST /api/v1/* + BFF" --> Backend["Backend API (:5000) — ExpressJS -> NestJS (Plan 2-4)"]
+  BrowserShop["Khách hàng (Browser)"] --> NextShop["fe-nextjs-omnishop (Next.js 16 :3000)"]
+  BrowserAdmin["Admin / Staff (Browser)"] --> ViteAdmin["fe-react-omnishop-admin (React + Vite + shadcn/ui :5173)"]
+  NextShop -- "REST /api/v1/* + BFF" --> Backend["be-nestjs-omnishop (:5000)"]
   ViteAdmin -- "REST /api/v1/* (Bearer + Cookie)" --> Backend
   Backend -- "Mongoose 9" --> MongoDB[("MongoDB")]
-  Backend -- "Webhook Revalidate (Đích)" --> NextShop
+  Backend -- "Webhook Revalidate" --> NextShop
   Backend -- "Vận chuyển / Thanh toán / OTP" --> Ext["GHN / MoMo / VNPay / Gmail SMTP"]
 ```
 
 - **Biến môi trường cần thiết (chỉ tên biến từ `.env.example`, không ghi giá trị):**
-  - Backend (`be_didongviet_expressjs/.env.example`): `PORT`, `NODE_ENV`, `BASE_URL`, `CLIENT_URL`, `MONGODB_CONNECTION_STRING`, `ACCESS_TOKEN_SECRET`, `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL`, `GMAIL_ADMIN`, `GMAIL_APP_PASSWORD`, `GHN_API_URL`, `GHN_TOKEN`, `GHN_SHOP_ID`, `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`, `MOMO_ENDPOINT`, `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_URL`. *(Đích NestJS `be_didongviet_nestjs/.env.example` đã dùng: `CORS_ORIGINS`, `ADMIN_URL`, `ACCESS_TOKEN_EXPIRES_IN`, `REFRESH_TOKEN_EXPIRES_IN`, `GOOGLE_CLIENT_ID`, `GMAIL_USER`, `GMAIL_PASS`, `EMAIL_FROM_NAME`, `TRUST_PROXY`; dự kiến bổ sung ở Plan 3: `FE_SHOP_REVALIDATE_URL`, `REVALIDATE_SECRET`)*.
-  - Frontend Storefront (`fe_didongviet_nextjs/.env.example`): `NEXT_PUBLIC_API_URL`, `NODE_ENV`, `OPENAI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. *(Đích bổ sung `REVALIDATE_SECRET`)*.
-  - Frontend Admin (`fe_didongviet_admin/.env.example`): `VITE_API_URL`.
+  - Backend (`be-nestjs-omnishop/.env.example`): `PORT`, `NODE_ENV`, `BASE_URL`, `CLIENT_URL`, `ADMIN_URL`, `CORS_ORIGINS`, `MONGODB_CONNECTION_STRING`, `ACCESS_TOKEN_SECRET`, `ACCESS_TOKEN_EXPIRES_IN`, `REFRESH_TOKEN_EXPIRES_IN`, `GOOGLE_CLIENT_ID`, `GMAIL_USER`, `GMAIL_PASS`, `EMAIL_FROM_NAME`, `TRUST_PROXY`, `FE_SHOP_REVALIDATE_URL`, `REVALIDATE_SECRET`, `GHN_API_URL`, `GHN_TOKEN`, `GHN_SHOP_ID`, `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`, `MOMO_ENDPOINT`, `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_URL`.
+  - Frontend Storefront (`fe-nextjs-omnishop/.env.example`): `NEXT_PUBLIC_API_URL`, `NODE_ENV`, `OPENAI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `REVALIDATE_SECRET`.
+  - Frontend Admin (`fe-react-omnishop-admin/.env.example`): `VITE_API_URL`.
 
 ## 2. PHÂN TÍCH YÊU CẦU PHẦN MỀM (SRS)
 
@@ -80,8 +79,8 @@ Xem bản đồ đầy đủ tại [CODEBASE_ATLAS.md](CODEBASE_ATLAS.md) và `s
 ```mermaid
 sequenceDiagram
   actor U as Khách hàng
-  participant FE as fe_didongviet_nextjs
-  participant BE as Backend (/api/v1)
+  participant FE as fe-nextjs-omnishop
+  participant BE as be-nestjs-omnishop (/api/v1)
   participant DB as MongoDB
   U->>FE: Đặt hàng (POST /api/orders)
   FE->>BE: POST /api/v1/orders (Bearer token)
@@ -100,6 +99,7 @@ sequenceDiagram
 
 ## 5. DOCUMENT HISTORY
 
+- 2026-12-08 - Plan 10 (R1–R5) - Sửa chuẩn hóa `resolveImageUrl` cho logo/favicon, cập nhật `/contact` dùng `StoreSettings`, loại bỏ link/copy ngành điện thoại & `D.Member`, hỗ trợ danh mục con ở `HomeSection`, và đồng bộ toàn bộ tài liệu sang tên 3 app OmniShop.
 - 2026-12-08 - Plan 10 - Chuyển đổi Storefront `fe-nextjs-omnishop` sang White-label đa ngành hàng (`StoreSettings` theme/metadata/feature flags, `HomeSection[]`, MegaMenu & SEO Category động, Dynamic Variants/Specs, Chatbot đa ngành) và đổi tên 3 app sang `be-nestjs-omnishop`, `fe-react-omnishop-admin`, `fe-nextjs-omnishop`.
 
 - 2026-12-08 - Plan 9 - Chuyển đổi Backend `be_didongviet_nestjs` & Admin `fe_didongviet_admin` sang nền tảng White-label đa ngành hàng (`StoreSettings`, `HomeSection`, Dynamic Variants & Specs, Feature Flags, Script migration idempotent).

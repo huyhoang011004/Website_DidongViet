@@ -63,7 +63,7 @@ export default function ProductBreadcrumb({ product }: ProductBreadcrumbProps) {
         {categoryName && (
           <>
             <Link
-              href={`/${categorySlug || 'dien-thoai'}`}
+              href={`/${categorySlug || 'search'}`}
               className='hover:text-primary transition-colors'
             >
               {categoryName}

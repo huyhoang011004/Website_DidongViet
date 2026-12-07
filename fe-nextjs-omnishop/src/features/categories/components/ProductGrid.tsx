@@ -33,7 +33,7 @@ export default function ProductGrid({
   onLoadMore,
 }: ProductGridProps) {
   const params = useParams();
-  const categorySlug = (params.categorySlug as string) || 'dien-thoai';
+  const categorySlug = (params.categorySlug as string) || 'san-pham';
   if (products.length === 0) {
     return (
       <div className='text-center py-20 text-gray-400 border border-dashed border-gray-200 rounded-2xl bg-white shadow-xs'>
@@ -57,8 +57,8 @@ export default function ProductGrid({
             ? Math.round(((originalPrice - salePrice) / originalPrice) * 100)
             : 0;
 
-          const isBestSeller = (p.ratingsCount ?? 0) > 5 || p.name.includes('Pro Max') || p.name.includes('Ultra');
-          const isGoodPrice = salePrice < 20000000 && !isBestSeller;
+          const isBestSeller = (p.ratingsCount ?? 0) > 5;
+          const isGoodPrice = percentOff >= 15 && !isBestSeller;
           const pCatSlug =
             typeof p.category === 'object' && p.category !== null
               ? (p.category as Category).slug || categorySlug
@@ -72,7 +72,7 @@ export default function ProductGrid({
             >
               <div className='flex items-center justify-between gap-1 w-full relative z-10'>
                 <span className='px-1.5 py-0.5 border border-red-200 text-primary text-[8px] sm:text-[9px] font-black rounded bg-white'>
-                  Trả góp 0%
+                  Chính hãng 100%
                 </span>
                 {percentOff > 0 && (
                   <span className='px-1 py-0.5 bg-primary text-white text-[8px] sm:text-[9px] font-black rounded flex items-center gap-0.5'>
@@ -132,7 +132,7 @@ export default function ProductGrid({
                 </div>
 
                 <span className='inline-block text-[8px] font-extrabold text-purple-600 bg-purple-50 border border-purple-100 px-1 py-0.5 rounded uppercase'>
-                  D.Member -1%
+                  Ưu đãi thành viên
                 </span>
               </div>
             </Link>

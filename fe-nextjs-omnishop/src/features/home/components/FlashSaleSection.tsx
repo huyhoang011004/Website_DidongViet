@@ -140,8 +140,8 @@ export default function FlashSaleSection({
               const p: Product = item.product;
               const catSlug =
                 typeof p.category === 'object' && p.category !== null
-                  ? (p.category as Category).slug || 'dien-thoai'
-                  : 'dien-thoai';
+                  ? (p.category as Category).slug || 'san-pham'
+                  : 'san-pham';
 
               const minPrice = p.priceRange?.min || 0;
               const activeVariant = p.variants?.[0];
@@ -211,7 +211,7 @@ export default function FlashSaleSection({
                     </div>
 
                     <span className='inline-block text-[8px] font-extrabold text-purple-600 bg-purple-50 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/40 px-1 py-0.5 rounded uppercase'>
-                      D.Member -1%
+                      Ưu đãi thành viên
                     </span>
 
                     <div className='space-y-0.5'>
@@ -222,7 +222,7 @@ export default function FlashSaleSection({
                         />
                       </div>
                       <span className='text-[8px] font-bold text-slate-500 dark:text-slate-400 block'>
-                        Đã bán: {soldCount} / {totalStock} máy
+                        Đã bán: {soldCount} / {totalStock}
                       </span>
                     </div>
                   </div>

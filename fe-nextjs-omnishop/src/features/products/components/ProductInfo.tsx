@@ -61,7 +61,7 @@ export default function ProductInfo({
           </span>
           {product.isUsed && (
             <span className='px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[9px] font-black text-amber-600 uppercase tracking-wider'>
-              MÁY CŨ (LIKE NEW)
+              ĐÃ QUA SỬ DỤNG
             </span>
           )}
         </div>
@@ -101,7 +101,7 @@ export default function ProductInfo({
           <div className='p-2.5 bg-purple-50/50 border border-purple-100 rounded-lg flex items-center justify-between text-[10px] font-bold text-purple-700'>
             <div className='flex items-center gap-1.5'>
               <Sparkles size={13} className='text-purple-600 animate-pulse' />
-              <span>Đặc quyền D.Member</span>
+              <span>Ưu đãi thành viên</span>
             </div>
             <span className='bg-purple-600 text-white font-black px-1.5 py-0.5 rounded text-[9px] uppercase'>
               Giảm thêm {discountDMember}%

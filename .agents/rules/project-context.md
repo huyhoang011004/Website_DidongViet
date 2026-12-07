@@ -10,7 +10,7 @@ description: Bối cảnh nghiệp vụ, kiến trúc tổng thể, danh sách a
 ## 1. Mục tiêu sản phẩm & Domain cốt lõi
 
 - **Tên dự án:** OmniShop — Nền tảng thương mại điện tử đa ngành hàng (White-label E-Commerce)
-- **Bài toán & Đối tượng người dùng:** Chuỗi bán lẻ điện thoại, tablet, MacBook, phụ kiện và thu cũ đổi mới (Trade-in) tại Việt Nam. Gồm 2 nhóm đối tượng chính: Khách hàng mua sắm/tra cứu/đánh giá/xác thực HSSV trên Storefront, và Nhân viên/Admin (`staff`, `admin`) vận hành đơn hàng, kho theo chi nhánh, sản phẩm, voucher, flash sale, CMS và báo cáo doanh thu.
+- **Bài toán & Đối tượng người dùng:** Nền tảng thương mại điện tử đa ngành hàng **OmniShop** (White-label Single-Shop hỗ trợ 1 chi nhánh & đa chi nhánh) tại Việt Nam. Gồm 2 nhóm đối tượng chính: Khách hàng mua sắm/tra cứu/đánh giá/xác thực HSSV trên Storefront, và Nhân viên/Admin (`staff`, `branch_manager`, `admin`) vận hành đơn hàng, kho theo chi nhánh, sản phẩm, voucher, flash sale, CMS, cấu hình thương hiệu (`StoreSettings`) và báo cáo doanh thu.
 
 ## 2. Cấu trúc ứng dụng & Môi trường
 
@@ -34,7 +34,7 @@ description: Bối cảnh nghiệp vụ, kiến trúc tổng thể, danh sách a
 4. **API Contract, Media & Design Tokens:**
    - Prefix `/api/v1/*`, envelope `{ success, message, data }` (hoặc `pagination` / fields tương thích FE).
    - Toàn bộ upload media (sản phẩm, avatar, review, return, HSSV, banner) tập trung qua Backend `/uploads/*` (kiểm tra magic bytes + giới hạn dung lượng).
-   - UI dùng `shadcn/ui` phong cách **`radix-nova` (Radix UI + `asChild`)**, icon thống nhất `lucide-react`, màu thương hiệu `--color-didongviet-red: #ed1c24` / `--primary` và semantic tokens trong `globals.css`.
+   - UI dùng `shadcn/ui` phong cách **`radix-nova` (Radix UI + `asChild`)**, icon thống nhất `lucide-react`, màu thương hiệu `--primary` / `--color-brand-primary` (`fe-nextjs-omnishop`) và `--color-didongviet-red` / `--primary` (`fe-react-omnishop-admin`) trong `globals.css`.
 
 ## 4. Bản đồ tài liệu sống
 

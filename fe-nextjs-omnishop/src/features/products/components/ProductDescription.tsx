@@ -60,8 +60,7 @@ export default function ProductDescription({
         {activeTab === 'overview' && (
           <div className='space-y-3 whitespace-pre-line'>
             {product.description ||
-              `Sản phẩm ${product.name} chính hãng hiện đang được bán tại hệ thống OmniShop với mức giá vô cùng cạnh tranh. 
-Sở hữu cấu hình đỉnh cao, camera độ phân giải sắc nét, pin dung lượng lớn cùng thiết kế sang trọng, đây sẽ là người bạn đồng hành hoàn hảo cho công việc và giải trí hàng ngày.`}
+              `Sản phẩm ${product.name} chính hãng hiện đang được phân phối với mức giá cạnh tranh, đảm bảo chất lượng và chính sách hỗ trợ minh bạch.`}
           </div>
         )}
 
@@ -110,7 +109,7 @@ Sở hữu cấu hình đỉnh cao, camera độ phân giải sắc nét, pin du
             <p>✓ Hỗ trợ trả góp / thanh toán linh hoạt</p>
             {enableTradeIn && <p>✓ Chương trình Thu cũ đổi mới với trợ giá cao</p>}
             <p>✓ Giao hàng nhanh toàn quốc</p>
-            <p>✓ Ưu đãi D.Member - Giảm thêm 1% trên mọi đơn hàng</p>
+            <p>✓ Ưu đãi thành viên khi mua sắm</p>
             <p>✓ Hỗ trợ khách hàng 24/7</p>
           </div>
         )}

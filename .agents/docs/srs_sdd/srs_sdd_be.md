@@ -1,6 +1,6 @@
-# ĐẶC TẢ PHÂN HỆ BACKEND (`be_didongviet_expressjs` $\rightarrow$ `be_didongviet_nestjs`)
+# ĐẶC TẢ PHÂN HỆ BACKEND (`be_didongviet_expressjs` $\rightarrow$ `be-nestjs-omnishop`)
 
-> Baseline: 2026-12-06 | Hiện trạng: Express 5 ESM (`be_didongviet_expressjs`) | Đích: NestJS TypeScript (`be_didongviet_nestjs`, hoàn tất Plan 2, 3 & 4: Auth, Catalog, CMS, Fulfillment, Sales, Analytics, BranchScopeGuard)
+> Baseline: 2026-12-06 | Legacy tham chiếu: Express 5 ESM (`be_didongviet_expressjs`) | Hiện tại: NestJS TypeScript (`be-nestjs-omnishop`, hoàn tất Plan 2–4 & Plan 9: Auth, Catalog, CMS, Fulfillment, Sales, Analytics, BranchScopeGuard, Settings, HomeSection)
 
 ## 1. Cấu trúc & Cơ chế Hiện tại
 - Entry points: `server.js:1-16`, `src/app.js:1-51`, `src/config/db.js:1-13`, `src/routes/index.js:1-56`.
@@ -26,4 +26,4 @@
    - `analytics.service.js` (851 dòng): dùng `setHours(0,0,0,0)` và `new Date(\`${str}T00:00:00\`)` không `+07:00`; tương tự `flashSale.controller.js:6,56`, `order.service.js:43`, `cart.service.js:29`, `payment.service.js:184`.
 4. **Kiến trúc Layered & Validation:**
    - 11/18 module có `*.service.js` là stub 7 dòng, đẩy toàn bộ query vào Controller; 17/18 `*.validation.js` là stub 6 dòng và không route nào dùng `validate()`.
-   - Đích `be_didongviet_nestjs`: tách chuẩn `Controller` $\rightarrow$ `Service` $\rightarrow$ `BaseRepository` (`@InjectModel` chỉ nằm ở Repository), Class DTO + global `ValidationPipe`, mỗi file `< 250–300` dòng.
+   - Đích `be-nestjs-omnishop`: tách chuẩn `Controller` $\rightarrow$ `Service` $\rightarrow$ `BaseRepository` (`@InjectModel` chỉ nằm ở Repository), Class DTO + global `ValidationPipe`, mỗi file `< 250–300` dòng.

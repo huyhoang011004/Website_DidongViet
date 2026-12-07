@@ -1,6 +1,6 @@
-# ĐẶC TẢ PHÂN HỆ ADMIN (`fe_didongviet_admin` — Tách từ Next.js)
+# ĐẶC TẢ PHÂN HỆ ADMIN (`fe-react-omnishop-admin` — Tách từ Next.js)
 
-> Updated: 2026-12-07 | Hiện trạng: Đã hoàn thành toàn bộ `fe_didongviet_admin` (Plan 5 + Plan 6 + Review 6 R1–R9: Auth SPA hỗ trợ `admin`/`branch_manager`/`staff`, 14 màn hình quản trị + `/branch/:branchId/*` và 11/11 Vitest suites). | Stack: React 19 + Vite + TypeScript + `shadcn/ui` + TanStack Query
+> Updated: 2026-12-08 | Hiện trạng: Đã hoàn thành toàn bộ `fe-react-omnishop-admin` (Plan 5, Plan 6 & Plan 9: Auth SPA hỗ trợ `admin`/`branch_manager`/`staff`, 16 màn hình quản trị + `/branch/:branchId/*`, White-label Settings & HomeSection, 45/45 Vitest tests). | Stack: React 19 + Vite + TypeScript + `shadcn/ui` + TanStack Query
 
 ## 1. Phạm vi 14 Màn Hình Quản Trị
 1. **Tổng quan (`/`)**: KPI realtime, biểu đồ kênh/kho (Recharts), feed vận hành, top sản phẩm & chi nhánh (tách từ `app/admin/page.tsx` 394 dòng).

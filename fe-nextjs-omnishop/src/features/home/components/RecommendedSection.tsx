@@ -39,7 +39,7 @@ export default function RecommendedSection({
           size='sm'
           className='text-[10px] text-primary font-bold hover:bg-red-50 rounded-xl cursor-pointer h-7'
         >
-          <Link href='/dien-thoai' className='flex items-center gap-1'>
+          <Link href='/' className='flex items-center gap-1'>
             <span>Xem tất cả</span>
             <ArrowRight size={11} />
           </Link>
@@ -72,8 +72,8 @@ export default function RecommendedSection({
               : 0;
             const catSlug =
               typeof p.category === 'object' && p.category !== null
-                ? (p.category as Category).slug || 'dien-thoai'
-                : 'dien-thoai';
+                ? (p.category as Category).slug || 'san-pham'
+                : 'san-pham';
 
             return (
               <Link
@@ -131,7 +131,7 @@ export default function RecommendedSection({
                   </div>
 
                   <span className='inline-block text-[8px] font-extrabold text-purple-600 bg-purple-50 border border-purple-200 px-1 py-0.5 rounded uppercase'>
-                    D.Member -1%
+                    Ưu đãi thành viên
                   </span>
                 </div>
               </Link>

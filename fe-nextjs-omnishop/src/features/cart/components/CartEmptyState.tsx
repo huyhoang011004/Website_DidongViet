@@ -13,7 +13,7 @@ export default function CartEmptyState() {
         Hiện tại bạn chưa chọn bất kỳ sản phẩm nào. Hãy quay lại cửa hàng để thêm những sản phẩm yêu thích vào giỏ hàng nhé!
       </p>
       <Button asChild className='bg-primary hover:bg-red-700 text-white py-2.5 px-6 text-xs font-bold rounded-xl border-none shadow-sm cursor-pointer'>
-        <Link href='/dien-thoai' className='flex items-center gap-1.5'>
+        <Link href='/' className='flex items-center gap-1.5'>
           <span>Khám phá sản phẩm</span>
           <ArrowRight size={12} />
         </Link>

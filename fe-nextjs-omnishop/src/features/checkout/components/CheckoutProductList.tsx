@@ -126,7 +126,7 @@ export default function CheckoutProductList({
                           </span>
                         ) : (
                           <span className='text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-100 flex items-center gap-1'>
-                            <span>⚠️ Chỉ còn {selectedBranchStock} máy</span>
+                            <span>⚠️ Chỉ còn {selectedBranchStock} sản phẩm</span>
                             <span className='font-medium'>
                               (Thiếu: {item.quantity - selectedBranchStock})
                             </span>

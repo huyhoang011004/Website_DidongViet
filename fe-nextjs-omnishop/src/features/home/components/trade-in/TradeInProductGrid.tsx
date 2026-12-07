@@ -31,8 +31,8 @@ export default function TradeInProductGrid({ products }: TradeInProductGridProps
         const percentOff = originalPrice > 0 ? Math.round(((originalPrice - salePrice) / originalPrice) * 100) : 0;
         const categorySlug =
           typeof p.category === 'object' && p.category !== null
-            ? (p.category as Category).slug || 'dien-thoai'
-            : 'dien-thoai';
+            ? (p.category as Category).slug || 'san-pham'
+            : 'san-pham';
         const bonus = p.tradeInBonus ?? 0;
 
         return (

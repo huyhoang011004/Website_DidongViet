@@ -230,7 +230,7 @@ export default function ChatbotWindow({
                                 <div className='flex items-center gap-2'>
                                     <Loader2
                                         size={16}
-                                        className='animate-spin text-red-500'
+                                        className='animate-spin text-primary'
                                     />
                                     <span className='text-sm text-gray-500'>
                                         Đang suy nghĩ...
@@ -261,7 +261,7 @@ export default function ChatbotWindow({
                 <button
                     type='submit'
                     disabled={!input.trim() || isLoading}
-                    className='w-9 h-9 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0'
+                    className='w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center hover:bg-brand-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0'
                 >
                     <Send size={15} />
                 </button>
