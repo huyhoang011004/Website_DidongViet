@@ -63,6 +63,23 @@ export function ProductVariantRowComponent({
     setValue(`variants.${index}.inventory`, nextInventory, { shouldDirty: true });
   };
 
+  const colorRegister = register(`variants.${index}.color`);
+  const ramRegister = register(`variants.${index}.ram`);
+  const romRegister = register(`variants.${index}.rom`);
+
+  const syncLegacyAttribute = (attrKey: 'Màu sắc' | 'RAM' | 'ROM', nextVal: string) => {
+    const nextAttrs = { ...(form.getValues(`variants.${index}.attributes`) ?? {}) };
+    if (nextVal.trim()) {
+      nextAttrs[attrKey] = nextVal;
+    } else {
+      delete nextAttrs[attrKey];
+    }
+    if (attrKey === 'Màu sắc') {
+      delete nextAttrs['Màu'];
+    }
+    setValue(`variants.${index}.attributes`, nextAttrs, { shouldDirty: true });
+  };
+
   return (
     <div className="p-4 bg-white rounded-xl border border-slate-200 relative space-y-3 shadow-2xs">
       {canRemove && (
@@ -110,7 +127,11 @@ export function ProductVariantRowComponent({
               Màu sắc
             </span>
             <Input
-              {...register(`variants.${index}.color`)}
+              {...colorRegister}
+              onChange={(e) => {
+                void colorRegister.onChange(e);
+                syncLegacyAttribute('Màu sắc', e.target.value);
+              }}
               placeholder="Titan Tự Nhiên"
               className="h-8 text-xs"
             />
@@ -125,7 +146,11 @@ export function ProductVariantRowComponent({
               RAM
             </span>
             <Input
-              {...register(`variants.${index}.ram`)}
+              {...ramRegister}
+              onChange={(e) => {
+                void ramRegister.onChange(e);
+                syncLegacyAttribute('RAM', e.target.value);
+              }}
               placeholder="8GB"
               className="h-8 text-xs"
             />
@@ -135,7 +160,11 @@ export function ProductVariantRowComponent({
               ROM / Dung lượng
             </span>
             <Input
-              {...register(`variants.${index}.rom`)}
+              {...romRegister}
+              onChange={(e) => {
+                void romRegister.onChange(e);
+                syncLegacyAttribute('ROM', e.target.value);
+              }}
               placeholder="256GB"
               className="h-8 text-xs"
             />

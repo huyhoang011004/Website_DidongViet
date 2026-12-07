@@ -17,6 +17,10 @@ export class UpdateCategoryDto {
   name?: string;
 
   @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsOptional()
   @Transform(({ value }: { value: unknown }) => (value === '' ? null : value))
   @IsMongoId({ message: 'parentCategory không hợp lệ' })
   parentCategory?: string | null;

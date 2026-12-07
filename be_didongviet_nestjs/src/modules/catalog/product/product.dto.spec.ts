@@ -69,4 +69,24 @@ describe('Product DTO ValidationPipe [Spec-locked]', () => {
       ),
     ).rejects.toThrow(BadRequestException);
   });
+
+  it('từ chối attributes chứa nested object không phải chuỗi phẳng', async () => {
+    await expect(
+      pipe.transform(
+        {
+          name: 'Áo thun',
+          category: String(new Types.ObjectId()),
+          brand: 'Coolmate',
+          variants: JSON.stringify([
+            {
+              sku: 'TEE-01',
+              price: 200000,
+              attributes: { Size: { nested: 'M' } },
+            },
+          ]),
+        },
+        { type: 'body', metatype: CreateProductDto },
+      ),
+    ).rejects.toThrow(BadRequestException);
+  });
 });

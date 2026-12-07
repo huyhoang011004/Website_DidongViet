@@ -22,7 +22,7 @@ export function ProductSpecsEditorComponent({
   useEffect(() => {
     if (!specTemplates || specTemplates.length === 0) return;
     const current = form.getValues('specs') ?? [];
-    if (current.length === 0) {
+    if (current.length === 0 || current.every((item) => !item.value?.trim())) {
       replace(specTemplates.map((label) => ({ label, value: '' })));
     }
   }, [specTemplates, form, replace]);

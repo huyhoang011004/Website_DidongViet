@@ -12,9 +12,25 @@ import {
   IsOptional,
   IsString,
   Min,
+  Validate,
   ValidateNested,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
 } from 'class-validator';
 import { ProductCondition } from '../schemas/product.schema';
+
+@ValidatorConstraint({ name: 'isFlatStringRecord', async: false })
+export class IsFlatStringRecordConstraint implements ValidatorConstraintInterface {
+  validate(value: unknown): boolean {
+    if (value === undefined || value === null) return true;
+    if (typeof value !== 'object' || Array.isArray(value)) return false;
+    return Object.values(value as Record<string, unknown>).every((v) => typeof v === 'string');
+  }
+
+  defaultMessage(): string {
+    return 'attributes phải là object phẳng gồm các giá trị chuỗi';
+  }
+}
 
 export class VariantInventoryInputDto {
   @IsMongoId()
@@ -55,6 +71,7 @@ export class ProductVariantInputDto {
 
   @IsOptional()
   @IsObject()
+  @Validate(IsFlatStringRecordConstraint)
   attributes?: Record<string, string>;
 
   @Type(() => Number)

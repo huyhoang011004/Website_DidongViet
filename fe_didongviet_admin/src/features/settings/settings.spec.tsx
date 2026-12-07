@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { AdminHeader } from '@/components/layout/AdminHeader';
 import { AdminSidebar } from '@/components/layout/AdminSidebar';
+import { storeSettingsSchema } from './settings.schema';
 import type { StoreSettings } from './settings.types';
 
 const baseSettings: StoreSettings = {
@@ -91,5 +92,20 @@ describe('White-Label Admin Layout & Feature Flags', () => {
     expect(screen.getByText('Quản lý Flash Sale')).toBeInTheDocument();
     expect(screen.getByText('Duyệt hồ sơ HSSV')).toBeInTheDocument();
     expect(screen.getByText('Quản lý Chi nhánh')).toBeInTheDocument();
+  });
+
+  it('chặn URL logo/favicon chứa javascript: trong storeSettingsSchema', () => {
+    const invalid = storeSettingsSchema.safeParse({
+      ...baseSettings,
+      logoUrl: 'javascript:alert(1)',
+    });
+    expect(invalid.success).toBe(false);
+
+    const valid = storeSettingsSchema.safeParse({
+      ...baseSettings,
+      logoUrl: '/uploads/settings/logo.png',
+      faviconUrl: '',
+    });
+    expect(valid.success).toBe(true);
   });
 });

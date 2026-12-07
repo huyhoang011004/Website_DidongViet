@@ -92,7 +92,7 @@ export const voucherSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['hssvTiers'],
-        message: 'Vui lòng cấu hình ít nhất 1 tầng giảm giá HSSV',
+        message: 'Vui lòng cấu hình ít nhất 1 tầng giảm giá thành viên ưu đãi',
       });
     }
   });

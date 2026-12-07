@@ -66,7 +66,6 @@ function DynamicProductTestHarness() {
         onChange={(e) => {
           setCatId(e.target.value);
           form.setValue('category', e.target.value);
-          form.setValue('specs', []);
         }}
       >
         {CATEGORIES.map((c) => (
@@ -138,5 +137,68 @@ describe('Dynamic Product Variants & Specs (Spec-locked)', () => {
     });
 
     expect(parsed.success).toBe(true);
+  });
+
+  it('đồng bộ attributes khi sửa input fallback color/ram/rom của danh mục không có variantAttributes', () => {
+    function LegacyVariantHarness() {
+      const form = useForm<ProductFormValues>({
+        defaultValues: {
+          name: 'Sản phẩm cũ',
+          category: 'cat-legacy',
+          brand: 'Brand',
+          video: '',
+          isUsed: false,
+          discountDMember: 1,
+          tradeInBonus: 0,
+          description: '',
+          specs: [],
+          variants: [
+            {
+              color: 'Đen',
+              ram: '8GB',
+              rom: '256GB',
+              attributes: { 'Màu sắc': 'Đen', RAM: '8GB', ROM: '256GB' },
+              importPrice: 0,
+              price: 100000,
+              sku: 'SKU-OLD',
+              variantImage: '',
+              inventory: [],
+            },
+          ],
+        },
+      });
+      const variantFieldArray = useFieldArray({ control: form.control, name: 'variants' });
+      const attrs = form.watch('variants.0.attributes');
+      return (
+        <div>
+          <ProductVariantsManagerComponent
+            form={form}
+            variantFieldArray={variantFieldArray}
+            createEmptyVariant={() => ({
+              color: '',
+              ram: '',
+              rom: '',
+              attributes: {},
+              importPrice: 0,
+              price: 0,
+              sku: '',
+              variantImage: '',
+              inventory: [],
+            })}
+            branches={[]}
+            onSelectVariantFile={() => undefined}
+          />
+          <output data-testid="attrs-json">{JSON.stringify(attrs)}</output>
+        </div>
+      );
+    }
+
+    render(<LegacyVariantHarness />);
+    fireEvent.change(screen.getByPlaceholderText('8GB'), { target: { value: '16GB' } });
+    expect(JSON.parse(screen.getByTestId('attrs-json').textContent || '{}')).toEqual({
+      'Màu sắc': 'Đen',
+      RAM: '16GB',
+      ROM: '256GB',
+    });
   });
 });

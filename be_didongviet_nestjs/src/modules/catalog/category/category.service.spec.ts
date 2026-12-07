@@ -241,6 +241,7 @@ describe('CategoryService', () => {
     });
 
     const updated = await service.update(String(rootId), {
+      description: 'Mô tả ngành hàng thời trang',
       variantAttributes: ['Màu', 'Size'],
       specTemplates: ['Chất liệu'],
       iconName: 'Shirt',
@@ -251,6 +252,7 @@ describe('CategoryService', () => {
 
     expect(repository.updateById).toHaveBeenCalledWith(String(rootId), {
       $set: expect.objectContaining({
+        description: 'Mô tả ngành hàng thời trang',
         variantAttributes: ['Màu', 'Size'],
         specTemplates: ['Chất liệu'],
         iconName: 'Shirt',

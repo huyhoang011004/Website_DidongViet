@@ -15,6 +15,8 @@ export interface OrderItem {
   variantId?: string | Product;
   selectedColor?: string;
   selectedStorage?: string;
+  selectedAttributes?: Record<string, string>;
+  serialNumbers?: string[];
   sku?: string;
 }
 

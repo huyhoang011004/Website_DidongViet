@@ -21,6 +21,9 @@ export class Category {
   @Prop({ required: true, unique: true, trim: true })
   name!: string;
 
+  @Prop({ type: String, default: '' })
+  description?: string;
+
   @Prop({ type: Types.ObjectId, ref: 'Category', default: null, index: true })
   parentCategory!: Types.ObjectId | Category | null;
 

@@ -17,7 +17,7 @@ export function VoucherHeader({ onAddVoucher }: VoucherHeaderProps) {
             Quản lý Mã giảm giá & Ưu đãi
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Thiết lập ưu đãi giảm giá cố định, phần trăm, đặc quyền HSSV chống spam.
+            Thiết lập ưu đãi giảm giá cố định, phần trăm, ưu đãi nhóm thành viên chống spam.
           </p>
         </div>
       </div>

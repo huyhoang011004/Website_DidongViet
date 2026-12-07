@@ -12,6 +12,8 @@ import {
   ValidateIf,
 } from 'class-validator';
 
+const SAFE_IMAGE_URL_REGEX = /^(https?:\/\/\S+|\/uploads\/\S+)?$/;
+
 export class UpdateStoreSettingDto {
   @IsOptional()
   @IsString()
@@ -26,13 +28,21 @@ export class UpdateStoreSettingDto {
   tagline?: string;
 
   @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @MaxLength(500)
+  @Matches(SAFE_IMAGE_URL_REGEX, {
+    message: 'logoUrl phải là URL http(s) hoặc đường dẫn /uploads/ hợp lệ',
+  })
   logoUrl?: string;
 
   @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @MaxLength(500)
+  @Matches(SAFE_IMAGE_URL_REGEX, {
+    message: 'faviconUrl phải là URL http(s) hoặc đường dẫn /uploads/ hợp lệ',
+  })
   faviconUrl?: string;
 
   @IsOptional()

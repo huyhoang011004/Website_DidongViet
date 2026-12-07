@@ -4,6 +4,11 @@
 
 ---
 
+## [2026-12-08] - Fix Review 9 (R1–R7) trên `be_didongviet_nestjs` & `fe_didongviet_admin`
+- **Sản phẩm & Danh mục (`R1`, `R4`, `R5`, `R7`):** Đồng bộ `attributes` khi sửa input fallback `color`/`ram`/`rom` ở `ProductVariantRowComponent.tsx` (dùng `form.getValues` tránh stale closure); tự làm mới `specTemplates` khi danh sách `specs` hiện tại đều rỗng giá trị (`ProductSpecsEditorComponent.tsx`); thêm `IsFlatStringRecordConstraint` + sanitize chuỗi phẳng ở `normalizeVariantInput`; bổ sung field `description` cho `Category` schema/DTO/service khớp Admin UI.
+- **Đơn hàng, Voucher & Settings (`R2`, `R3`, `R6`):** Đổi điều kiện miễn phí ship `OrderPricingService` sang `itemsPrice >= freeShippingThreshold` kèm unit test `order-pricing.service.spec.ts`; chuẩn hóa nhãn nhóm thành viên ưu đãi trên module `Voucher` (BE + Admin) và bổ sung `selectedAttributes`/`serialNumbers` trong `fe_didongviet_admin/src/types/order.types.ts`; chặn scheme nguy hiểm cho `logoUrl`/`faviconUrl` trong `UpdateStoreSettingDto` và `storeSettingsSchema`.
+- **Verify & Independent Review Gate:** `be_didongviet_nestjs` (`38/38` suites, `195/195` tests) và `fe_didongviet_admin` (`13/13` files, `45/45` tests) pass `lint`, `typecheck`, `test`, `build`; Independent Reviewer (`Gemini 4 Hydrogen - High`) trả về **`APPROVED`**.
+
 ## [2026-12-08] - Plan 9: White-Label Đa Ngành Hàng (Hướng A) — `be_didongviet_nestjs` & `fe_didongviet_admin`
 - **Settings & Branding (`T1`, `T5`):** Tạo module `SettingsModule` (`storesettings` singleton, `GET /api/v1/settings/public`, `GET/PUT /api/v1/settings`, `POST /api/v1/settings/upload`), cập nhật `EmailService` dùng `storeName`/`hotline`/`primaryColor` từ DB (kèm sanitize HTML/header); dựng trang `/settings` trên Admin (2 tab Branding & Vận hành/Feature Flags) và cập nhật `AdminLayout`/`AdminHeader`/`AdminSidebar` tự inject `--primary`, `storeName`, logo, favicon và ẩn menu theo feature flags.
 - **Dynamic Catalog (`T2`, `T7`):** Mở rộng `Category` (`variantAttributes[]`, `specTemplates[]`, `iconName`, `seoTitle`, `seoContent`, `faqs[]`) và `Product` (`variants[].attributes`, `specs[]`, `GET /api/v1/products/brands`) giữ tương thích ngược; nâng cấp `CategoryFormFields`, `ProductVariantsManagerComponent`, `ProductSpecsEditorComponent` render động theo Category.

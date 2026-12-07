@@ -54,7 +54,7 @@ export class VoucherCalculatorService {
         isHSSVVerified: HssvVerificationStatus.VERIFIED,
       });
       if (!student) {
-        return { discount: 0, reason: 'Chỉ dành cho HSSV' };
+        return { discount: 0, reason: 'Chỉ dành cho thành viên ưu đãi đã xác thực' };
       }
     }
 

@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import type { RevalidateService } from '../../common/services/revalidate.service';
+import { UpdateStoreSettingDto } from './dto/store-setting.dto';
 import type { StoreSettingRepository } from './repositories/store-setting.repository';
 import type { SettingsService as SettingsServiceType } from './settings.service';
 
@@ -105,5 +106,21 @@ describe('SettingsService', () => {
     expect(
       service.validateUploadedImage({ filename: 'setting-123.png' } as Express.Multer.File),
     ).toBe('/uploads/settings/setting-123.png');
+  });
+
+  it('từ chối logoUrl/faviconUrl chứa scheme nguy hiểm (javascript:) trong UpdateStoreSettingDto', async () => {
+    const pipe = new ValidationPipe({ whitelist: true, transform: true });
+    await expect(
+      pipe.transform(
+        { logoUrl: 'javascript:alert(1)' },
+        { type: 'body', metatype: UpdateStoreSettingDto },
+      ),
+    ).rejects.toThrow(BadRequestException);
+
+    const valid = (await pipe.transform(
+      { logoUrl: '/uploads/settings/logo.png', faviconUrl: 'https://cdn.example.com/fav.ico' },
+      { type: 'body', metatype: UpdateStoreSettingDto },
+    )) as UpdateStoreSettingDto;
+    expect(valid.logoUrl).toBe('/uploads/settings/logo.png');
   });
 });

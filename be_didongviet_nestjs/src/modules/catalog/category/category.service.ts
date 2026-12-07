@@ -154,6 +154,7 @@ export class CategoryService {
 
     const updatePayload: Partial<Category> = {
       ...(dto.name !== undefined ? { name: dto.name, slug: slugify(dto.name) } : {}),
+      ...(dto.description !== undefined ? { description: dto.description } : {}),
       ...(dto.image !== undefined ? { image: dto.image } : {}),
       ...(dto.brands !== undefined ? { brands: dto.brands } : {}),
       ...(dto.variantAttributes !== undefined

@@ -45,7 +45,7 @@
 
 ### 2.2. Nhóm Catalog (`categories`, `products`, `flashsales`)
 - **`categories` (`Category.model.js` / `category.schema.ts`):**
-  - Fields: `name` (unique), `parentCategory` (self ref), `ancestors[]` (ref `Category`), `image`, `brands[]`, `variantAttributes[]`, `specTemplates[]`, `iconName`, `seoTitle`, `seoContent`, `faqs[]` (`{ question, answer }`), `displayOrder`, `isActive`, `slug` (unique, index). Pre-save tạo `slug`.
+  - Fields: `name` (unique), `description`, `parentCategory` (self ref), `ancestors[]` (ref `Category`), `image`, `brands[]`, `variantAttributes[]`, `specTemplates[]`, `iconName`, `seoTitle`, `seoContent`, `faqs[]` (`{ question, answer }`), `displayOrder`, `isActive`, `slug` (unique, index). Pre-save tạo `slug`.
 - **`products` (`Product.model.js` / `product.schema.ts`):**
   - Fields: `name` (index), `images[]` (`{ url, isUploaded, isThumbnail, alt }`), `video`, `category` (ref `Category`), `brand`, `description`, `condition` (`'Mới' | 'LikeNew' | 'Cũ'`), `warrantyPeriod`, `ratingsAverage`, `ratingsCount`, `discountDMember`, `tradeInBonus`, `slug` (unique), `variants[]` (`{ variantImage, color?, ram?, rom?, attributes, price, salePrice, importPrice, sku (unique) }`), `specs[]` (`{ label, value }`), `isActive`.
   - Virtuals & Hooks: `imageUrl`, `priceRange`, `inventories` (ref `Inventory` qua `product`); pre-save tạo `slug`.

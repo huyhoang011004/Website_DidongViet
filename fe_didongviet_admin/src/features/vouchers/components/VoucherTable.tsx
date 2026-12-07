@@ -95,7 +95,7 @@ export function VoucherTable({
                     ? 'Tiền cố định'
                     : v.discountType === 'percentage'
                       ? 'Phần trăm'
-                      : 'Dành riêng cho HSSV'}
+                      : 'Thành viên ưu đãi'}
                 </span>
               </td>
               <td className="py-4 px-6 font-bold text-didongviet-red">
@@ -124,7 +124,7 @@ export function VoucherTable({
               <td className="py-4 px-6 text-xs">
                 {v.isHSSVOnly ? (
                   <span className="bg-red-50 text-red-600 border border-red-200 font-bold px-2 py-0.5 rounded-full uppercase text-[9px]">
-                    Học sinh SV
+                    Thành viên ưu đãi
                   </span>
                 ) : (
                   <span className="text-slate-400">Mọi thành viên</span>

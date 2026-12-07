@@ -80,7 +80,7 @@ export class VoucherService {
       dto.discountType === VoucherDiscountType.HSSV_TIERED &&
       (!dto.hssvTiers || dto.hssvTiers.length === 0)
     ) {
-      throw new BadRequestException('Voucher HSSV phân tầng phải có ít nhất 1 mức giảm');
+      throw new BadRequestException('Voucher ưu đãi phân tầng phải có ít nhất 1 mức giảm');
     }
 
     return this.voucherRepository.create({

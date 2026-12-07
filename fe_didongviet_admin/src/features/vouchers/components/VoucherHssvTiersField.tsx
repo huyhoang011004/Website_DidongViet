@@ -20,7 +20,7 @@ export function VoucherHssvTiersField() {
     <div className="md:col-span-2 space-y-3 bg-purple-50/50 dark:bg-purple-950/20 p-3 rounded-xl border border-purple-100 dark:border-purple-900/50">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold text-purple-700 dark:text-purple-400">
-          Cấu hình tầng giảm HSSV
+          Cấu hình tầng giảm thành viên ưu đãi
         </span>
         <Button
           type="button"

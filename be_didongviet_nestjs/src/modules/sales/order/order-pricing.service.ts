@@ -183,7 +183,7 @@ export class OrderPricingService {
     }
 
     const shippingPrice =
-      freeShippingThreshold === 0 || itemsPrice > freeShippingThreshold ? 0 : defaultShippingFee;
+      freeShippingThreshold === 0 || itemsPrice >= freeShippingThreshold ? 0 : defaultShippingFee;
     const totalDiscount = discountDMember + tradeInBonus + discountVoucher;
     const totalPrice = Math.max(0, itemsPrice + shippingPrice - totalDiscount);
 

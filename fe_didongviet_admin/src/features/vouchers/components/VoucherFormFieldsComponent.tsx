@@ -48,7 +48,7 @@ export function VoucherFormFieldsComponent({
         >
           <option value="fixed">Giảm giá tiền cố định</option>
           <option value="percentage">Phần trăm hóa đơn</option>
-          <option value="hssv_tiered">Dành riêng cho Học sinh SV</option>
+          <option value="hssv_tiered">Ưu đãi thành viên phân tầng</option>
         </select>
       </div>
 
@@ -119,7 +119,7 @@ export function VoucherFormFieldsComponent({
 
       <div className="space-y-1.5">
         <Label className="text-xs font-bold text-slate-500 uppercase">
-          Chỉ riêng HSSV áp dụng?
+          Đối tượng áp dụng
         </Label>
         <select
           value={isHSSVOnly ? 'true' : 'false'}
@@ -127,7 +127,7 @@ export function VoucherFormFieldsComponent({
           className="w-full py-2.5 px-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 text-sm outline-none focus:border-didongviet-red"
         >
           <option value="false">Tất cả khách hàng</option>
-          <option value="true">Chỉ HSSV đã duyệt thẻ</option>
+          <option value="true">Chỉ thành viên ưu đãi đã xác thực</option>
         </select>
       </div>
 

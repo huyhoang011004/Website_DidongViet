@@ -6,7 +6,12 @@ export function normalizeVariantInput(
   v: ProductVariantInputDto,
   variantImage: string | null,
 ): ProductVariant {
-  const attributes: Record<string, string> = { ...(v.attributes ?? {}) };
+  const attributes: Record<string, string> = {};
+  for (const [key, val] of Object.entries(v.attributes ?? {})) {
+    if (typeof val === 'string' && val.trim().length > 0) {
+      attributes[key] = val.trim();
+    }
+  }
   if (v.color && !attributes['Màu sắc'] && !attributes['Màu']) {
     attributes['Màu sắc'] = v.color;
   }

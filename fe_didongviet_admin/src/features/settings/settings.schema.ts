@@ -1,10 +1,20 @@
 import { z } from 'zod';
 
+const SAFE_IMAGE_URL_REGEX = /^(https?:\/\/\S+|\/uploads\/\S+)?$/;
+
 export const storeSettingsSchema = z.object({
   storeName: z.string().trim().min(1, 'Vui lòng nhập tên cửa hàng').max(120),
   tagline: z.string().trim().max(200),
-  logoUrl: z.string().trim().max(500),
-  faviconUrl: z.string().trim().max(500),
+  logoUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .regex(SAFE_IMAGE_URL_REGEX, 'URL logo phải bắt đầu bằng http(s):// hoặc /uploads/'),
+  faviconUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .regex(SAFE_IMAGE_URL_REGEX, 'URL favicon phải bắt đầu bằng http(s):// hoặc /uploads/'),
   primaryColor: z
     .string()
     .trim()
