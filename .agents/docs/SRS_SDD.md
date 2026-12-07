@@ -100,7 +100,7 @@ sequenceDiagram
 
 ## 5. DOCUMENT HISTORY
 
-- 2026-12-08 - Plan 10 - Chuyển đổi Storefront `omnishop-web` sang White-label đa ngành hàng (`StoreSettings` theme/metadata/feature flags, `HomeSection[]`, MegaMenu & SEO Category động, Dynamic Variants/Specs, Chatbot đa ngành) và đổi tên 3 app sang `omnishop-api`, `omnishop-admin`, `omnishop-web`.
+- 2026-12-08 - Plan 10 - Chuyển đổi Storefront `fe-nextjs-omnishop` sang White-label đa ngành hàng (`StoreSettings` theme/metadata/feature flags, `HomeSection[]`, MegaMenu & SEO Category động, Dynamic Variants/Specs, Chatbot đa ngành) và đổi tên 3 app sang `be-nestjs-omnishop`, `fe-react-omnishop-admin`, `fe-nextjs-omnishop`.
 
 - 2026-12-08 - Plan 9 - Chuyển đổi Backend `be_didongviet_nestjs` & Admin `fe_didongviet_admin` sang nền tảng White-label đa ngành hàng (`StoreSettings`, `HomeSection`, Dynamic Variants & Specs, Feature Flags, Script migration idempotent).
 - 2026-12-07 - Plan 8 - Chuyển toàn bộ các trang public `(shop)` sang RSC + `metadata`/`generateMetadata` + `<Suspense>`, loại bỏ toàn bộ `any` và khóa `no-explicit-any: 'error'`, bỏ `window.alert/confirm`, tách toàn bộ 14 file > 300 dòng, và hỗ trợ `multiBranchEnabled` ở Checkout.

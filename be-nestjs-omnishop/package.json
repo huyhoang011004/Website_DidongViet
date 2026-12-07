@@ -1,5 +1,5 @@
 {
-  "name": "omnishop-api",
+  "name": "be-nestjs-omnishop",
   "version": "1.0.0",
   "description": "Backend API NestJS + MongoDB/Mongoose cho nền tảng OmniShop",
   "author": "OmniShop",

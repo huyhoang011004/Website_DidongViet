@@ -17,7 +17,7 @@
 | `fe_didongviet_nextjs/src/features/products/**`, `cart/**`, `checkout/**`, `orders/**`, `profile/**`, `src/app/(shop)/(category)/trade-in/page.tsx` | edit | `ProductVariantPicker`, `ProductSpecs`, `CartItem`, `OrderDetailModal` render động theo `attributes` & `specs[]`; ẩn `/trade-in` và tab HSSV khi tắt feature flag |
 | `fe_didongviet_nextjs/src/features/chatbot/server/*`, `src/app/api/chatbot/route.ts` | edit | Tổng quát hóa chatbot truy vấn `Category`/`brand`/từ khóa động từ catalog thực tế thay cho `cameraBrands`/`gamingBrands`/`batteryKeywords` |
 | `.agents/docs/CODEBASE_ATLAS.md`, `srs_sdd/srs_sdd_fe_shop.md`, `SRS_SDD.md`, `CHANGELOG.md`, `README.md` | edit | Đồng bộ tài liệu cuối cùng chuẩn White-label |
-| `be_didongviet_nestjs/` -> `omnishop-api/`, `fe_didongviet_admin/` -> `omnishop-admin/`, `fe_didongviet_nextjs/` -> `omnishop-web/`, `.agents/project.json`, `.agents/rules/project-context.md`, `*/package.json` | rename / edit | Đổi tên thư mục 3 app & cập nhật cấu hình đồng nhất sang OmniShop ở bước cuối |
+| `be_didongviet_nestjs/` -> `be-nestjs-omnishop/`, `fe_didongviet_admin/` -> `fe-react-omnishop-admin/`, `fe_didongviet_nextjs/` -> `fe-nextjs-omnishop/`, `.agents/project.json`, `.agents/rules/project-context.md`, `*/package.json` | rename / edit | Đổi tên thư mục 3 app & cập nhật cấu hình đồng nhất sang OmniShop ở bước cuối |
 
 ## 2. Technical Approach
 
@@ -40,7 +40,7 @@
 - [x] T4: `src/features/products/**`, `src/features/cart/**`, `src/features/orders/**`, `src/app/(shop)/(category)/trade-in/page.tsx`, `src/features/profile/**` - **[Spec-locked Test]** Cập nhật `ProductVariantPicker`, `ProductSpecs`, `CartItem`, `OrderCard`/`OrderDetailModal` hiển thị `attributes` & `specs` động (test render cả sản phẩm Áo `{ Màu: 'Đen', Size: 'L' }` lẫn Điện thoại); trả `notFound()` hoặc redirect `/` ở `/trade-in` khi `!enableTradeIn`; ẩn tab HSSV khi `!enableStudentVerification` - Tiêu chí: unit test `variant-attributes.spec.ts` pass - Depends on: T2, T3
 - [x] T5: `src/features/chatbot/server/*`, `src/app/api/chatbot/route.ts`, `src/components/chatbot/*` - Tổng quát hóa chatbot: bỏ `cameraBrands`/`gamingBrands`/`batteryKeywords`, khớp ý định theo `Category` & `brand` động từ DB + tên shop từ `StoreSettings`; ẩn `ChatbotWidget` khi `!enableChatbot` - Tiêu chí: `chatbot-matcher.spec.ts` pass với catalog mỹ phẩm/thời trang giả lập - Depends on: T1
 - [x] T6: Verify tổng thể Plan 10 & Independent Review Gate - Kiểm tra grep không còn chuỗi hardcode `"Di Động Việt"` hay `didongviet-red` trong `fe_didongviet_nextjs/src/`; chạy `pnpm lint && pnpm typecheck && pnpm test && pnpm build` tại `fe_didongviet_nextjs/`; chạy Reviewer Gate (`hydrogen-high`); cập nhật `.agents/docs/*` và `README.md` chuẩn 8 phần (`readme-spec.md`) - Depends on: T4, T5
-- [x] T7: Đổi tên thư mục sang OmniShop & đồng bộ cấu hình/GitHub - Dùng `git mv` đổi `be_didongviet_nestjs` -> `omnishop-api`, `fe_didongviet_admin` -> `omnishop-admin`, `fe_didongviet_nextjs` -> `omnishop-web` (tùy chọn archive/xóa `be_didongviet_expressjs` nếu user xác nhận); cập nhật `apps[].path` trong `.agents/project.json`, `.agents/rules/project-context.md`, `name` trong `package.json` của 3 app, `README.md` và `.agents/docs/*`; chạy lại `pnpm lint && pnpm typecheck && pnpm build` trên cả 3 thư mục mới; nếu đổi tên repo GitHub sang `OmniShop` thì cập nhật `git remote set-url origin <url-mới>` trước khi `git push` - Depends on: T6
+- [x] T7: Đổi tên thư mục sang OmniShop & đồng bộ cấu hình/GitHub - Dùng `git mv` đổi `be_didongviet_nestjs` -> `be-nestjs-omnishop`, `fe_didongviet_admin` -> `fe-react-omnishop-admin`, `fe_didongviet_nextjs` -> `fe-nextjs-omnishop` (tùy chọn archive/xóa `be_didongviet_expressjs` nếu user xác nhận); cập nhật `apps[].path` trong `.agents/project.json`, `.agents/rules/project-context.md`, `name` trong `package.json` của 3 app, `README.md` và `.agents/docs/*`; chạy lại `pnpm lint && pnpm typecheck && pnpm build` trên cả 3 thư mục mới; nếu đổi tên repo GitHub sang `OmniShop` thì cập nhật `git remote set-url origin <url-mới>` trước khi `git push` - Depends on: T6
 
 ## 4. Verification & Testing
 
@@ -60,11 +60,11 @@
 ## Changelog
 
 - 2026-12-06: Khởi tạo `plan10.md` — Chuyển đổi Storefront Next.js sang White-label đa ngành hàng (Hướng A).
-- 2026-12-06: Bổ sung `T7` đổi tên thư mục 3 app (`omnishop-api`, `omnishop-admin`, `omnishop-web`), đồng bộ `.agents/project.json` và hướng dẫn cập nhật remote GitHub.
+- 2026-12-06: Bổ sung `T7` đổi tên thư mục 3 app (`be-nestjs-omnishop`, `fe-react-omnishop-admin`, `fe-nextjs-omnishop`), đồng bộ `.agents/project.json` và hướng dẫn cập nhật remote GitHub.
 
 ## Execution Log
 
 - **2026-12-08:** Hoàn tất `T1`–`T7` (`Status: Done`).
   - Xử lý 4 blockers từ Independent Review vòng 1 (`formatVariantLabel` + `selectedAttributes` xuyên suốt Cart/Checkout/Order, `chatbot-cache.ts` `limit=100` & flatten `Category.children[]`, kiểm soát `enableTradeIn`/`enableStudentVerification` trên Product/Profile, dọn sạch chuỗi `"DI ĐỘNG VIỆT"`/`"DĐV"`/`didongviet` và cập nhật `package.json` `"test": "node --test src/__tests__/*"`).
   - Independent Review vòng 2 (`Gemini 4 Hydrogen - High`) trả về **`APPROVED`**.
-  - Đổi tên `be_didongviet_nestjs` -> `omnishop-api`, `fe_didongviet_admin` -> `omnishop-admin`, `fe_didongviet_nextjs` -> `omnishop-web` (giữ `be_didongviet_expressjs` nguyên trạng); cả 3 app pass `lint`, `typecheck`, `build` (và `17/17` tests trên `omnishop-web`).
+  - Đổi tên `be_didongviet_nestjs` -> `be-nestjs-omnishop`, `fe_didongviet_admin` -> `fe-react-omnishop-admin`, `fe_didongviet_nextjs` -> `fe-nextjs-omnishop` (giữ `be_didongviet_expressjs` nguyên trạng); cả 3 app pass `lint`, `typecheck`, `build` (và `17/17` tests trên `fe-nextjs-omnishop`).

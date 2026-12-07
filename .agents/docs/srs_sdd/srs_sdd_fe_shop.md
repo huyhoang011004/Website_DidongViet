@@ -1,4 +1,4 @@
-# ĐẶC TẢ PHÂN HỆ STOREFRONT (`omnishop-web`)
+# ĐẶC TẢ PHÂN HỆ STOREFRONT (`fe-nextjs-omnishop`)
 
 > Cập nhật: 2026-12-08 (sau Plan 10) | Stack: Next.js 16.5 (App Router), React 19.3, TypeScript 5, Tailwind v4.3, shadcn/ui (`radix-nova`), Zustand 5.1
 

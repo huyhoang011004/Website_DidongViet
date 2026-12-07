@@ -26,7 +26,7 @@
 
 ## 🚀 Công nghệ sử dụng
 
-### Backend (`omnishop-api` — kế thừa từ `be_didongviet_expressjs`)
+### Backend (`be-nestjs-omnishop` — kế thừa từ `be_didongviet_expressjs`)
 
 | Công nghệ | Phiên bản | Mục đích |
 |-----------|-----------|----------|
@@ -39,7 +39,7 @@
 | Multer + Sharp + FFmpeg | 2.x / 0.34.x | Upload & xử lý ảnh/video |
 | Helmet + Throttler | 8.x / 6.x | Bảo mật HTTP headers & Rate Limiting |
 
-### Frontend Storefront (`omnishop-web`)
+### Frontend Storefront (`fe-nextjs-omnishop`)
 
 | Công nghệ | Phiên bản | Mục đích |
 |-----------|-----------|----------|
@@ -52,7 +52,7 @@
 | Lucide React | 1.88.x | Icon library |
 | Google Gemini AI / OpenAI | — | Chatbot AI |
 
-### Frontend Admin (`omnishop-admin`)
+### Frontend Admin (`fe-react-omnishop-admin`)
 
 | Công nghệ | Phiên bản | Mục đích |
 |-----------|-----------|----------|
@@ -67,7 +67,7 @@
 
 ```
 Project_Didongviet/
-├── omnishop-api/             # Backend API chính (NestJS 12 + MongoDB/Mongoose)
+├── be-nestjs-omnishop/             # Backend API chính (NestJS 12 + MongoDB/Mongoose)
 │   ├── src/
 │   │   ├── common/                   # Guards, Filters, Interceptors, Pipes, RevalidateService
 │   │   ├── modules/                  # Domain modules (auth-user, catalog, cms, fulfillment, sales, analytics)
@@ -77,7 +77,7 @@ Project_Didongviet/
 ├── be_didongviet_expressjs/          # Backend Legacy (Express.js, giữ tham chiếu & seed data)
 │   └── ...
 │
-├── omnishop-web/             # Storefront Khách hàng (Next.js 16.5 App Router + RSC)
+├── fe-nextjs-omnishop/             # Storefront Khách hàng (Next.js 16.5 App Router + RSC)
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── (auth)/               # 7 trang đăng nhập, đăng ký, OTP, Google Login
@@ -90,7 +90,7 @@ Project_Didongviet/
 │   │   └── types/                    # TypeScript definitions
 │   └── .env.example                  # Mẫu biến môi trường
 │
-├── omnishop-admin/              # Admin Portal độc lập (React 19 + Vite 8 + shadcn/ui)
+├── fe-react-omnishop-admin/              # Admin Portal độc lập (React 19 + Vite 8 + shadcn/ui)
 │   ├── src/
 │   │   ├── app/                      # Router, BranchScopeContext, ProtectedAdminRoute
 │   │   ├── features/                 # 14 module quản trị + auth
@@ -139,17 +139,17 @@ mongod --version  # Ví dụ: 7.0.0 (nếu cài MongoDB local)
 
 ```bash
 # 1. Backend NestJS
-cd omnishop-api
+cd be-nestjs-omnishop
 pnpm install
 cp .env.example .env
 
 # 2. Frontend Storefront (Next.js)
-cd ../omnishop-web
+cd ../fe-nextjs-omnishop
 pnpm install
 cp .env.example .env
 
 # 3. Frontend Admin (React + Vite)
-cd ../omnishop-admin
+cd ../fe-react-omnishop-admin
 pnpm install
 cp .env.example .env
 ```
@@ -158,7 +158,7 @@ cp .env.example .env
 
 ## 🔐 Cấu hình biến môi trường
 
-### Backend (`omnishop-api/.env`)
+### Backend (`be-nestjs-omnishop/.env`)
 
 | Biến | Bắt buộc | Mô tả | Giá trị mẫu |
 |------|----------|-------|-------------|
@@ -172,7 +172,7 @@ cp .env.example .env
 | `FE_SHOP_REVALIDATE_URL` / `REVALIDATE_SECRET` | ❌ | Webhook On-Demand ISR cho Next.js | `http://localhost:3000/api/revalidate` |
 | `MOMO_*` / `VNPAY_*` / `GHN_*` | ❌ | Cấu hình MoMo, VNPay, Giao Hàng Nhanh | — |
 
-### Storefront (`omnishop-web/.env`)
+### Storefront (`fe-nextjs-omnishop/.env`)
 
 | Biến | Bắt buộc | Mô tả | Giá trị mẫu |
 |------|----------|-------|-------------|
@@ -181,7 +181,7 @@ cp .env.example .env
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | ❌ | Google OAuth | — |
 | `REVALIDATE_SECRET` | ❌ | Secret xác thực `POST /api/revalidate` | — |
 
-### Admin Portal (`omnishop-admin/.env`)
+### Admin Portal (`fe-react-omnishop-admin/.env`)
 
 | Biến | Bắt buộc | Mô tả | Giá trị mẫu |
 |------|----------|-------|-------------|
@@ -232,7 +232,7 @@ npm run seed
 Chạy **Backend NestJS** (Terminal 1):
 
 ```bash
-cd omnishop-api
+cd be-nestjs-omnishop
 pnpm start:dev
 ```
 
@@ -241,7 +241,7 @@ Server API chạy tại: `http://localhost:5000/api/v1`
 Chạy **Storefront Next.js** (Terminal 2):
 
 ```bash
-cd omnishop-web
+cd fe-nextjs-omnishop
 pnpm dev
 ```
 
@@ -250,7 +250,7 @@ Storefront chạy tại: `http://localhost:3000`
 Chạy **Admin Portal** (Terminal 3):
 
 ```bash
-cd omnishop-admin
+cd fe-react-omnishop-admin
 pnpm dev
 ```
 
@@ -260,13 +260,13 @@ Admin Portal chạy tại: `http://localhost:5173`
 
 ```bash
 # Backend NestJS
-cd omnishop-api && pnpm build && pnpm start:prod
+cd be-nestjs-omnishop && pnpm build && pnpm start:prod
 
 # Storefront Next.js
-cd omnishop-web && pnpm build && pnpm start
+cd fe-nextjs-omnishop && pnpm build && pnpm start
 
 # Admin Portal (build static)
-cd omnishop-admin && pnpm build
+cd fe-react-omnishop-admin && pnpm build
 ```
 
 > **Lưu ý Production:** Đảm bảo đã cấu hình đúng các biến môi trường cho production (MongoDB Atlas, domain thật, HTTPS...).
@@ -324,7 +324,7 @@ Backend cung cấp RESTful API với prefix `/api/v1`. Các nhóm API chính:
 | StudentProfile | `/api/v1/student-profile` | Hồ sơ sinh viên |
 | Banner | `/api/v1/banners` | Banner quảng cáo |
 
-> Xem bản đồ API & cấu trúc chi tiết tại: `.agents/docs/CODEBASE_ATLAS.md` và `omnishop-api/src/modules/`.
+> Xem bản đồ API & cấu trúc chi tiết tại: `.agents/docs/CODEBASE_ATLAS.md` và `be-nestjs-omnishop/src/modules/`.
 
 ---
 
