@@ -31,12 +31,12 @@
 | HomeSection | `/api/v1/home-sections` | `be_didongviet_nestjs/src/modules/cms/home-section/` (NestJS) | `home-section.controller.ts` | `home-section.service.ts` | `HomeSection` |
 | Settings | `/api/v1/settings` | `be_didongviet_nestjs/src/modules/settings/` (NestJS) | `settings.controller.ts` | `settings.service.ts` | `StoreSetting` |
 
-## 2. Frontend Storefront & Auth (`fe_didongviet_nextjs/src/`)
+## 2. Frontend Storefront & Auth (`omnishop-web/src/`)
 
 | Route | Page / Layout | Features / Sub-components | Hooks / Actions / Services / BFF | Quyền |
 | :--- | :--- | :--- | :--- | :--- |
 | `/login`, `/signup`, `/verify-otp`, `/resend-otp`, `/forgot-password`, `/reset-password`, `/google-login` | `app/(auth)/*/page.tsx` | `features/auth/components/*-form.tsx`, `google-login-callback.tsx` | `features/auth/components/*/actions.ts` | Public |
-| `/` | `app/(shop)/page.tsx` (RSC + `<Suspense>`) | `features/home/components/*` (`CategoriesSection`, `CategoriesMegaMenu`, `FlashSaleSection`, `ProductSection`, `ProductCard`, `TradeInSection`, `PromoBanners`, `CustomerGallery`, `BlogSection`) | `home.service.ts` (`serverFetchJson`), `shop-actions.ts` (banners), `product-filters.ts` | Public |
+| `/` | `app/(shop)/page.tsx` (RSC + `<Suspense>`) | `features/home/components/*` (`CategoriesSection`, `CategoriesMegaMenu`, `FlashSaleSection`, `ProductSection`, `ProductCard`, `TradeInSection`, `PromoBanners`, `CustomerGallery`, `BlogSection`) | `home.service.ts` (`getHomeSections`, `serverFetchJson`), `settings.service.ts` (`getPublicSettings`), `shop-actions.ts` (banners) | Public |
 | `/[categorySlug]` | `app/(shop)/(category)/[categorySlug]/page.tsx` (RSC + `generateMetadata`) | `CategoryClient.tsx`, `features/categories/components/*` (`BrandFilters`, `SortBar`, `ProductGrid`, `SeoContent`, `FaqSection`) | `category.service.ts`, `useCategory.ts`, `category-actions.ts` | Public |
 | `/[categorySlug]/[productSlug]` | `app/(shop)/(category)/[categorySlug]/[productSlug]/page.tsx` (RSC + `generateMetadata`) | `ProductDetailClient.tsx`, `features/products/components/*` (`ProductBreadcrumb`, `ProductGallery`, `ProductInfo`, `ProductVariantPicker`, `ProductActionButtons`, `StoreStock`, `ProductDescription`, `ProductSpecs`, `ProductFAQ`, `ProductNews`, `ProductReviews`, `ReviewItemCard`, `RelatedProducts`) | `product.service.ts`, `useProductDetail.ts`, `product-detail-actions.ts` | Public |
 | `/trade-in` | `app/(shop)/(category)/trade-in/page.tsx` (RSC + `<Suspense>`) | `features/home/components/trade-in/*` (`TradeInClient`, `TradeInFormSection`, `TradeInProductGrid`) | `home.service.ts` (`getHomeTradeInProducts`, `getHomeProducts`) | Public |
@@ -45,7 +45,7 @@
 | `/profile`, `/profile/info`, `/profile/orders`, `/profile/orders/return/[id]`, `/profile/orders/review/[id]`, `/profile/vouchers` | `app/(shop)/profile/**/page.tsx` | `features/profile/components/*` (`ProfileTab`, `AddressesTab`, `PasswordTab`, `StudentProfileTab`, `StudentProfileForm`, `StudentVerifiedView`), `features/orders/components/*` (`OrderCard`, `OrderDetailModal`, `OrderTabs`, `ReturnForm`, `ReviewForm`) | `useInfo.ts`, `useProfileAddresses.ts`, `useProfilePassword.ts`, `useOrders.ts`, `useReturn.ts`, `useReview.ts`, `/api/auth/me`, `/api/student-profile/*`, `/api/reviews/*` | Auth |
 | `/api/*` (25 routes) | `app/api/**/route.ts` | BFF proxy tới BE (`auth/*`, `cart/*`, `orders/*`, `payments/*`, `reviews/*`, `student-profile/*`, `branches`, `vouchers`, `chatbot`, `revalidate`) + `features/chatbot/server/*` (`chatbot-cache`, `chatbot-faq`, `chatbot-matcher`, `chatbot-parser`) | `lib/api.ts` (`fetchWithAuth`), `lib/server-fetch.ts`, `lib/revalidate.ts`, `proxy.ts` (`lib/auth-guard.ts` bảo vệ `/profile/*`, `/checkout/*`) | Hỗn hợp |
 
-## 3. Frontend Admin (`fe_didongviet_admin/` - React 19 + Vite 8 + Tailwind CSS v4 + shadcn/ui + TanStack Query + React Router 7 + Zod 4)
+## 3. Frontend Admin (`omnishop-admin/` - React 19 + Vite 8 + Tailwind CSS v4 + shadcn/ui + TanStack Query + React Router 7 + Zod 4)
 
 | Route Admin / Path | Component / Page | Feature Module (`src/features/`) | Hooks / Client Store | Quyền |
 | :--- | :--- | :--- | :--- | :--- |

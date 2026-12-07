@@ -42,7 +42,7 @@
   "apps": [
     {
       "name": "fe-shop",
-      "path": "fe_didongviet_nextjs",
+      "path": "omnishop-web",
       "stack": "nextjs",
       "port": 3000,
       "verify": {
@@ -55,7 +55,7 @@
     },
     {
       "name": "fe-admin",
-      "path": "fe_didongviet_admin",
+      "path": "omnishop-admin",
       "stack": "react-vite",
       "port": 5173,
       "verify": {
@@ -68,7 +68,7 @@
     },
     {
       "name": "be-nestjs",
-      "path": "be_didongviet_nestjs",
+      "path": "omnishop-api",
       "stack": "nestjs",
       "port": 5000,
       "verify": {

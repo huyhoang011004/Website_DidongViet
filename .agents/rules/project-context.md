@@ -16,9 +16,9 @@ description: Bối cảnh nghiệp vụ, kiến trúc tổng thể, danh sách a
 
 | Ứng dụng / Service | Thư mục | Stack | Port dev | Trạng thái & Vai trò |
 | :--- | :--- | :--- | :---: | :--- |
-| `fe-shop` | `fe_didongviet_nextjs/` | Next.js 16 (App Router, RSC), React 19, TypeScript, Tailwind v4, shadcn/ui (`radix-nova`), Zustand | `3000` | Đang chạy; cần tối ưu RSC/SEO và gỡ phần Admin |
-| `fe-admin` | `fe_didongviet_admin/` | React 19 + Vite, TypeScript, Tailwind v4, shadcn/ui (`radix-nova`), TanStack Query, React Router, Zod | `5173` | Đích tách Admin (Plan 5–6) |
-| `be-nestjs` | `be_didongviet_nestjs/` | NestJS, TypeScript, `@nestjs/mongoose`, Repository Pattern, Class DTO (`class-validator`), Jest | `5000` | Đích chuyển đổi Backend (Plan 2–4) |
+| `fe-shop` | `omnishop-web/` | Next.js 16 (App Router, RSC), React 19, TypeScript, Tailwind v4, shadcn/ui (`radix-nova`), Zustand | `3000` | Storefront White-label đa ngành hàng |
+| `fe-admin` | `omnishop-admin/` | React 19 + Vite, TypeScript, Tailwind v4, shadcn/ui (`radix-nova`), TanStack Query, React Router, Zod | `5173` | Admin Portal White-label |
+| `be-nestjs` | `omnishop-api/` | NestJS, TypeScript, `@nestjs/mongoose`, Repository Pattern, Class DTO (`class-validator`), Jest | `5000` | Backend API White-label |
 | `be-express` | `be_didongviet_expressjs/` | Node.js ESM (`#imports`), Express 5, Mongoose 9, Multer, Sharp, Nodemailer | `5000` | Legacy tham chiếu trong giai đoạn chuyển đổi sang NestJS |
 
 ## 3. Bất biến hệ thống & Quy tắc nghiệp vụ trọng yếu
