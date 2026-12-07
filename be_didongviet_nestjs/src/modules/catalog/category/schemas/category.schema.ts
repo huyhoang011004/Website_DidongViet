@@ -3,6 +3,17 @@ import { HydratedDocument, Types } from 'mongoose';
 
 export type CategoryDocument = HydratedDocument<Category>;
 
+@Schema({ _id: false })
+export class CategoryFaq {
+  @Prop({ type: String, required: true, trim: true })
+  question!: string;
+
+  @Prop({ type: String, required: true, trim: true })
+  answer!: string;
+}
+
+export const CategoryFaqSchema = SchemaFactory.createForClass(CategoryFaq);
+
 @Schema({ timestamps: true })
 export class Category {
   _id!: Types.ObjectId;
@@ -21,6 +32,24 @@ export class Category {
 
   @Prop({ type: [String], default: [] })
   brands!: string[];
+
+  @Prop({ type: [String], default: [] })
+  variantAttributes!: string[];
+
+  @Prop({ type: [String], default: [] })
+  specTemplates!: string[];
+
+  @Prop({ type: String, default: '' })
+  iconName?: string;
+
+  @Prop({ type: String, default: '' })
+  seoTitle?: string;
+
+  @Prop({ type: String, default: '' })
+  seoContent?: string;
+
+  @Prop({ type: [CategoryFaqSchema], default: [] })
+  faqs!: CategoryFaq[];
 
   @Prop({ type: Number, default: 0 })
   displayOrder!: number;

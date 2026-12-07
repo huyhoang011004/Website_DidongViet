@@ -18,6 +18,12 @@ export class ProductController {
     return this.productPublicService.searchProducts(query);
   }
 
+  @Get('brands')
+  async getBrands(@Query('category') category?: string) {
+    const data = await this.productPublicService.getBrands(category);
+    return { success: true, data };
+  }
+
   @Get('trade-in')
   async getTradeInProducts() {
     return this.productPublicService.getTradeInProducts();

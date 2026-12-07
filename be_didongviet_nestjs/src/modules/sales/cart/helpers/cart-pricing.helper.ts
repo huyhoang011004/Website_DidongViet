@@ -12,6 +12,17 @@ export function formatSelectedStorage(variant: ProductVariant): string {
   return '';
 }
 
+export function extractSelectedAttributes(variant: ProductVariant): Record<string, string> {
+  if (variant.attributes && Object.keys(variant.attributes).length > 0) {
+    return { ...variant.attributes };
+  }
+  const attrs: Record<string, string> = {};
+  if (variant.color) attrs['Màu sắc'] = variant.color;
+  if (variant.ram) attrs['RAM'] = variant.ram;
+  if (variant.rom) attrs['ROM'] = variant.rom;
+  return attrs;
+}
+
 export async function buildActiveFlashSalePriceMap(
   flashSaleRepository: FlashSaleRepository,
 ): Promise<Map<string, number>> {
@@ -121,7 +132,8 @@ export function applyCartVariantMutation(params: {
   }
   cartDoc.items[itemIndex].variantId = new Types.ObjectId(newVariantId);
   cartDoc.items[itemIndex].quantity = quantity;
-  cartDoc.items[itemIndex].selectedColor = newVariant.color;
+  cartDoc.items[itemIndex].selectedColor = newVariant.color ?? '';
   cartDoc.items[itemIndex].selectedStorage = formatSelectedStorage(newVariant);
+  cartDoc.items[itemIndex].selectedAttributes = extractSelectedAttributes(newVariant);
   cartDoc.items[itemIndex].price = resolvedPrice;
 }

@@ -44,10 +44,10 @@
   - Fields: `userId` (ObjectId, unique, ref `Account`), `studentCardImage`, `studentIdCard`, `schoolName`, `isHSSVVerified` (`'Chưa xác thực' | 'Đang chờ' | 'Đã xác thực' | 'Bị từ chối'`), `rejectedReason`.
 
 ### 2.2. Nhóm Catalog (`categories`, `products`, `flashsales`)
-- **`categories` (`Category.model.js`):**
-  - Fields: `name` (unique), `parentCategory` (self ref), `ancestors[]` (ref `Category`), `image`, `displayOrder`, `isActive`, `slug` (unique, index). Pre-save tạo `slug`.
-- **`products` (`Product.model.js`):**
-  - Fields: `name` (index), `images[]` (`{ url, isUploaded, isThumbnail, alt }`), `video`, `category` (ref `Category`), `brand`, `description`, `condition` (`'Mới' | 'LikeNew' | 'Cũ'`), `warrantyPeriod`, `ratingsAverage`, `ratingsCount`, `discountDMember`, `tradeInBonus`, `slug` (unique), `variants[]` (`{ variantImage, color, ram, rom, price, salePrice, importPrice, sku (unique) }`), `isActive`.
+- **`categories` (`Category.model.js` / `category.schema.ts`):**
+  - Fields: `name` (unique), `parentCategory` (self ref), `ancestors[]` (ref `Category`), `image`, `brands[]`, `variantAttributes[]`, `specTemplates[]`, `iconName`, `seoTitle`, `seoContent`, `faqs[]` (`{ question, answer }`), `displayOrder`, `isActive`, `slug` (unique, index). Pre-save tạo `slug`.
+- **`products` (`Product.model.js` / `product.schema.ts`):**
+  - Fields: `name` (index), `images[]` (`{ url, isUploaded, isThumbnail, alt }`), `video`, `category` (ref `Category`), `brand`, `description`, `condition` (`'Mới' | 'LikeNew' | 'Cũ'`), `warrantyPeriod`, `ratingsAverage`, `ratingsCount`, `discountDMember`, `tradeInBonus`, `slug` (unique), `variants[]` (`{ variantImage, color?, ram?, rom?, attributes, price, salePrice, importPrice, sku (unique) }`), `specs[]` (`{ label, value }`), `isActive`.
   - Virtuals & Hooks: `imageUrl`, `priceRange`, `inventories` (ref `Inventory` qua `product`); pre-save tạo `slug`.
 - **`flashsales` (`FlashSale.model.js`):**
   - Fields: `name`, `startDate`, `endDate`, `timeSlots[]` (Number giờ trong ngày), `duration` (phút, default 60), `products[]` (`{ product, flashSalePrice, flashSaleStock, soldCount, userLimit }`), `isActive`.
@@ -62,10 +62,10 @@
   - Fields: `receiptNumber` (unique `SR-YYYY-NNN` tự sinh ở pre-validate), `product`, `variantIndex`, `branch`, `quantity` (min 1), `notes`, `createdBy` (ref `Account`), `receiptDate`, `status` (`'pending' | 'completed' | 'cancelled'`).
 
 ### 2.4. Nhóm Sales (`carts`, `orders`, `vouchers`)
-- **`carts` (`Cart.model.js`):**
-  - Fields: `user` (unique, ref `Account`), `items[]` (`{ product, variantId, quantity, selectedColor, selectedStorage, price }`), `totalPrice`, `appliedVoucher` (uppercase), `discountAmount`, `finalPrice`. Pre-save tự tính lại tổng tiền.
-- **`orders` (`Order.model.js`):**
-  - Fields: `user` (ref `Account`), `branch` (ref `Branch`), `orderItems[]` (`{ imei[], name, qty, image, price, importPrice, product, variantId, selectedColor, selectedStorage, sku }`), `deliveryBranch`, `shippingAddress` (`fullName, phone, province, district, ward, streetAddress`), `paymentMethod` (`'COD' | 'MOMO' | 'VNPAY' | 'Trả góp 0%'`), `paymentResult`, `itemsPrice`, `discountDMember`, `tradeInBonus`, `appliedVoucher`, `discountVoucher`, `shippingPrice`, `totalPrice`, `isPaid`, `paidAt`, `isDelivered`, `deliveredAt`, `orderStatus` (`'Chờ xác nhận' | 'Chờ lấy hàng' | 'Đang giao' | 'Đã giao' | 'Đã hủy' | 'Trả hàng/Hoàn tiền'`), `returnReason`, `returnImages[]`, `returnVideos[]`, `returnCode`, `returnStatus`, `isReceived`, `receivedAt`, `ghnOrderCode`, `ghnOrderId`, `ghnExpectedDeliveryTime`.
+- **`carts` (`Cart.model.js` / `cart.schema.ts`):**
+  - Fields: `user` (unique, ref `Account`), `items[]` (`{ product, variantId, quantity, selectedColor, selectedStorage, selectedAttributes, price }`), `totalPrice`, `appliedVoucher` (uppercase), `discountAmount`, `finalPrice`. Pre-save tự tính lại tổng tiền.
+- **`orders` (`Order.model.js` / `order.schema.ts`):**
+  - Fields: `user` (ref `Account`), `branch` (ref `Branch`), `orderItems[]` (`{ imei[], serialNumbers[], name, qty, image, price, importPrice, product, variantId, selectedColor, selectedStorage, selectedAttributes, sku }`), `deliveryBranch`, `shippingAddress` (`fullName, phone, province, district, ward, streetAddress`), `paymentMethod` (`'COD' | 'MOMO' | 'VNPAY' | 'Trả góp 0%'`), `paymentResult`, `itemsPrice`, `discountDMember`, `tradeInBonus`, `appliedVoucher`, `discountVoucher`, `shippingPrice`, `totalPrice`, `isPaid`, `paidAt`, `isDelivered`, `deliveredAt`, `orderStatus` (`'Chờ xác nhận' | 'Chờ lấy hàng' | 'Đang giao' | 'Đã giao' | 'Đã hủy' | 'Trả hàng/Hoàn tiền'`), `returnReason`, `returnImages[]`, `returnVideos[]`, `returnCode`, `returnStatus`, `isReceived`, `receivedAt`, `ghnOrderCode`, `ghnOrderId`, `ghnExpectedDeliveryTime`.
   - Indexes: `{ user: 1, createdAt: -1 }`, `{ orderStatus: 1, deliveredAt: -1 }`, `{ branch: 1, createdAt: -1 }`, `{ 'shippingAddress.phone': 1 }`.
 - **`vouchers` (`Voucher.model.js`):**
   - Fields: `code` (unique, uppercase), `description`, `discountType` (`'fixed' | 'percentage' | 'hssv_tiered'`), `discountValue`, `maxDiscount`, `minOrderAmount`, `isHSSVOnly`, `hssvTiers[]`, `startDate`, `expiryDate`, `usageLimit`, `usedCount`, `maxUsagePerUser`, `isActive`.
@@ -76,3 +76,7 @@
 - **`blogs` (`Blog.model.js`):** `title`, `slug` (unique, index), `content`, `summary` (maxLength 300), `author` (ref `Account`), `category`, `featuredImage`, `relatedProducts[]`, `status` (`'Lưu nháp' | 'Đã xuất bản'`), `views`, `tags[]`, `metaTitle`, `metaDescription`, `isActive`.
 - **`contacts` (`contact.model.js`):** `fullName`, `email`, `phone` (index), `subject`, `message`, `status` (`'Chưa xử lý' | 'Đang xử lý' | 'Đã xử lý' | 'Đã hủy'`), `notes`, `processedBy`, `user`. Index `{ status: 1, createdAt: -1 }`.
 - **`reviews` (`Review.model.js`):** `product` (index), `user`, `order` (index), `parentId` (self ref), `rating` (1–5), `content`, `images[]`, `video`, `isApproved`. Partial unique index `{ order: 1, product: 1, user: 1, parentId: 1 }` (`parentId: null`); post-save/findOneAnd hooks cập nhật `Product.ratingsCount` & `ratingsAverage`.
+- **`homesections` (`home-section.schema.ts`):** `title`, `subtitle`, `category` (ref `Category`), `brandFilter[]`, `themeColor`, `limit`, `order`, `isActive`. Index `{ order: 1, isActive: 1 }`.
+
+### 2.6. Nhóm Settings (`storesettings`)
+- **`storesettings` (`store-setting.schema.ts`):** Singleton (`key: 'default'`, unique); `storeName`, `tagline`, `logoUrl`, `faviconUrl`, `primaryColor`, `hotline`, `supportEmail`, `seoTitle`, `seoDescription`, `freeShippingThreshold`, `defaultShippingFee`, `multiBranchEnabled`, `defaultBranchId` (ref `Branch`), `enableTradeIn`, `enableStudentVerification`, `enableFlashSale`, `enableChatbot`.

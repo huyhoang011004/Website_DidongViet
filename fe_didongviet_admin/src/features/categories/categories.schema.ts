@@ -6,6 +6,19 @@ export const categoryFormSchema = z.object({
   image: z.string().optional(),
   parentCategory: z.string().nullable(),
   brandsText: z.string().optional(),
+  variantAttributesText: z.string().optional(),
+  specTemplatesText: z.string().optional(),
+  iconName: z.string().optional(),
+  seoTitle: z.string().optional(),
+  seoContent: z.string().optional(),
+  faqs: z
+    .array(
+      z.object({
+        question: z.string().trim(),
+        answer: z.string().trim(),
+      }),
+    )
+    .optional(),
   displayOrder: z.number().int().min(0, 'Thứ tự phải >= 0'),
   isActive: z.boolean(),
 });

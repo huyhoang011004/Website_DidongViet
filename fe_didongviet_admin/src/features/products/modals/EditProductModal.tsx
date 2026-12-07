@@ -9,6 +9,7 @@ import {
 import type { Branch, Category, Product } from '@/types';
 import { ProductBasicFieldsComponent } from '../components/ProductBasicFieldsComponent';
 import { ProductImagesManagerComponent } from '../components/ProductImagesManagerComponent';
+import { ProductSpecsEditorComponent } from '../components/ProductSpecsEditorComponent';
 import { ProductVariantsManagerComponent } from '../components/ProductVariantsManagerComponent';
 import { useProductForm } from '../hooks/useProductForm';
 
@@ -50,6 +51,9 @@ export function EditProductModal({
     Boolean(product),
   );
 
+  const selectedCategoryId = form.watch('category');
+  const selectedCategory = categories.find((c) => c._id === selectedCategoryId);
+
   return (
     <Dialog open={Boolean(product)} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-5xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
@@ -78,8 +82,14 @@ export function EditProductModal({
             variantFieldArray={variantFieldArray}
             createEmptyVariant={createEmptyVariant}
             branches={branches}
+            variantAttributes={selectedCategory?.variantAttributes}
             onSelectVariantFile={setVariantFile}
             onRemoveVariant={removeVariant}
+          />
+
+          <ProductSpecsEditorComponent
+            form={form}
+            specTemplates={selectedCategory?.specTemplates}
           />
 
           <DialogFooter className="pt-4 border-t border-slate-100">

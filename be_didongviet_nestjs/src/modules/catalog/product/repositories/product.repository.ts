@@ -229,4 +229,11 @@ export class ProductRepository extends BaseRepository<Product> {
     }
     await this.inventoryModel.deleteMany(filter, session ? { session } : undefined).exec();
   }
+
+  async getDistinctBrands(filter: Record<string, unknown> = {}): Promise<string[]> {
+    const brands = await this.productModel.distinct('brand', filter).exec();
+    return brands
+      .filter((b): b is string => typeof b === 'string' && b.trim().length > 0)
+      .sort((a, b) => a.localeCompare(b));
+  }
 }

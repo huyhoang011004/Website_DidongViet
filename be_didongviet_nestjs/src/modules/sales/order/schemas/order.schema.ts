@@ -31,6 +31,9 @@ export class OrderItem {
   @Prop({ type: [String], default: [] })
   imei?: string[];
 
+  @Prop({ type: [String], default: [] })
+  serialNumbers?: string[];
+
   @Prop({ type: String, required: true })
   name!: string;
 
@@ -57,6 +60,9 @@ export class OrderItem {
 
   @Prop({ type: String, default: '' })
   selectedStorage?: string;
+
+  @Prop({ type: Object, default: {} })
+  selectedAttributes?: Record<string, string>;
 
   @Prop({ type: String, default: '' })
   sku?: string;

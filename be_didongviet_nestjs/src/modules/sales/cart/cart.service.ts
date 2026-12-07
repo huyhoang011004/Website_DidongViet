@@ -8,6 +8,7 @@ import { AddToCartDto, ApplyVoucherDto, ChangeVariantDto, UpdateCartItemDto } fr
 import {
   applyCartVariantMutation,
   buildActiveFlashSalePriceMap,
+  extractSelectedAttributes,
   formatSelectedStorage,
   hydrateCartStock,
 } from './helpers/cart-pricing.helper';
@@ -47,8 +48,9 @@ export class CartService {
       product: new Types.ObjectId(dto.productId),
       variantId: new Types.ObjectId(dto.variantId),
       quantity: dto.quantity,
-      selectedColor: variant.color,
+      selectedColor: variant.color ?? '',
       selectedStorage: formatSelectedStorage(variant),
+      selectedAttributes: extractSelectedAttributes(variant),
       price,
     };
     if (!cartDoc) {

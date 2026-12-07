@@ -1,6 +1,6 @@
 # Plan 9: White-Label Đa Ngành Hàng (Hướng A) — Backend `be_didongviet_nestjs` & Admin `fe_didongviet_admin`
 
-> Status: Draft | Created: 2026-12-06 | Target Model: Gemini 4 Hydrogen (Medium) | Depends on: Plan 8
+> Status: Done | Created: 2026-12-06 | Target Model: Gemini 4 Hydrogen (Medium) | Depends on: Plan 8
 
 ## 1. Overview & Affected Files
 
@@ -48,14 +48,14 @@ export interface DynamicVariantInput {
 
 ## 3. Implementation Tasks (Checklist)
 
-- [ ] T1 (BE): `be_didongviet_nestjs/src/modules/settings/**`, `src/common/utils/email.service.ts` - Mở rộng `StoreSettingSchema` & DTOs đủ branding, shipping rule (`freeShippingThreshold`, `defaultShippingFee`), và 5 feature flags; cập nhật `EmailService` dùng `storeName`/`hotline` từ `StoreSettings` thay cho chuỗi cứng `"Di Động Việt Technology"`/`1800.6018` - Tiêu chí: `settings.service.spec.ts` & `email.service.spec.ts` pass - Depends on: none
-- [ ] T2 (BE): `be_didongviet_nestjs/src/modules/catalog/category/**` & `product/**` - Bổ sung `variantAttributes[]`, `specTemplates[]`, `iconName`, `seoTitle`, `seoContent`, `faqs[]` vào `Category`; bổ sung `variants[].attributes` & `specs[]` (`{ label, value }`) vào `Product` + endpoint `GET /products/brands` (`distinct('brand')`) - Tiêu chí: `category.service.spec.ts` & `product.admin.service.spec.ts` pass - Depends on: T1
-- [ ] T3 (BE): `be_didongviet_nestjs/src/modules/sales/order/**`, `cart/**`, `src/modules/cms/home-section/**`, `src/app.module.ts` - Hỗ trợ `selectedAttributes` & `serialNumbers` ở `Cart`/`Order`; tạo `HomeSection` (`HomeSectionSchema`, `HomeSectionRepository`, `HomeSectionService`, `HomeSectionController` + CRUD admin + reorder + trigger `RevalidateService`); dùng `freeShippingThreshold`/`defaultShippingFee` từ `StoreSettings` khi tính ship mặc định - Tiêu chí: `home-section.service.spec.ts` & `order-security.spec.ts` pass - Depends on: T2
-- [ ] T4 (BE): `be_didongviet_nestjs/src/scripts/migrate-generic-data.ts` - **[Spec-locked Test]** Viết script migration idempotent (kèm unit test mapper) chuyển `color/ram/rom` $\rightarrow$ `attributes`, khởi tạo `StoreSettings` mặc định và `HomeSection` mẫu từ các category hiện có - Tiêu chí: chạy script 2 lần không tạo bản ghi trùng - Depends on: T3
-- [ ] T5 (Admin): `fe_didongviet_admin/src/features/settings/**` & `components/layout/**` - Nâng cấp `SettingsPage` với 2 tab (Thương hiệu & Giao diện / Tính năng & Vận hành); upload logo qua BE; inject `--primary` & `storeName`/`logoUrl` vào `AdminHeader`/`AdminSidebar`; tự động ẩn menu `Flash Sale`, `Duyệt HSSV`, `Chi nhánh` khi flag tương ứng tắt - Tiêu chí: `pnpm typecheck && pnpm test` pass - Depends on: T1
-- [ ] T6 (Admin): `fe_didongviet_admin/src/features/home-sections/**` & `src/app/router.tsx` - Tạo trang `/home-sections` quản lý danh sách block trang chủ (`title`, chọn `category`, `brandFilter`, `themeColor`, `limit`, `order`, `isActive`) - Tiêu chí: file `< 250` dòng, 0 `any` - Depends on: T3, T5
-- [ ] T7 (Admin): `fe_didongviet_admin/src/features/categories/**` & `products/**` - Cập nhật `CategoryFormFields` thêm editor cho `variantAttributes`, `specTemplates`, `seoTitle`, `seoContent`, `faqs`; **[Spec-locked Test]** nâng cấp `ProductVariantsManagerComponent` + `ProductSpecsEditorComponent` tự render input biến thể & thông số động theo `Category` đã chọn (test đổi Category -> cập nhật đúng các field biến thể) - Tiêu chí: mọi file `< 280` dòng, `pnpm lint && pnpm typecheck && pnpm test && pnpm build` pass trên cả `be_didongviet_nestjs` và `fe_didongviet_admin` - Depends on: T2, T5
-- [ ] T8: Verify tổng thể Plan 9 - Chạy full verify trên `be_didongviet_nestjs` và `fe_didongviet_admin`; kiểm tra 0 `any`, 0 file > 300 dòng; đồng bộ `.agents/docs/` - Depends on: T4, T6, T7
+- [x] T1 (BE): `be_didongviet_nestjs/src/modules/settings/**`, `src/common/utils/email.service.ts` - Mở rộng `StoreSettingSchema` & DTOs đủ branding, shipping rule (`freeShippingThreshold`, `defaultShippingFee`), và 5 feature flags; cập nhật `EmailService` dùng `storeName`/`hotline` từ `StoreSettings` thay cho chuỗi cứng `"Di Động Việt Technology"`/`1800.6018` - Tiêu chí: `settings.service.spec.ts` & `email.service.spec.ts` pass - Depends on: none
+- [x] T2 (BE): `be_didongviet_nestjs/src/modules/catalog/category/**` & `product/**` - Bổ sung `variantAttributes[]`, `specTemplates[]`, `iconName`, `seoTitle`, `seoContent`, `faqs[]` vào `Category`; bổ sung `variants[].attributes` & `specs[]` (`{ label, value }`) vào `Product` + endpoint `GET /products/brands` (`distinct('brand')`) - Tiêu chí: `category.service.spec.ts` & `product.admin.service.spec.ts` pass - Depends on: T1
+- [x] T3 (BE): `be_didongviet_nestjs/src/modules/sales/order/**`, `cart/**`, `src/modules/cms/home-section/**`, `src/app.module.ts` - Hỗ trợ `selectedAttributes` & `serialNumbers` ở `Cart`/`Order`; tạo `HomeSection` (`HomeSectionSchema`, `HomeSectionRepository`, `HomeSectionService`, `HomeSectionController` + CRUD admin + reorder + trigger `RevalidateService`); dùng `freeShippingThreshold`/`defaultShippingFee` từ `StoreSettings` khi tính ship mặc định - Tiêu chí: `home-section.service.spec.ts` & `order-security.spec.ts` pass - Depends on: T2
+- [x] T4 (BE): `be_didongviet_nestjs/src/scripts/migrate-generic-data.ts` - **[Spec-locked Test]** Viết script migration idempotent (kèm unit test mapper) chuyển `color/ram/rom` $\rightarrow$ `attributes`, khởi tạo `StoreSettings` mặc định và `HomeSection` mẫu từ các category hiện có - Tiêu chí: chạy script 2 lần không tạo bản ghi trùng - Depends on: T3
+- [x] T5 (Admin): `fe_didongviet_admin/src/features/settings/**` & `components/layout/**` - Nâng cấp `SettingsPage` với 2 tab (Thương hiệu & Giao diện / Tính năng & Vận hành); upload logo qua BE; inject `--primary` & `storeName`/`logoUrl` vào `AdminHeader`/`AdminSidebar`; tự động ẩn menu `Flash Sale`, `Duyệt HSSV`, `Chi nhánh` khi flag tương ứng tắt - Tiêu chí: `pnpm typecheck && pnpm test` pass - Depends on: T1
+- [x] T6 (Admin): `fe_didongviet_admin/src/features/home-sections/**` & `src/app/router.tsx` - Tạo trang `/home-sections` quản lý danh sách block trang chủ (`title`, chọn `category`, `brandFilter`, `themeColor`, `limit`, `order`, `isActive`) - Tiêu chí: file `< 250` dòng, 0 `any` - Depends on: T3, T5
+- [x] T7 (Admin): `fe_didongviet_admin/src/features/categories/**` & `products/**` - Cập nhật `CategoryFormFields` thêm editor cho `variantAttributes`, `specTemplates`, `seoTitle`, `seoContent`, `faqs`; **[Spec-locked Test]** nâng cấp `ProductVariantsManagerComponent` + `ProductSpecsEditorComponent` tự render input biến thể & thông số động theo `Category` đã chọn (test đổi Category -> cập nhật đúng các field biến thể) - Tiêu chí: mọi file `< 280` dòng, `pnpm lint && pnpm typecheck && pnpm test && pnpm build` pass trên cả `be_didongviet_nestjs` và `fe_didongviet_admin` - Depends on: T2, T5
+- [x] T8: Verify tổng thể Plan 9 - Chạy full verify trên `be_didongviet_nestjs` và `fe_didongviet_admin`; kiểm tra 0 `any`, 0 file > 300 dòng; đồng bộ `.agents/docs/` - Depends on: T4, T6, T7
 
 ## 4. Verification & Testing
 
@@ -73,3 +73,7 @@ export interface DynamicVariantInput {
 ## Changelog
 
 - 2026-12-06: Khởi tạo `plan9.md` — Chuyển đổi Backend & Admin sang White-label đa ngành hàng (Hướng A).
+
+## Execution Log
+
+- 2026-12-08: Hoàn thành T1–T8 Plan 9 (BE `be_didongviet_nestjs` & Admin `fe_didongviet_admin`), xử lý 4 blockers từ Independent Review Gate (`CategoryService.update`, lọc `specs` rỗng ở `useProductForm.ts`, tách `normalizeVariantInput` khỏi `product-admin.service.ts`, bọc `resolveImageUrl` cho logo/favicon), đồng bộ docs và verify pass toàn bộ (`be_didongviet_nestjs` 37/37 suites 192 tests; `fe_didongviet_admin` 13/13 files 43 tests).

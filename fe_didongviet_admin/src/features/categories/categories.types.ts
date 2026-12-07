@@ -1,4 +1,4 @@
-import type { Category } from '@/types';
+import type { Category, CategoryFaq } from '@/types';
 
 export interface CategoryTreeNode extends Category {
   children?: CategoryTreeNode[];
@@ -10,6 +10,12 @@ export interface CategoryPayload {
   parentCategory?: string | null;
   image?: string | null;
   brands?: string[];
+  variantAttributes?: string[];
+  specTemplates?: string[];
+  iconName?: string;
+  seoTitle?: string;
+  seoContent?: string;
+  faqs?: CategoryFaq[];
   displayOrder?: number;
   isActive?: boolean;
 }

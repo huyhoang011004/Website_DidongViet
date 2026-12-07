@@ -15,6 +15,7 @@ import { CmsModule } from './modules/cms/cms.module';
 import { FulfillmentModule } from './modules/fulfillment/fulfillment.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { SalesModule } from './modules/sales/sales.module';
+import { SettingsModule } from './modules/settings/settings.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { SalesModule } from './modules/sales/sales.module';
     ]),
     CommonModule,
     GuardsModule,
+    SettingsModule,
     AccountModule,
     AuthModule,
     StudentProfileModule,

@@ -17,11 +17,17 @@ export const variantInventorySchema = z.object({
     .min(0, 'Tồn kho không được âm'),
 });
 
+export const productSpecSchema = z.object({
+  label: z.string().trim().min(1, 'Vui lòng nhập tên thông số'),
+  value: z.string().trim().default(''),
+});
+
 export const productVariantSchema = z
   .object({
-    color: z.string().trim().min(1, 'Vui lòng nhập màu sắc'),
+    color: z.string().trim().optional().default(''),
     ram: z.string().trim().optional().default(''),
     rom: z.string().trim().optional().default(''),
+    attributes: z.record(z.string(), z.string()).optional().default({}),
     importPrice: z.coerce
       .number({ message: 'Giá nhập phải là số' })
       .int('Giá nhập phải là số nguyên')
@@ -62,6 +68,7 @@ export const productFormSchema = z.object({
     .min(0, 'Trợ giá không được âm')
     .default(0),
   description: z.string().trim().optional().default(''),
+  specs: z.array(productSpecSchema).optional().default([]),
   variants: z
     .array(productVariantSchema)
     .min(1, 'Sản phẩm phải có ít nhất 1 phiên bản'),

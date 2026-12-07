@@ -28,6 +28,8 @@
 | Blog | `/api/v1/blogs` | `cms/Blog/blog.route.js` (Express) / `be_didongviet_nestjs/src/modules/cms/blog/` (NestJS) | `blog.controller.ts`, `blog.admin.controller.ts` | `blog.service.ts` | `Blog` |
 | Contact | `/api/v1/contacts` | `cms/Contact/contact.route.js` (Express) / `be_didongviet_nestjs/src/modules/cms/contact/` (NestJS) | `contact.controller.ts` | `contact.service.ts` | `Contact` |
 | Review | `/api/v1/reviews` | `cms/Review/review.route.js` (Express) / `be_didongviet_nestjs/src/modules/cms/review/` (NestJS) | `review.controller.ts` | `review.service.ts` | `Review` |
+| HomeSection | `/api/v1/home-sections` | `be_didongviet_nestjs/src/modules/cms/home-section/` (NestJS) | `home-section.controller.ts` | `home-section.service.ts` | `HomeSection` |
+| Settings | `/api/v1/settings` | `be_didongviet_nestjs/src/modules/settings/` (NestJS) | `settings.controller.ts` | `settings.service.ts` | `StoreSetting` |
 
 ## 2. Frontend Storefront & Auth (`fe_didongviet_nextjs/src/`)
 
@@ -63,5 +65,7 @@
 | `/blogs` | `BlogsPage.tsx` | `features/blogs/` | `useQuery`, `useMutation` | `admin`, `branch_manager`, `staff` |
 | `/contacts` | `ContactsPage.tsx` | `features/contacts/` | `useQuery`, `useMutation` | `admin`, `branch_manager`, `staff` |
 | `/student-verifications` | `StudentVerificationsPage.tsx` | `features/student-verifications/` | `useQuery`, `useMutation` | `admin`, `branch_manager`, `staff` |
+| `/home-sections` | `HomeSectionsPage.tsx`, `HomeSectionFormModal.tsx` | `features/home-sections/` | `useHomeSections` | `admin` |
+| `/settings` | `SettingsPage.tsx`, `BrandingSettingsTab.tsx`, `OperationsSettingsTab.tsx` | `features/settings/` | `useStoreSettings` | `admin` |
 | Core infrastructure | `src/lib/http-client.ts`, `src/lib/vn-date.ts` | Single-flight refresh | `fetch` API wrapper, `getVnTodayStr()`, `parseVnDateTimeLocal()` | — |
 | Layout & Routing | `AdminLayout.tsx`, `AdminHeader.tsx`, `AdminSidebar.tsx`, `sidebar-menu.config.ts`, `router.tsx`, `ProtectedAdminRoute.tsx`, `BranchScopeContext.tsx` | `components/layout/`, `app/`, `contexts/` | React Router 7 | `admin`, `branch_manager`, `staff` |

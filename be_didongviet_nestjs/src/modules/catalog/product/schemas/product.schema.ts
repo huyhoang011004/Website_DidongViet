@@ -28,6 +28,17 @@ export class ProductImage {
 
 export const ProductImageSchema = SchemaFactory.createForClass(ProductImage);
 
+@Schema({ _id: false })
+export class ProductSpec {
+  @Prop({ type: String, required: true, trim: true })
+  label!: string;
+
+  @Prop({ type: String, required: true, trim: true })
+  value!: string;
+}
+
+export const ProductSpecSchema = SchemaFactory.createForClass(ProductSpec);
+
 @Schema({ _id: true })
 export class ProductVariant {
   _id?: Types.ObjectId;
@@ -35,14 +46,17 @@ export class ProductVariant {
   @Prop({ type: String, default: null })
   variantImage?: string | null;
 
-  @Prop({ type: String, required: true })
-  color!: string;
+  @Prop({ type: String })
+  color?: string;
 
   @Prop({ type: String })
   ram?: string;
 
   @Prop({ type: String })
   rom?: string;
+
+  @Prop({ type: Object, default: {} })
+  attributes?: Record<string, string>;
 
   @Prop({ type: Number, required: true })
   price!: number;
@@ -108,6 +122,9 @@ export class Product {
 
   @Prop({ type: [ProductVariantSchema], default: [] })
   variants!: ProductVariant[];
+
+  @Prop({ type: [ProductSpecSchema], default: [] })
+  specs?: ProductSpec[];
 
   @Prop({ type: Boolean, default: true, index: true })
   isActive!: boolean;

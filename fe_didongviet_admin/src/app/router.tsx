@@ -11,9 +11,11 @@ import { CategoriesPage } from '@/features/categories';
 import { ContactsPage } from '@/features/contacts';
 import { DashboardPage } from '@/features/dashboard';
 import { FlashSalePage } from '@/features/flashsales';
+import { HomeSectionsPage } from '@/features/home-sections';
 import { InventoryPage } from '@/features/inventory';
 import { OrdersPage } from '@/features/orders';
 import { ProductsPage } from '@/features/products';
+import { SettingsPage } from '@/features/settings';
 import { StudentVerificationsPage } from '@/features/student-verifications';
 import { VouchersPage } from '@/features/vouchers';
 
@@ -59,8 +61,10 @@ export const router = createBrowserRouter([
               { path: '/flashsales', element: <FlashSalePage /> },
               { path: '/banners', element: <BannersPage /> },
               { path: '/categories', element: <CategoriesPage /> },
+              { path: '/home-sections', element: <HomeSectionsPage /> },
               { path: '/branches', element: <BranchesPage /> },
               { path: '/accounts', element: <AccountsPage /> },
+              { path: '/settings', element: <SettingsPage /> },
             ],
           },
         ],

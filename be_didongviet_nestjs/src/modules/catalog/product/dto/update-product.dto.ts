@@ -15,6 +15,7 @@ import { ProductCondition } from '../schemas/product.schema';
 import {
   ImageStateInputDto,
   parseJsonArrayToInstances,
+  ProductSpecInputDto,
   ProductVariantInputDto,
 } from './create-product.dto';
 
@@ -88,6 +89,14 @@ export class UpdateProductDto {
   @IsArray()
   @ValidateNested({ each: true })
   variants?: ProductVariantInputDto[];
+
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    parseJsonArrayToInstances(value, ProductSpecInputDto),
+  )
+  @IsArray()
+  @ValidateNested({ each: true })
+  specs?: ProductSpecInputDto[];
 
   @IsOptional()
   @Transform(({ value }: { value: unknown }) =>

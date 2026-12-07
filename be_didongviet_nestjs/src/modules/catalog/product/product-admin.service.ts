@@ -6,6 +6,7 @@ import { MediaService } from '../../../common/utils/media.service';
 import { slugify } from '../../../common/utils/slugify.util';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { normalizeVariantInput } from './helpers/product-formatter.helper';
 import {
   buildProductImages,
   buildVariantImageMap,
@@ -62,16 +63,9 @@ export class ProductAdminService {
         buildProductImages(dto.name, this.getBaseUrl(), dto.imagesState, productFiles) ?? [];
       const variantImageMap = buildVariantImageMap(variantFiles);
 
-      const variants: ProductVariant[] = dto.variants.map((v, idx) => ({
-        color: v.color,
-        ram: v.ram,
-        rom: v.rom,
-        price: v.price,
-        salePrice: v.salePrice,
-        importPrice: v.importPrice ?? 0,
-        sku: v.sku,
-        variantImage: variantImageMap[idx] ?? v.variantImage ?? null,
-      }));
+      const variants: ProductVariant[] = dto.variants.map((v, idx) =>
+        normalizeVariantInput(v, variantImageMap[idx] ?? v.variantImage ?? null),
+      );
 
       await session.withTransaction(async () => {
         createdProduct = await this.productRepository.create(
@@ -90,6 +84,7 @@ export class ProductAdminService {
             isUsed: dto.isUsed ?? false,
             images,
             variants,
+            specs: dto.specs ?? [],
           },
           session,
         );
@@ -160,6 +155,7 @@ export class ProductAdminService {
         ...(dto.video !== undefined ? { video: dto.video || null } : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
         ...(dto.isUsed !== undefined ? { isUsed: dto.isUsed } : {}),
+        ...(dto.specs !== undefined ? { specs: dto.specs } : {}),
         ...(images !== undefined ? { images } : {}),
       };
 
@@ -172,16 +168,10 @@ export class ProductAdminService {
           if (newImg && oldVariant?.variantImage) {
             oldVariantImagesToDelete.push(oldVariant.variantImage);
           }
-          return {
-            color: v.color,
-            ram: v.ram,
-            rom: v.rom,
-            price: v.price,
-            salePrice: v.salePrice,
-            importPrice: v.importPrice ?? 0,
-            sku: v.sku,
-            variantImage: newImg ?? v.variantImage ?? oldVariant?.variantImage ?? null,
-          };
+          return normalizeVariantInput(
+            v,
+            newImg ?? v.variantImage ?? oldVariant?.variantImage ?? null,
+          );
         });
       }
 

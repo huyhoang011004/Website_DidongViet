@@ -43,6 +43,12 @@ export function CreateCategoryModal({
       image: '',
       parentCategory: null,
       brandsText: '',
+      variantAttributesText: '',
+      specTemplatesText: '',
+      iconName: '',
+      seoTitle: '',
+      seoContent: '',
+      faqs: [],
       displayOrder: 0,
       isActive: true,
     },
@@ -52,13 +58,13 @@ export function CreateCategoryModal({
     if (!isOpen) reset();
   }, [isOpen, reset]);
 
+  const splitCsv = (raw?: string) =>
+    raw ? raw.split(',').map((s) => s.trim()).filter(Boolean) : [];
+
   const handleFormSubmit = async (values: CategoryFormValues) => {
-    const brands = values.brandsText
-      ? values.brandsText
-          .split(',')
-          .map((b) => b.trim())
-          .filter(Boolean)
-      : [];
+    const faqs = (values.faqs ?? []).filter(
+      (f) => f.question.trim().length > 0 && f.answer.trim().length > 0,
+    );
 
     try {
       await onSubmit({
@@ -66,7 +72,13 @@ export function CreateCategoryModal({
         description: values.description || '',
         parentCategory: values.parentCategory || null,
         image: values.image || null,
-        brands,
+        brands: splitCsv(values.brandsText),
+        variantAttributes: splitCsv(values.variantAttributesText),
+        specTemplates: splitCsv(values.specTemplatesText),
+        iconName: values.iconName?.trim() || '',
+        seoTitle: values.seoTitle?.trim() || '',
+        seoContent: values.seoContent?.trim() || '',
+        faqs,
         displayOrder: Number.isNaN(values.displayOrder) ? 0 : values.displayOrder,
         isActive: values.isActive,
       });
@@ -96,6 +108,8 @@ export function CreateCategoryModal({
             onParentChange={(id) => setValue('parentCategory', id)}
             isActive={watch('isActive')}
             onActiveChange={(active) => setValue('isActive', active)}
+            faqs={watch('faqs') ?? []}
+            onFaqsChange={(nextFaqs) => setValue('faqs', nextFaqs)}
           />
 
           <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex gap-3 justify-end">

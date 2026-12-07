@@ -252,4 +252,12 @@ export class ProductPublicService {
 
     return related.slice(0, limit).map((p) => formatProductResponse(p));
   }
+
+  async getBrands(categoryId?: string): Promise<string[]> {
+    const filter: Record<string, unknown> = { isActive: true };
+    if (categoryId && Types.ObjectId.isValid(categoryId)) {
+      filter.category = new Types.ObjectId(categoryId);
+    }
+    return this.productRepository.getDistinctBrands(filter);
+  }
 }

@@ -1,5 +1,39 @@
 import { calculateDiscountedPrice } from '../../../../common/utils/discount.helper';
-import { Product } from '../schemas/product.schema';
+import { ProductVariantInputDto } from '../dto/create-product.dto';
+import { Product, ProductVariant } from '../schemas/product.schema';
+
+export function normalizeVariantInput(
+  v: ProductVariantInputDto,
+  variantImage: string | null,
+): ProductVariant {
+  const attributes: Record<string, string> = { ...(v.attributes ?? {}) };
+  if (v.color && !attributes['Màu sắc'] && !attributes['Màu']) {
+    attributes['Màu sắc'] = v.color;
+  }
+  if (v.ram && !attributes['RAM']) {
+    attributes['RAM'] = v.ram;
+  }
+  if (v.rom && !attributes['ROM']) {
+    attributes['ROM'] = v.rom;
+  }
+
+  const resolvedColor =
+    v.color || attributes['Màu sắc'] || attributes['Màu'] || attributes['Color'];
+  const resolvedRam = v.ram || attributes['RAM'];
+  const resolvedRom = v.rom || attributes['ROM'];
+
+  return {
+    ...(resolvedColor ? { color: resolvedColor } : {}),
+    ...(resolvedRam ? { ram: resolvedRam } : {}),
+    ...(resolvedRom ? { rom: resolvedRom } : {}),
+    attributes,
+    price: v.price,
+    salePrice: v.salePrice,
+    importPrice: v.importPrice ?? 0,
+    sku: v.sku,
+    variantImage,
+  };
+}
 
 export interface InventoryItemShape {
   branch: string;
@@ -9,9 +43,10 @@ export interface InventoryItemShape {
 export interface VariantWithInventory {
   _id?: unknown;
   variantImage?: string | null;
-  color: string;
+  color?: string;
   ram?: string;
   rom?: string;
+  attributes?: Record<string, string>;
   price: number;
   salePrice?: number;
   importPrice?: number;
@@ -32,8 +67,18 @@ export function formatProductWithInventories(product: Product): FormattedProduct
   const inventories = product.inventories ?? [];
   const variants: VariantWithInventory[] = (product.variants ?? []).map((variant) => {
     const matched = inventories.filter((inv) => inv.sku === variant.sku);
+    const fallbackAttributes: Record<string, string> = {};
+    if (variant.color) fallbackAttributes['Màu sắc'] = variant.color;
+    if (variant.ram) fallbackAttributes['RAM'] = variant.ram;
+    if (variant.rom) fallbackAttributes['ROM'] = variant.rom;
+    const attributes =
+      variant.attributes && Object.keys(variant.attributes).length > 0
+        ? variant.attributes
+        : fallbackAttributes;
+
     return {
       ...variant,
+      attributes,
       inventory: matched.map((inv) => {
         const branchRef =
           typeof inv.branch === 'object' && inv.branch !== null && '_id' in inv.branch

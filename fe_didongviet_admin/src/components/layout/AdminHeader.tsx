@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Menu, X, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { resolveImageUrl } from '@/lib/utils';
 import type { User } from '@/types';
 
 interface AdminHeaderProps {
@@ -8,6 +9,8 @@ interface AdminHeaderProps {
   setSidebarOpen: (open: boolean) => void;
   user: Pick<User, '_id' | 'name' | 'email' | 'role'>;
   handleLogout: () => Promise<void>;
+  storeName?: string;
+  logoUrl?: string;
 }
 
 export function AdminHeader({
@@ -15,6 +18,8 @@ export function AdminHeader({
   setSidebarOpen,
   user,
   handleLogout,
+  storeName = 'OmniShop',
+  logoUrl,
 }: AdminHeaderProps) {
   return (
     <header className="h-16 sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between px-4 sm:px-6">
@@ -29,8 +34,15 @@ export function AdminHeader({
         </button>
 
         <Link to="/" className="flex items-center gap-2">
+          {logoUrl ? (
+            <img
+              src={resolveImageUrl(logoUrl)}
+              alt={storeName}
+              className="h-7 w-auto object-contain"
+            />
+          ) : null}
           <span className="text-lg sm:text-xl font-black text-didongviet-red tracking-tight">
-            Di Động Việt
+            {storeName}
           </span>
           <span className="bg-didongviet-red/10 text-didongviet-red text-[10px] font-bold px-2 py-0.5 rounded-full border border-didongviet-red/20 uppercase">
             Admin

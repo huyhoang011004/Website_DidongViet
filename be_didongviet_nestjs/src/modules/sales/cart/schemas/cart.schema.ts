@@ -20,6 +20,9 @@ export class CartItem {
   @Prop({ type: String, default: '' })
   selectedStorage?: string;
 
+  @Prop({ type: Object, default: {} })
+  selectedAttributes?: Record<string, string>;
+
   @Prop({ type: Number, required: true, min: 0 })
   price!: number;
 }

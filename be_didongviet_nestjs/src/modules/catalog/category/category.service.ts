@@ -12,7 +12,10 @@ export interface CategoryTreeNode {
   name: string;
   slug: string;
   image?: string;
+  iconName?: string;
   brands: string[];
+  variantAttributes: string[];
+  specTemplates: string[];
   displayOrder: number;
   children: CategoryTreeNode[];
 }
@@ -47,7 +50,10 @@ export class CategoryService {
       name: cat.name,
       slug: cat.slug,
       image: cat.image,
+      iconName: cat.iconName,
       brands: cat.brands ?? [],
+      variantAttributes: cat.variantAttributes ?? [],
+      specTemplates: cat.specTemplates ?? [],
       displayOrder: cat.displayOrder,
       children: this.buildCategoryTree(categories, String(cat._id)),
     }));
@@ -150,6 +156,14 @@ export class CategoryService {
       ...(dto.name !== undefined ? { name: dto.name, slug: slugify(dto.name) } : {}),
       ...(dto.image !== undefined ? { image: dto.image } : {}),
       ...(dto.brands !== undefined ? { brands: dto.brands } : {}),
+      ...(dto.variantAttributes !== undefined
+        ? { variantAttributes: dto.variantAttributes }
+        : {}),
+      ...(dto.specTemplates !== undefined ? { specTemplates: dto.specTemplates } : {}),
+      ...(dto.iconName !== undefined ? { iconName: dto.iconName } : {}),
+      ...(dto.seoTitle !== undefined ? { seoTitle: dto.seoTitle } : {}),
+      ...(dto.seoContent !== undefined ? { seoContent: dto.seoContent } : {}),
+      ...(dto.faqs !== undefined ? { faqs: dto.faqs } : {}),
       ...(dto.displayOrder !== undefined ? { displayOrder: dto.displayOrder } : {}),
       ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
       ...(hasParentField

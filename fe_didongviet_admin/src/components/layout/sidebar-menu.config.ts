@@ -20,7 +20,14 @@ import {
   Image,
   Headset,
   GraduationCap,
+  LayoutGrid,
+  Sliders,
 } from 'lucide-react';
+
+export type SidebarFeatureFlag =
+  | 'multiBranchEnabled'
+  | 'enableFlashSale'
+  | 'enableStudentVerification';
 
 export interface SidebarMenuItem {
   title: string;
@@ -28,6 +35,7 @@ export interface SidebarMenuItem {
   icon: ComponentType<{ size?: number; className?: string }>;
   isAdminOnly?: boolean;
   allowedRoles?: UserRole[];
+  featureFlag?: SidebarFeatureFlag;
 }
 
 export interface SidebarMenuGroup {
@@ -73,6 +81,7 @@ export const SIDEBAR_MENU_GROUPS: SidebarMenuGroup[] = [
         title: 'Duyệt hồ sơ HSSV',
         href: '/student-verifications',
         icon: GraduationCap,
+        featureFlag: 'enableStudentVerification',
       },
       {
         title: 'Quản lý Voucher',
@@ -85,6 +94,7 @@ export const SIDEBAR_MENU_GROUPS: SidebarMenuGroup[] = [
         href: '/flashsales',
         icon: Zap,
         isAdminOnly: true,
+        featureFlag: 'enableFlashSale',
       },
       {
         title: 'Quản lý Banner',
@@ -108,8 +118,15 @@ export const SIDEBAR_MENU_GROUPS: SidebarMenuGroup[] = [
     isAdminOnly: true,
     items: [
       { title: 'Quản lý Danh mục', href: '/categories', icon: FolderTree },
-      { title: 'Quản lý Chi nhánh', href: '/branches', icon: Building2 },
+      { title: 'Block Trang chủ', href: '/home-sections', icon: LayoutGrid },
+      {
+        title: 'Quản lý Chi nhánh',
+        href: '/branches',
+        icon: Building2,
+        featureFlag: 'multiBranchEnabled',
+      },
       { title: 'Quản lý Tài khoản', href: '/accounts', icon: Users },
+      { title: 'Cấu hình Cửa hàng', href: '/settings', icon: Sliders },
     ],
   },
 ];

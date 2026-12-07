@@ -16,6 +16,11 @@ export interface Branch {
   updatedAt?: string;
 }
 
+export interface CategoryFaq {
+  question: string;
+  answer: string;
+}
+
 export interface Category {
   _id: string;
   id?: string;
@@ -26,18 +31,30 @@ export interface Category {
   image?: string;
   description?: string;
   brands?: string[];
+  variantAttributes?: string[];
+  specTemplates?: string[];
+  iconName?: string;
+  seoTitle?: string;
+  seoContent?: string;
+  faqs?: CategoryFaq[];
   displayOrder?: number;
   isActive?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
 
+export interface ProductSpec {
+  label: string;
+  value: string;
+}
+
 export interface ProductVariant {
   _id?: string;
   id?: string;
-  color: string;
+  color?: string;
   ram?: string;
   rom?: string;
+  attributes?: Record<string, string>;
   importPrice?: number | string;
   price: number | string;
   salePrice?: number | string;
@@ -68,6 +85,7 @@ export interface Product {
   ratingsCount?: number;
   slug?: string;
   variants?: ProductVariant[];
+  specs?: ProductSpec[];
   isUsed?: boolean;
   discountDMember?: number;
   tradeInBonus?: number;

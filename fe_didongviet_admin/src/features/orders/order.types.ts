@@ -8,8 +8,9 @@ export interface OrderBranchInfo {
 }
 
 export interface AdminOrderItem extends Omit<OrderItem, 'product' | 'variantId'> {
-  product: string | (Product & { variants?: Array<{ _id?: string; color?: string; ram?: string; rom?: string }> });
+  product: string | (Product & { variants?: Array<{ _id?: string; color?: string; ram?: string; rom?: string; attributes?: Record<string, string> }> });
   variantId?: string | { _id?: string };
+  selectedAttributes?: Record<string, string>;
 }
 
 export interface AdminOrder extends Omit<Order, 'orderItems'> {
@@ -75,6 +76,14 @@ export function getOrderItemVariantLabel(
 
   const productObj = typeof item.product === 'object' && item.product !== null ? item.product : null;
   const variant = productObj?.variants?.find((v) => String(v._id ?? '') === variantId);
+
+  const dynamicAttrs = item.selectedAttributes ?? variant?.attributes;
+  if (dynamicAttrs && Object.keys(dynamicAttrs).length > 0) {
+    return Object.entries(dynamicAttrs)
+      .filter(([, val]) => Boolean(val))
+      .map(([key, val]) => (withPrefix ? `${key}: ${val}` : val))
+      .join(' | ');
+  }
 
   const color = item.selectedColor || variant?.color || '';
   const ramRom =

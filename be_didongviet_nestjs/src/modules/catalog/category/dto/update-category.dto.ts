@@ -6,7 +6,9 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  ValidateNested,
 } from 'class-validator';
+import { CategoryFaqDto } from './create-category.dto';
 
 export class UpdateCategoryDto {
   @IsOptional()
@@ -27,6 +29,34 @@ export class UpdateCategoryDto {
   @IsArray()
   @IsString({ each: true })
   brands?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  variantAttributes?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  specTemplates?: string[];
+
+  @IsOptional()
+  @IsString()
+  iconName?: string;
+
+  @IsOptional()
+  @IsString()
+  seoTitle?: string;
+
+  @IsOptional()
+  @IsString()
+  seoContent?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CategoryFaqDto)
+  faqs?: CategoryFaqDto[];
 
   @IsOptional()
   @Type(() => Number)

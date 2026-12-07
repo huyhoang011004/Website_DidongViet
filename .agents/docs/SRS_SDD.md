@@ -100,6 +100,7 @@ sequenceDiagram
 
 ## 5. DOCUMENT HISTORY
 
+- 2026-12-08 - Plan 9 - Chuyển đổi Backend `be_didongviet_nestjs` & Admin `fe_didongviet_admin` sang nền tảng White-label đa ngành hàng (`StoreSettings`, `HomeSection`, Dynamic Variants & Specs, Feature Flags, Script migration idempotent).
 - 2026-12-07 - Plan 8 - Chuyển toàn bộ các trang public `(shop)` sang RSC + `metadata`/`generateMetadata` + `<Suspense>`, loại bỏ toàn bộ `any` và khóa `no-explicit-any: 'error'`, bỏ `window.alert/confirm`, tách toàn bộ 14 file > 300 dòng, và hỗ trợ `multiBranchEnabled` ở Checkout.
 - 2026-12-06 - Plan 7 - Dọn toàn bộ Admin khỏi `fe_didongviet_nextjs`, nâng cấp hạ tầng `pnpm`/deps và khắc phục bảo mật (`middleware.ts`, `logout`, `POST /api/revalidate`, Google `idToken`, sửa link 404).
 - 2026-12-07 - Plan 4 (R1-R7): Xử lý dứt điểm các finding review Plan 4 và đồng bộ docs (CODEBASE_ATLAS, DATABASE_DICTIONARY, SRS_SDD, CHANGELOG).

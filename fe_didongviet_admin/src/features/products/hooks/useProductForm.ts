@@ -14,6 +14,7 @@ function createEmptyVariant(): ProductVariantValues {
     color: '',
     ram: '',
     rom: '',
+    attributes: {},
     importPrice: 0,
     price: 0,
     salePrice: undefined,
@@ -34,6 +35,7 @@ function mapProductToFormValues(product?: Product | null): ProductFormValues {
       discountDMember: 1,
       tradeInBonus: 0,
       description: '',
+      specs: [],
       variants: [createEmptyVariant()],
     };
   }
@@ -49,6 +51,11 @@ function mapProductToFormValues(product?: Product | null): ProductFormValues {
           color: v.color || '',
           ram: v.ram || '',
           rom: v.rom || '',
+          attributes: v.attributes ?? {
+            ...(v.color ? { 'Màu sắc': v.color } : {}),
+            ...(v.ram ? { RAM: v.ram } : {}),
+            ...(v.rom ? { ROM: v.rom } : {}),
+          },
           importPrice: Number(v.importPrice) || 0,
           price: Number(v.price) || 0,
           salePrice:
@@ -73,6 +80,7 @@ function mapProductToFormValues(product?: Product | null): ProductFormValues {
     discountDMember: product.discountDMember ?? 1,
     tradeInBonus: product.tradeInBonus ?? 0,
     description: product.description || '',
+    specs: (product.specs ?? []).map((s) => ({ label: s.label, value: s.value })),
     variants: mappedVariants,
   };
 }
@@ -185,6 +193,10 @@ export function useProductForm(
     formData.append('discountDMember', String(values.discountDMember));
     formData.append('tradeInBonus', String(values.tradeInBonus));
     formData.append('description', values.description || '');
+    const nonEmptySpecs = (values.specs ?? []).filter(
+      (s) => s.label.trim().length > 0 && s.value.trim().length > 0,
+    );
+    formData.append('specs', JSON.stringify(nonEmptySpecs));
     formData.append('variants', JSON.stringify(values.variants));
 
     // Put thumbnail first because BE sets isThumbnail: result.length === 0

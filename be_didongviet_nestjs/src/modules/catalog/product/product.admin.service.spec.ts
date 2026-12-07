@@ -246,4 +246,36 @@ describe('ProductAdminService', () => {
     });
     expect(revalidateService.revalidate).toHaveBeenCalled();
   });
+
+  it('tạo sản phẩm thời trang với attributes động và specs không cần ram/rom', async () => {
+    productRepository.create.mockImplementation(async (data) => ({
+      _id: productId,
+      ...data,
+    } as Product));
+
+    const created = await service.createProduct({
+      name: 'Áo Polo Cotton',
+      category: String(categoryId),
+      brand: 'Coolmate',
+      variants: [
+        {
+          sku: 'POLO-BLK-M',
+          price: 299000,
+          attributes: { Màu: 'Đen', Size: 'M' },
+        },
+      ],
+      specs: [
+        { label: 'Chất liệu', value: '100% Cotton' },
+        { label: 'Xuất xứ', value: 'Việt Nam' },
+      ],
+    });
+
+    expect(created.variants[0]?.attributes).toEqual({ Màu: 'Đen', Size: 'M' });
+    expect(created.variants[0]?.color).toBe('Đen');
+    expect(created.variants[0]?.ram).toBeUndefined();
+    expect(created.specs).toEqual([
+      { label: 'Chất liệu', value: '100% Cotton' },
+      { label: 'Xuất xứ', value: 'Việt Nam' },
+    ]);
+  });
 });

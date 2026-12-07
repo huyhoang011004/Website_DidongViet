@@ -7,7 +7,18 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  ValidateNested,
 } from 'class-validator';
+
+export class CategoryFaqDto {
+  @IsString()
+  @IsNotEmpty({ message: 'Vui lòng nhập câu hỏi' })
+  question!: string;
+
+  @IsString()
+  @IsNotEmpty({ message: 'Vui lòng nhập câu trả lời' })
+  answer!: string;
+}
 
 export class CreateCategoryDto {
   @IsString()
@@ -28,6 +39,34 @@ export class CreateCategoryDto {
   @IsArray()
   @IsString({ each: true })
   brands?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  variantAttributes?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  specTemplates?: string[];
+
+  @IsOptional()
+  @IsString()
+  iconName?: string;
+
+  @IsOptional()
+  @IsString()
+  seoTitle?: string;
+
+  @IsOptional()
+  @IsString()
+  seoContent?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CategoryFaqDto)
+  faqs?: CategoryFaqDto[];
 
   @IsOptional()
   @Type(() => Number)

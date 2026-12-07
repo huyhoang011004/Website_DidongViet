@@ -9,6 +9,7 @@ interface ProductVariantRowComponentProps {
   index: number;
   form: UseFormReturn<ProductFormValues>;
   branches: Branch[];
+  variantAttributes?: string[];
   canRemove: boolean;
   onRemove: () => void;
   onSelectVariantFile: (idx: number, file: File) => void;
@@ -18,6 +19,7 @@ export function ProductVariantRowComponent({
   index,
   form,
   branches,
+  variantAttributes,
   canRemove,
   onRemove,
   onSelectVariantFile,
@@ -40,7 +42,9 @@ export function ProductVariantRowComponent({
   }, [branches, selectedBranchId]);
 
   const inventory = watch(`variants.${index}.inventory`) ?? [];
+  const attributes = watch(`variants.${index}.attributes`) ?? {};
   const variantErrors = errors.variants?.[index];
+  const hasDynamicAttributes = Boolean(variantAttributes && variantAttributes.length > 0);
 
   const currentBranchStock =
     inventory.find((inv) => inv.branch === selectedBranchId)?.stock ?? 0;
@@ -72,43 +76,72 @@ export function ProductVariantRowComponent({
         </button>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pr-6">
-        <div>
-          <span className="text-[10px] text-slate-400 block uppercase font-bold mb-1">
-            Màu sắc *
-          </span>
-          <Input
-            {...register(`variants.${index}.color`)}
-            placeholder="Titan Tự Nhiên"
-            className="h-8 text-xs"
-          />
-          {variantErrors?.color && (
-            <p className="text-[10px] text-red-500 mt-0.5">
-              {variantErrors.color.message}
-            </p>
-          )}
+      {hasDynamicAttributes ? (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pr-6">
+          {variantAttributes!.map((attrName) => (
+            <div key={attrName}>
+              <label className="text-[10px] text-slate-400 block uppercase font-bold mb-1">
+                {attrName}
+              </label>
+              <Input
+                aria-label={attrName}
+                value={attributes[attrName] ?? ''}
+                onChange={(e) => {
+                  const nextVal = e.target.value;
+                  setValue(
+                    `variants.${index}.attributes`,
+                    { ...attributes, [attrName]: nextVal },
+                    { shouldDirty: true },
+                  );
+                  if (attrName === 'Màu sắc' || attrName === 'Màu') {
+                    setValue(`variants.${index}.color`, nextVal, { shouldDirty: true });
+                  }
+                }}
+                placeholder={`Nhập ${attrName.toLowerCase()}`}
+                className="h-8 text-xs"
+              />
+            </div>
+          ))}
         </div>
-        <div>
-          <span className="text-[10px] text-slate-400 block uppercase font-bold mb-1">
-            RAM
-          </span>
-          <Input
-            {...register(`variants.${index}.ram`)}
-            placeholder="8GB"
-            className="h-8 text-xs"
-          />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pr-6">
+          <div>
+            <span className="text-[10px] text-slate-400 block uppercase font-bold mb-1">
+              Màu sắc
+            </span>
+            <Input
+              {...register(`variants.${index}.color`)}
+              placeholder="Titan Tự Nhiên"
+              className="h-8 text-xs"
+            />
+            {variantErrors?.color && (
+              <p className="text-[10px] text-red-500 mt-0.5">
+                {variantErrors.color.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <span className="text-[10px] text-slate-400 block uppercase font-bold mb-1">
+              RAM
+            </span>
+            <Input
+              {...register(`variants.${index}.ram`)}
+              placeholder="8GB"
+              className="h-8 text-xs"
+            />
+          </div>
+          <div>
+            <span className="text-[10px] text-slate-400 block uppercase font-bold mb-1">
+              ROM / Dung lượng
+            </span>
+            <Input
+              {...register(`variants.${index}.rom`)}
+              placeholder="256GB"
+              className="h-8 text-xs"
+            />
+          </div>
         </div>
-        <div>
-          <span className="text-[10px] text-slate-400 block uppercase font-bold mb-1">
-            ROM / Dung lượng
-          </span>
-          <Input
-            {...register(`variants.${index}.rom`)}
-            placeholder="256GB"
-            className="h-8 text-xs"
-          />
-        </div>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
         <div>

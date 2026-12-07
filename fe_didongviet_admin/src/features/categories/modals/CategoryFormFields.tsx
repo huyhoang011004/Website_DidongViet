@@ -1,8 +1,11 @@
 import { useMemo } from 'react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
+import { Plus, Trash2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { Category } from '@/types';
+import { Textarea } from '@/components/ui/textarea';
+import type { Category, CategoryFaq } from '@/types';
 import type { CategoryFormValues } from '../categories.schema';
 import { getCategoryParentId } from '../categories.types';
 import { CategorySelectDropdown } from '../components/CategorySelectDropdown';
@@ -16,6 +19,8 @@ interface CategoryFormFieldsProps {
   onParentChange: (id: string | null) => void;
   isActive: boolean;
   onActiveChange: (active: boolean) => void;
+  faqs?: CategoryFaq[];
+  onFaqsChange?: (faqs: CategoryFaq[]) => void;
 }
 
 export function CategoryFormFields({
@@ -27,6 +32,8 @@ export function CategoryFormFields({
   onParentChange,
   isActive,
   onActiveChange,
+  faqs = [],
+  onFaqsChange,
 }: CategoryFormFieldsProps) {
   const validCategoriesData = useMemo(() => {
     if (!selectedCategory) return categoriesData;
@@ -134,6 +141,114 @@ export function CategoryFormFields({
           </select>
         </div>
       </div>
+
+      <div className="space-y-1.5">
+        <Label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+          Thuộc tính biến thể (cách nhau dấu phẩy)
+        </Label>
+        <Input
+          placeholder="Ví dụ: Màu sắc, Size hoặc Dung tích, Mùi hương"
+          className="py-5 rounded-xl border-slate-200 text-sm"
+          {...register('variantAttributesText')}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+          Mẫu thông số kỹ thuật (cách nhau dấu phẩy)
+        </Label>
+        <Input
+          placeholder="Ví dụ: Chất liệu, Xuất xứ, Bảo hành"
+          className="py-5 rounded-xl border-slate-200 text-sm"
+          {...register('specTemplatesText')}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <Label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+            Icon (Lucide name)
+          </Label>
+          <Input
+            placeholder="VD: Smartphone, Shirt, Sparkles"
+            className="py-5 rounded-xl border-slate-200 text-sm"
+            {...register('iconName')}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+            SEO Title
+          </Label>
+          <Input
+            placeholder="Tiêu đề SEO danh mục"
+            className="py-5 rounded-xl border-slate-200 text-sm"
+            {...register('seoTitle')}
+          />
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+          Nội dung SEO danh mục
+        </Label>
+        <Textarea
+          rows={2}
+          placeholder="Mô tả SEO chi tiết cho trang danh mục..."
+          {...register('seoContent')}
+        />
+      </div>
+
+      {onFaqsChange && (
+        <div className="space-y-2 border-t border-slate-100 pt-3">
+          <div className="flex items-center justify-between">
+            <Label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+              Câu hỏi thường gặp (FAQs)
+            </Label>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => onFaqsChange([...faqs, { question: '', answer: '' }])}
+            >
+              <Plus size={13} className="mr-1" />
+              Thêm FAQ
+            </Button>
+          </div>
+          {faqs.map((faq, idx) => (
+            <div key={idx} className="p-2.5 rounded-lg border border-slate-200 space-y-2">
+              <div className="flex gap-2">
+                <Input
+                  value={faq.question}
+                  placeholder="Câu hỏi..."
+                  onChange={(e) => {
+                    const next = [...faqs];
+                    next[idx] = { ...faq, question: e.target.value };
+                    onFaqsChange(next);
+                  }}
+                />
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  className="text-red-500 shrink-0"
+                  onClick={() => onFaqsChange(faqs.filter((_, i) => i !== idx))}
+                >
+                  <Trash2 size={14} />
+                </Button>
+              </div>
+              <Input
+                value={faq.answer}
+                placeholder="Câu trả lời..."
+                onChange={(e) => {
+                  const next = [...faqs];
+                  next[idx] = { ...faq, answer: e.target.value };
+                  onFaqsChange(next);
+                }}
+              />
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

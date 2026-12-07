@@ -10,6 +10,7 @@ interface ProductVariantsManagerComponentProps {
   variantFieldArray: UseFieldArrayReturn<ProductFormValues, 'variants'>;
   createEmptyVariant: () => ProductVariantValues;
   branches: Branch[];
+  variantAttributes?: string[];
   onSelectVariantFile: (idx: number, file: File) => void;
   onRemoveVariant?: (idx: number) => void;
 }
@@ -19,6 +20,7 @@ export function ProductVariantsManagerComponent({
   variantFieldArray,
   createEmptyVariant,
   branches,
+  variantAttributes,
   onSelectVariantFile,
   onRemoveVariant,
 }: ProductVariantsManagerComponentProps) {
@@ -55,6 +57,7 @@ export function ProductVariantsManagerComponent({
             index={idx}
             form={form}
             branches={branches}
+            variantAttributes={variantAttributes}
             canRemove={fields.length > 1}
             onRemove={() => (onRemoveVariant ? onRemoveVariant(idx) : remove(idx))}
             onSelectVariantFile={onSelectVariantFile}

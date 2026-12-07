@@ -1,10 +1,13 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { ClientSession, Types } from 'mongoose';
 import { getVnHour, getVnNow } from '../../../common/utils/vn-date.helper';
 import { Account, MembershipLevel } from '../../auth-user/account/schemas/account.schema';
 import { FlashSaleRepository } from '../../catalog/flash-sale/repositories/flash-sale.repository';
 import { ProductRepository } from '../../catalog/product/repositories/product.repository';
 import { Product, ProductVariant } from '../../catalog/product/schemas/product.schema';
+import { STORE_SETTINGS_READER } from '../../settings/schemas/store-setting.schema';
+import type { SettingsService } from '../../settings/settings.service';
+import { extractSelectedAttributes } from '../cart/helpers/cart-pricing.helper';
 import { VoucherCalculatorService } from '../voucher/voucher-calculator.service';
 import { OrderItemInputDto } from './dto/order.dto';
 import { OrderItem } from './schemas/order.schema';
@@ -49,6 +52,7 @@ export class OrderPricingService {
     private readonly productRepository: ProductRepository,
     private readonly flashSaleRepository: FlashSaleRepository,
     private readonly voucherCalculatorService: VoucherCalculatorService,
+    @Optional() @Inject(STORE_SETTINGS_READER) private readonly settingsService?: SettingsService,
   ) {}
 
   async calculateOrderPricing(params: {
@@ -141,6 +145,7 @@ export class OrderPricingService {
         selectedColor: variant?.color ?? '',
         selectedStorage:
           variant?.ram && variant?.rom ? `${variant.ram}/${variant.rom}` : '',
+        selectedAttributes: variant ? extractSelectedAttributes(variant) : {},
         sku,
         flashSaleId: flashInfo !== undefined && activeFlashSaleId ? activeFlashSaleId : undefined,
         flashSaleStock: flashInfo?.stock,
@@ -165,7 +170,20 @@ export class OrderPricingService {
       voucherMaxUsagePerUser = voucherRes.voucher?.maxUsagePerUser;
     }
 
-    const shippingPrice = itemsPrice > FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
+    let freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
+    let defaultShippingFee = STANDARD_SHIPPING_FEE;
+    if (this.settingsService) {
+      try {
+        const settings = await this.settingsService.getPublicSettings();
+        freeShippingThreshold = settings.freeShippingThreshold;
+        defaultShippingFee = settings.defaultShippingFee;
+      } catch {
+        // Fallback mặc định nếu không đọc được StoreSettings
+      }
+    }
+
+    const shippingPrice =
+      freeShippingThreshold === 0 || itemsPrice > freeShippingThreshold ? 0 : defaultShippingFee;
     const totalDiscount = discountDMember + tradeInBonus + discountVoucher;
     const totalPrice = Math.max(0, itemsPrice + shippingPrice - totalDiscount);
 

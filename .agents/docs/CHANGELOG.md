@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-08] - Plan 9: White-Label Đa Ngành Hàng (Hướng A) — `be_didongviet_nestjs` & `fe_didongviet_admin`
+- **Settings & Branding (`T1`, `T5`):** Tạo module `SettingsModule` (`storesettings` singleton, `GET /api/v1/settings/public`, `GET/PUT /api/v1/settings`, `POST /api/v1/settings/upload`), cập nhật `EmailService` dùng `storeName`/`hotline`/`primaryColor` từ DB (kèm sanitize HTML/header); dựng trang `/settings` trên Admin (2 tab Branding & Vận hành/Feature Flags) và cập nhật `AdminLayout`/`AdminHeader`/`AdminSidebar` tự inject `--primary`, `storeName`, logo, favicon và ẩn menu theo feature flags.
+- **Dynamic Catalog (`T2`, `T7`):** Mở rộng `Category` (`variantAttributes[]`, `specTemplates[]`, `iconName`, `seoTitle`, `seoContent`, `faqs[]`) và `Product` (`variants[].attributes`, `specs[]`, `GET /api/v1/products/brands`) giữ tương thích ngược; nâng cấp `CategoryFormFields`, `ProductVariantsManagerComponent`, `ProductSpecsEditorComponent` render động theo Category.
+- **Sales & HomeSection (`T3`, `T6`):** Hỗ trợ `selectedAttributes` & `serialNumbers` ở `Cart`/`Order`, đọc `freeShippingThreshold`/`defaultShippingFee` từ `StoreSettings` trong `OrderPricingService`; tạo `HomeSectionModule` (`homesections`, CRUD + `PUT /reorder` + `RevalidateService`) và trang `/home-sections` trên Admin.
+- **Migration & Verify (`T4`, `T8`):** Viết script idempotent `be_didongviet_nestjs/src/scripts/migrate-generic-data.ts` (kèm `[Spec-locked Test]`); xử lý 4 blockers từ Independent Review Gate (`CategoryService.update`, lọc `specs` rỗng ở `useProductForm.ts`, tách `normalizeVariantInput` khỏi `product-admin.service.ts` xuống 278 dòng, bọc `resolveImageUrl` cho logo/favicon). `be_didongviet_nestjs` (37/37 suites, 192 tests) và `fe_didongviet_admin` (13/13 files, 43 tests) pass `lint`, `typecheck`, `test`, `build`.
+
 ## [2026-12-07] - Fix Review 8 (R1–R4) trên `fe_didongviet_nextjs` & Docs
 - Sửa contract `getRelatedBlogs` (`src/features/blogs/services/blog.service.ts`) đổi query param `exclude` → `currentId` khớp `QueryRelatedBlogDto` phía NestJS/ExpressJS (kèm regression test `src/__tests__/blog-service.test.ts`, **11/11 tests pass**).
 - Xóa dead hook `src/features/home/hooks/useShop.ts`, sửa `useCategory.ts` tránh fetch lặp ở danh mục có `0` sản phẩm, và truyền `initialProducts` (`isUsed=false`) từ `[productSlug]/page.tsx` xuống `ProductDetailClient.tsx` → `RelatedProducts.tsx`.

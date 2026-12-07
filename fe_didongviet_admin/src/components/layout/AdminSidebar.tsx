@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronLeft, X } from 'lucide-react';
 import type { User, UserRole } from '@/types';
+import type { StoreSettings } from '@/features/settings';
 import {
   DEFAULT_OPEN_GROUPS,
   SIDEBAR_MENU_GROUPS,
@@ -13,6 +14,7 @@ interface AdminSidebarProps {
   user: Pick<User, '_id' | 'name' | 'email' | 'role'>;
   sidebarCollapsed?: boolean;
   setSidebarCollapsed?: (collapsed: boolean) => void;
+  settings?: StoreSettings;
 }
 
 export function AdminSidebar({
@@ -21,6 +23,7 @@ export function AdminSidebar({
   user,
   sidebarCollapsed = false,
   setSidebarCollapsed,
+  settings,
 }: AdminSidebarProps) {
   const { pathname } = useLocation();
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(
@@ -97,6 +100,9 @@ export function AdminSidebar({
               if (group.isAdminOnly && user.role !== 'admin') return null;
 
               const visibleItems = group.items.filter((item) => {
+                if (item.featureFlag && settings && settings[item.featureFlag] === false) {
+                  return false;
+                }
                 if (item.allowedRoles) {
                   return item.allowedRoles.includes(user.role as UserRole);
                 }

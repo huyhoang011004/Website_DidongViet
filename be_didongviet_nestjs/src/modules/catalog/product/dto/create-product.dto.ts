@@ -8,6 +8,7 @@ import {
   IsMongoId,
   IsNotEmpty,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   Min,
@@ -25,14 +26,24 @@ export class VariantInventoryInputDto {
   stock!: number;
 }
 
+export class ProductSpecInputDto {
+  @IsString()
+  @IsNotEmpty()
+  label!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  value!: string;
+}
+
 export class ProductVariantInputDto {
   @IsOptional()
   @IsString()
   variantImage?: string | null;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  color!: string;
+  color?: string;
 
   @IsOptional()
   @IsString()
@@ -41,6 +52,10 @@ export class ProductVariantInputDto {
   @IsOptional()
   @IsString()
   rom?: string;
+
+  @IsOptional()
+  @IsObject()
+  attributes?: Record<string, string>;
 
   @Type(() => Number)
   @IsNumber()
@@ -168,6 +183,14 @@ export class CreateProductDto {
   @IsArray()
   @ValidateNested({ each: true })
   variants!: ProductVariantInputDto[];
+
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    parseJsonArrayToInstances(value, ProductSpecInputDto),
+  )
+  @IsArray()
+  @ValidateNested({ each: true })
+  specs?: ProductSpecInputDto[];
 
   @IsOptional()
   @Transform(({ value }: { value: unknown }) =>

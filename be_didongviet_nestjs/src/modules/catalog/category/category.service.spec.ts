@@ -23,6 +23,9 @@ function makeCategory(overrides: Partial<Category> = {}): Category {
     parentCategory: null,
     ancestors: [],
     brands: [],
+    variantAttributes: [],
+    specTemplates: [],
+    faqs: [],
     displayOrder: 0,
     isActive: true,
     slug: 'danh-muc-mau',
@@ -193,5 +196,69 @@ describe('CategoryService', () => {
         parentCategory: String(rootId),
       }),
     ).rejects.toThrow(NotFoundException);
+  });
+
+  it('lưu và trả về variantAttributes, specTemplates, SEO và faqs cho danh mục đa ngành', async () => {
+    const createdCat = makeCategory({
+      _id: rootId,
+      name: 'Áo thun',
+      slug: 'ao-thun',
+      variantAttributes: ['Màu sắc', 'Size'],
+      specTemplates: ['Chất liệu', 'Xuất xứ'],
+      iconName: 'Shirt',
+      seoTitle: 'Áo thun chính hãng',
+      seoContent: 'Mô tả SEO',
+      faqs: [{ question: 'Giặt máy được không?', answer: 'Có' }],
+    });
+    repository.create.mockResolvedValue(createdCat);
+
+    const created = await service.create({
+      name: 'Áo thun',
+      variantAttributes: ['Màu sắc', 'Size'],
+      specTemplates: ['Chất liệu', 'Xuất xứ'],
+      iconName: 'Shirt',
+      seoTitle: 'Áo thun chính hãng',
+      seoContent: 'Mô tả SEO',
+      faqs: [{ question: 'Giặt máy được không?', answer: 'Có' }],
+    });
+
+    expect(created.variantAttributes).toEqual(['Màu sắc', 'Size']);
+    expect(created.specTemplates).toEqual(['Chất liệu', 'Xuất xứ']);
+    expect(created.faqs).toHaveLength(1);
+  });
+
+  it('cập nhật đầy đủ variantAttributes, specTemplates, iconName, SEO và faqs trong update()', async () => {
+    const existing = makeCategory({ _id: rootId, name: 'Áo thun', slug: 'ao-thun' });
+    repository.findById.mockResolvedValue(existing);
+    repository.updateById.mockResolvedValue({
+      ...existing,
+      variantAttributes: ['Màu', 'Size'],
+      specTemplates: ['Chất liệu'],
+      iconName: 'Shirt',
+      seoTitle: 'SEO mới',
+      seoContent: 'Nội dung SEO mới',
+      faqs: [{ question: 'Đổi trả?', answer: '7 ngày' }],
+    });
+
+    const updated = await service.update(String(rootId), {
+      variantAttributes: ['Màu', 'Size'],
+      specTemplates: ['Chất liệu'],
+      iconName: 'Shirt',
+      seoTitle: 'SEO mới',
+      seoContent: 'Nội dung SEO mới',
+      faqs: [{ question: 'Đổi trả?', answer: '7 ngày' }],
+    });
+
+    expect(repository.updateById).toHaveBeenCalledWith(String(rootId), {
+      $set: expect.objectContaining({
+        variantAttributes: ['Màu', 'Size'],
+        specTemplates: ['Chất liệu'],
+        iconName: 'Shirt',
+        seoTitle: 'SEO mới',
+        seoContent: 'Nội dung SEO mới',
+        faqs: [{ question: 'Đổi trả?', answer: '7 ngày' }],
+      }),
+    });
+    expect(updated.seoTitle).toBe('SEO mới');
   });
 });
